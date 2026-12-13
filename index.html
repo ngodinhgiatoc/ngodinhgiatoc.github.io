@@ -3597,8 +3597,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   <!-- NỘI DUNG CHÍNH -->
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
-    <div id="gioReminderBanner" class="hidden mb-4 no-print"></div>
-
     <!-- 1. TIN TỨC & SỰ KIỆN -->
     <section id="tab-news" class="tab-section space-y-5">
       <div class="royal-border rounded-2xl p-5 md:p-6 bg-gradient-to-r from-[#FFF9EC] via-[#FFFDF9] to-[#FDF3DC] flex flex-col md:flex-row items-center justify-between gap-4">
@@ -11813,55 +11811,83 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ================= NHẮC NGÀY GIỖ (trước 10 ngày, đếm lùi) ================= */
     const GIO_REMIND_DAYS = 10;
+    // Thu thập tất cả người đã khuất có ngày giỗ ÂL: thành viên, vợ (của từng ông), chồng (của từng bà) — kèm thông tin để hiển thị
     function collectDeceasedForGio() {
       const list = [], seen = new Set();
-      const add = (name, death) => {
-        if (!name || !death || /thất truyền|khuyết/i.test(death)) return;
+      const members = state.members || [];
+      const byId = new Map(members.map(x => [String(x.id), x]));
+      const add = (kind, name, death, owner, extra) => {
+        if (!name || !death || /thất truyền|khuyết/i.test(String(death))) return;
         const ld = parseLunarDayMonth(death);
         if (!ld) return;
-        const key = name + '|' + ld.day + '/' + ld.month;
+        const key = kind + '|' + (owner ? owner.id : '') + '|' + String(name).trim().toLowerCase() + '|' + ld.day + '/' + ld.month;
         if (seen.has(key)) return;
         seen.add(key);
-        list.push({ name, ...ld });
+        list.push({ kind, name: String(name).trim(), ...ld, owner, ...(extra || {}) });
       };
-      (state.members || []).forEach(m => {
-        add(m.name, m.death);
-        if (m.gender !== 'Nữ') getMemberWives(m).forEach(w => add(w.name, w.death));
-        (Array.isArray(m.husbands) ? m.husbands : []).forEach(h => add(h && h.name, h && h.death));
+      members.forEach(m => {
+        const parent = (m.parentId !== null && m.parentId !== undefined && m.parentId !== '') ? byId.get(String(m.parentId)) : null;
+        add('member', m.name, m.death, m, { parent });
+        if (m.gender !== 'Nữ') getMemberWives(m).forEach(w => add('wife', w.name, w.death, m, { role: w.role || '' }));
+        (Array.isArray(m.husbands) ? m.husbands : []).forEach(h => add('husband', h && h.name, h && h.death, m, { role: (h && h.role) || '' }));
       });
       return list;
     }
+    // Đổi ngày giỗ ÂL (ngày/tháng) sang ngày Dương gần nhất kể từ hôm nay, kiểm tra lại để tránh lệch khi tháng thiếu (29 ngày)
+    function nextGioSolarDate(day, month, today, lunarYearNow) {
+      const resolve = (y) => {
+        for (let d = day; d >= Math.max(1, day - 1); d--) {
+          const sd = lunarToSolar(d, month, y);
+          if (!sd) continue;
+          const back = solarToLunar(sd.getDate(), sd.getMonth() + 1, sd.getFullYear());
+          if (back && back.day === d && back.month === month) return sd;
+        }
+        return null;
+      };
+      let sd = resolve(lunarYearNow);
+      if (!sd || sd < today) sd = resolve(lunarYearNow + 1);
+      return sd;
+    }
     function renderGioReminder() {
-      const box = document.getElementById('gioReminderBanner'), frame = document.getElementById('gioReminderFrame');
+      const frame = document.getElementById('gioReminderFrame');
+      if (!frame) return;
       try {
         const today = startOfDay(new Date());
         const lt = solarToLunar(today.getDate(), today.getMonth() + 1, today.getFullYear());
         const all = [];
         collectDeceasedForGio().forEach(p => {
-          let sd = lunarToSolar(p.day, p.month, lt.year);
-          if (!sd || sd < today) sd = lunarToSolar(p.day, p.month, lt.year + 1);
+          const sd = nextGioSolarDate(p.day, p.month, today, lt.year);
           if (!sd) return;
           all.push({ ...p, days: Math.round((sd - today) / 86400000), sd });
         });
         all.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'vi'));
-        const items = all.filter(it => it.days <= GIO_REMIND_DAYS);
+        const items = all.filter(it => it.days >= 0 && it.days <= GIO_REMIND_DAYS);
         const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-        const line = it => it.days === 0
-          ? `<div class="text-sm font-bold text-red-800">🔔 Hôm nay là ngày giỗ của cụ ${ctEsc(it.name)} <span class="font-normal text-xs text-stone-600">(${it.day}/${it.month} ÂL)</span></div>`
-          : `<div class="text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ <b>${ctEsc(it.name)}</b> <span class="text-xs text-stone-500">(${it.day}/${it.month} ÂL — ${fmt(it.sd)} DL)</span></div>`;
-        const lunarNow = `${lt.day}/${lt.month} ÂL`;
-        if (frame) {
-          let body;
-          if (items.length) body = items.map(line).join('');
-          else if (all.length) { const n = all[0]; body = `<div class="text-sm text-stone-600">Chưa có ngày giỗ nào trong ${GIO_REMIND_DAYS} ngày tới. Ngày giỗ gần nhất: cụ <b>${ctEsc(n.name)}</b> — còn ${n.days} ngày (${n.day}/${n.month} ÂL — ${fmt(n.sd)} DL).</div>`; }
-          else body = `<div class="text-sm text-stone-500">Chưa có dữ liệu ngày giỗ để nhắc.</div>`;
-          frame.innerHTML = `<div class="rounded-xl border-2 ${items.length ? 'border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9]' : 'border-amber-200 bg-white'} p-3 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2"><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">🔔 Nhắc Ngày Giỗ Sắp Tới</div><div class="text-[11px] text-stone-500">Hôm nay: ${fmt(today)} DL • ${lunarNow}</div></div>${body}</div>`;
-        }
-        if (box) {
-          if (items.length) { box.innerHTML = `<div class="rounded-2xl border-2 border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9] p-3 shadow space-y-1.5"><div class="font-serif-vn font-bold text-[#8B1E1E] text-sm">🕯️ Nhắc ngày giỗ</div>${items.map(line).join('')}</div>`; box.classList.remove('hidden'); }
-          else { box.innerHTML = ''; box.classList.add('hidden'); }
-        }
+        const nm = n => `<b>${ctEsc(n)}</b>`;
+        const branchTxt = m => {
+          const b = m ? getMemberTreeBranchNum(m) : 0;
+          return b >= 1 ? `cành ${b}` : 'đời chung (trực hệ)';
+        };
+        // Phần thông tin đi kèm theo từng đối tượng
+        const info = it => {
+          const o = it.owner;
+          if (!o) return '';
+          if (it.kind === 'wife') return `${it.role ? ctEsc(it.role) + ' ' : ''}vợ của cụ ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
+          if (it.kind === 'husband') return `${it.role ? ctEsc(it.role) + ' ' : ''}chồng của bà ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
+          return `đời ${ctEsc(o.gen)}, ${branchTxt(o)}` + (it.parent ? `, con của cụ ${nm(it.parent.name)}` : '');
+        };
+        const line = it => {
+          const when = `${it.day}/${it.month} ÂL — ${fmt(it.sd)} DL`;
+          return it.days === 0
+            ? `<div class="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-sm text-red-900"><span class="font-bold">🔔 Hôm nay, ngày ${it.day}/${it.month} ÂL,</span> là ngày giỗ của cụ ${nm(it.name)} — ${info(it)}.</div>`
+            : `<div class="rounded-lg bg-white/80 border border-amber-200 px-3 py-2 text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ ${nm(it.name)} — ${info(it)} <span class="text-xs text-stone-500">(${when})</span></div>`;
+        };
+        let body;
+        if (items.length) body = items.map(line).join('');
+        else if (all.length) { const n = all[0]; body = `<div class="text-sm text-stone-600">Chưa có ngày giỗ nào trong ${GIO_REMIND_DAYS} ngày tới. Ngày giỗ gần nhất: cụ ${nm(n.name)} — còn ${n.days} ngày (${n.day}/${n.month} ÂL — ${fmt(n.sd)} DL).</div>`; }
+        else body = `<div class="text-sm text-stone-500">Chưa có dữ liệu ngày giỗ để nhắc.</div>`;
+        frame.innerHTML = `<div class="rounded-xl border-2 ${items.length ? 'border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9]' : 'border-amber-200 bg-white'} p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">🔔 Ngày Giỗ Sắp Tới (${GIO_REMIND_DAYS} ngày)</div><div class="text-[11px] text-stone-500">Hôm nay: ${fmt(today)} DL • ${lt.day}/${lt.month} ÂL</div></div>${body}</div>`;
       } catch (e) { console.warn('renderGioReminder', e); }
     }
     setInterval(() => { try { renderGioReminder(); } catch (e) {} }, 3600 * 1000);
