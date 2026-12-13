@@ -780,13 +780,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      width: 172px;
-      min-width: 172px;
-      max-width: 172px;
-      height: 156px;
-      min-height: 156px;
-      max-height: 156px;
-      padding: 8px 8px 6px 8px;
+      width: 176px;
+      min-width: 176px;
+      max-width: 176px;
+      height: 186px;
+      min-height: 186px;
+      max-height: 186px;
+      padding: 8px 8px 7px 8px;
+      gap: 2px;
       overflow: hidden;
       vertical-align: top;
       box-sizing: border-box;
@@ -3696,7 +3697,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <!-- Thanh lọc chuyên mục & tìm kiếm nhanh -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="chip-scroll flex flex-wrap items-center gap-2">
-          <button type="button" onclick="filterNews('all')" data-filter="all" class="news-filter-btn bg-[#8B1E1E] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shadow-sm">Tất cả tin</button>
+          <button type="button" onclick="filterNews('all')" data-filter="all" class="news-filter-btn bg-[#8B1E1E] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shadow-sm">📚 Tất cả tin</button>
           <button type="button" onclick="filterNews('Bản tin chung')" data-filter="Bản tin chung" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">📰 Bản tin chung</button>
 		  <button type="button" onclick="filterNews('Họp họ')" data-filter="Họp họ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏛️ Họp họ</button>
           <button type="button" onclick="filterNews('Mừng thọ')" data-filter="Mừng thọ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🍑 Mừng thọ</button>
@@ -4768,7 +4769,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <div><label>Mẹ của cháu (chọn theo vợ của cha trong phả đồ) *</label><select id="ctB_mother" disabled><option value="">— Chọn cha trước —</option></select></div>
               <div class="ct-row"><div><label>Họ tên cháu *</label><input id="ctB_name"></div><div><label>Giới tính *</label><select id="ctB_gender"><option>Nam</option><option>Nữ</option></select></div></div>
               <div><label id="ctAvLb_birth">Ảnh đại diện của cháu</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_birth">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer" title="Mở camera điện thoại chụp ảnh trực tiếp">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'birth',100)"></label><label class="ct-btn" style="cursor:pointer" title="Chọn ảnh có sẵn trong máy">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'birth',100)"></label><button type="button" class="ct-btn no" id="ctAvX_birth" onclick="ctClearAvatar('birth')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Chụp trực tiếp bằng Camera hoặc chọn ảnh, tự động nén tối đa 100KB làm ảnh đại diện trong CSDL.</div></div><input type="hidden" id="ctAv_birth"></div></div>
-              <div class="ct-row"><div><label>Ngày sinh (dương lịch) *</label><input id="ctB_date" type="date"></div><div><label>Là con thứ mấy (tự động)</label><input id="ctB_order" type="number" min="1" max="30"></div></div>
+              <div class="ct-row"><div><label>Ngày sinh (dương lịch) *</label><input id="ctB_date" type="date"></div><div><label>Thứ tự trong gia đình (tự động)</label><input id="ctB_order" type="number" min="1" max="30"></div></div>
               <div class="ct-hint" id="ctB_hint"></div>
               <div><label>Nơi ở hiện tại</label><input id="ctB_addr" placeholder="Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh"></div>
             </div>
@@ -4781,13 +4782,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="ct-row"><div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div><div><label>Nơi sinh</label><input id="ctW_bplace"></div></div>
                 <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="date"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
                 <div><label>Ngày cưới</label><input id="ctW_date" type="date"></div>
-                <div><label id="ctAvLb_wedding">Ảnh vợ</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0"><label class="ct-btn" style="cursor:pointer">📷 Chọn ảnh<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding')"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Không bắt buộc. Ảnh được tự thu nhỏ trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
+                <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
               </div>
             </div>
             <div id="ctP_death" class="ct-f" style="display:none">
               <div><label>Người đã mất (gõ tên để tìm, bấm để chọn) *</label><div class="ct-cb"><input id="ctQ_death" autocomplete="off" placeholder="Gõ tên hoặc bấm để chọn..." oninput="ctCbInput('death')" onfocus="ctCbOpen('death')" onclick="ctCbOpen('death')" onkeydown="ctCbKey(event,'death')"><input type="hidden" id="ctM_death"><div class="ct-cb-list" id="ctL_death" hidden></div></div></div>
               <div class="ct-row"><div><label>Năm mất *</label><input id="ctD_year" type="number" min="1900" max="2100"></div><div><label>Ngày mất Âm lịch (để tính ngày giỗ) *</label><input id="ctD_lunar" placeholder="15/08"></div></div>
               <div><label>Nơi an nghỉ (mộ phần)</label><input id="ctD_rest" placeholder="Nghĩa trang Làng Phúc Hoà..."></div>
+              <div><label id="ctAvLb_death">Ảnh chân dung người đã mất (dùng để xuất bia mộ) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_death">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><button type="button" class="ct-btn pri" onclick="ctDeathPhoto(true)">📸 Camera</button><button type="button" class="ct-btn" onclick="ctDeathPhoto(false)">🖼️ Thư viện</button><button type="button" class="ct-btn no" id="ctAvX_death" onclick="ctClearAvatar('death')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc. 🪦 Ảnh này sẽ được dùng làm ảnh trên bia mộ khi xuất ảnh bia. Nên chọn ảnh chân dung rõ mặt, nhìn thẳng.</div></div><input type="hidden" id="ctAv_death"><input type="file" id="ctAvF_death_cam" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'death',100)"><input type="file" id="ctAvF_death_gal" accept="image/*" hidden onchange="ctPickAvatar(this,'death',100)"></div></div>
               <div><label>Người báo tin (cha, mẹ, anh chị em hoặc con của người đã mất) *</label><select id="ctD_rep" onchange="ctDeathRepPick()"><option value="">— Chọn người đã mất trước —</option></select><div class="ct-hint" id="ctD_repHint">Chỉ những người thân có trong phả đồ mới được báo tin.</div></div>
             </div>
             <input id="ctR_name" type="hidden">
@@ -5630,7 +5632,7 @@ document.addEventListener('DOMContentLoaded', function () {
             </select>
           </div>
           <div>
-            <label for="mBirthOrder" class="font-semibold block mb-1 text-[11px] sm:text-xs truncate" title="Anh cả = 1, Anh 2 = 2...">Anh cả = 1, Anh 2 = 2...</label>
+            <label for="mBirthOrder" class="font-semibold block mb-1 text-[11px] sm:text-xs truncate" title="Anh cả / Chị cả = 1, Chị 2 / Anh 2 = 2...">Thứ tự (1 = Anh/Chị cả, 2, 3...)</label>
             <input id="mBirthOrder" type="number" min="1" max="30" placeholder="1, 2, 3..." class="w-full border border-amber-300 rounded-xl px-2 py-2 bg-white text-center">
           </div>
         </div>
@@ -5642,9 +5644,9 @@ document.addEventListener('DOMContentLoaded', function () {
             <select id="mChildRole" class="w-full border border-amber-300 rounded-xl px-2 py-2 bg-white text-xs sm:text-sm">
               <option value="">-- Tự động / Không ghi --</option>
               <option value="Con trưởng (Con ruột)">Con trưởng (Con ruột)</option>
-              <option value="Con thứ (Con ruột)">Con thứ (Con ruột)</option>
+              <option value="Con thứ (Con ruột)">Con trai ruột</option>
               <option value="Trưởng nữ (Con ruột)">Trưởng nữ (Con ruột)</option>
-              <option value="Thứ nữ (Con ruột)">Thứ nữ (Con ruột)</option>
+              <option value="Thứ nữ (Con ruột)">Con gái ruột</option>
               <option value="Con nuôi">Con nuôi</option>
               <option value="Con rể / Con dâu">Con rể / Con dâu</option>
             </select>
@@ -7015,8 +7017,8 @@ document.addEventListener('DOMContentLoaded', function () {
           if (mIdNum === 26 || /giám/i.test(m.name || '')) childRole = 'Con nuôi';
           else if (mIdNum === 27 || /thuận/i.test(m.name || '')) childRole = 'Con nuôi';
           else if (mIdNum === 23 || /mậu/i.test(m.name || '')) childRole = 'Con trưởng (Con ruột)';
-          else if (mIdNum === 25 || /chuẩn/i.test(m.name || '')) childRole = 'Con thứ (Con ruột)';
-          else if (mIdNum === 24 || /thị hòa|hòa/i.test(m.name || '')) childRole = 'Thứ nữ (Con ruột)';
+          else if (mIdNum === 25 || /chuẩn/i.test(m.name || '')) childRole = 'Con trai ruột';
+          else if (mIdNum === 24 || /thị hòa|hòa/i.test(m.name || '')) childRole = 'Con gái ruột';
         }
       }
 
@@ -7029,6 +7031,7 @@ document.addEventListener('DOMContentLoaded', function () {
         name: String(m.name || m.fullName || m.full_name || 'Chưa rõ họ tên').trim(),
         gender,
         avatar: String(m.avatar || m.photo || m.photoUrl || '').trim(),
+        gravePhoto: String(m.gravePhoto || '').trim(),
         spouse: spouseSummary,
         wives,
         motherName: String(m.motherName || m.mother || m.bornByWife || '').trim(),
@@ -7955,30 +7958,30 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
           </div>
 
-          <div class="px-4 sm:px-6 py-3 bg-[#FDF6E7] border-t border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
+          <div class="px-3 sm:px-6 py-3 bg-[#FDF6E7] border-t border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs">
+            <div class="grid grid-cols-2 gap-2 sm:flex sm:gap-2">
               <button type="button" ${prevItem ? `onclick="selectNews(${prevItem.id})"` : 'disabled'}
-                class="px-3 py-1.5 rounded-lg border font-semibold transition ${prevItem ? 'bg-white border-amber-300 text-[#8B1E1E] hover:bg-amber-100 cursor-pointer' : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'}">
+                class="w-full sm:min-w-[116px] min-h-[40px] px-3 py-2 rounded-lg border font-semibold transition inline-flex items-center justify-center gap-1 text-center ${prevItem ? 'bg-white border-amber-300 text-[#8B1E1E] hover:bg-amber-100 cursor-pointer' : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'}">
                 ← Tin trước
               </button>
               <button type="button" ${nextItem ? `onclick="selectNews(${nextItem.id})"` : 'disabled'}
-                class="px-3 py-1.5 rounded-lg border font-semibold transition ${nextItem ? 'bg-white border-amber-300 text-[#8B1E1E] hover:bg-amber-100 cursor-pointer' : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'}">
+                class="w-full sm:min-w-[116px] min-h-[40px] px-3 py-2 rounded-lg border font-semibold transition inline-flex items-center justify-center gap-1 text-center ${nextItem ? 'bg-white border-amber-300 text-[#8B1E1E] hover:bg-amber-100 cursor-pointer' : 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed'}">
                 Tin tiếp →
               </button>
             </div>
             ${canManageNews() ? `
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="openNewsModal('add')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold cursor-pointer transition">
+              <div class="grid grid-cols-3 gap-2 sm:flex sm:gap-2">
+                <button type="button" onclick="openNewsModal('add')" class="w-full sm:min-w-[88px] min-h-[40px] px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1">
                   ➕ Thêm
                 </button>
-                <button type="button" onclick="editNews(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold cursor-pointer transition">
+                <button type="button" onclick="editNews(${item.id})" class="w-full sm:min-w-[88px] min-h-[40px] px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1">
                   ✏️ Sửa
                 </button>
-                <button type="button" onclick="deleteNews(${item.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold cursor-pointer transition">
+                <button type="button" onclick="deleteNews(${item.id})" class="w-full sm:min-w-[88px] min-h-[40px] px-2.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold cursor-pointer transition inline-flex items-center justify-center gap-1">
                   🗑️ Xóa
                 </button>
               </div>
-            ` : `<span class="text-stone-400 italic">Trang thông tin nội bộ dòng họ Ngô Đình</span>`}
+            ` : `<span class="text-stone-400 italic text-center sm:text-right">Trang thông tin nội bộ dòng họ Ngô Đình</span>`}
           </div>
         </article>
       `;
@@ -8520,7 +8523,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (ord >= 9999) return '';
       const isFemale = m.gender === 'Nữ';
       if (ord === 1) return isFemale ? 'Chị cả' : 'Anh cả';
-      return isFemale ? `Con thứ ${ord}` : `Anh ${ord}`;
+      return isFemale ? `Chị ${ord}` : `Anh ${ord}`;
     }
 
     function compareMembersByOrder(a, b) {
@@ -8759,36 +8762,34 @@ document.addEventListener('DOMContentLoaded', function () {
             const isConcubine = /lẽ|trắc|thứ|kế/i.test(w.role || '');
             const tag = isConcubine ? 'Vợ lẽ: ' : 'Phu nhân: ';
             const extraWives = wives.length > 1 ? ` (+${wives.length - 1})` : '';
-            return `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic mt-0.5 leading-tight" title="${escapeXml(wives.map(x => x.name).join(' • '))}">${tag}${escapeXml(w.name)}${extraWives}</div>`;
+            return `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(wives.map(x => x.name).join(' • '))}">${tag}${escapeXml(w.name)}${extraWives}</div>`;
           })()
-        : (m.spouse ? `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic mt-0.5 leading-tight" title="${escapeXml(m.spouse)}">+ ${escapeXml(m.spouse)}</div>` : '');
+        : (m.spouse ? `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(m.spouse)}">+ ${escapeXml(m.spouse)}</div>` : '');
 
       const motherLine = m.motherName
-        ? `<div class="node-sub-clamp text-[9px] ${darkBgMale ? 'text-amber-100' : 'text-emerald-950'} font-semibold mt-0.5 leading-tight" title="Mẹ: ${escapeXml(m.motherName)}">Mẹ: ${escapeXml(m.motherName)}</div>`
+        ? `<div class="node-sub-clamp text-[9px] ${darkBgMale ? 'text-amber-100' : 'text-emerald-950'} font-semibold leading-tight" title="Mẹ: ${escapeXml(m.motherName)}">Mẹ: ${escapeXml(m.motherName)}</div>`
         : '';
 
       const ordLabel = formatMemberOrderLabel(m);
       const branchCodeLabel = meta && meta.branchCode ? `Nhánh ${meta.branchCode}` : '';
-      const roleText = String(m.childRole || '').trim();
       const warnIcon = (meta && (meta.missingOrder || meta.missingBirthYear))
-        ? `<span class="text-[9px] px-1 rounded bg-amber-100 text-amber-900 border border-amber-400 font-bold" title="${meta.missingOrder ? 'Chưa rõ thứ tự sinh' : 'Chưa rõ năm sinh'}">⚠️</span>`
+        ? `<span class="text-[8.5px] px-1 rounded bg-amber-100 text-amber-900 border border-amber-400 font-bold shrink-0" title="${meta.missingOrder ? 'Chưa rõ thứ tự sinh' : 'Chưa rõ năm sinh'}">⚠️</span>`
         : '';
 
-      const orderRoleBadge = (branchCodeLabel || ordLabel || roleText || warnIcon)
-        ? `<div class="mt-0.5 flex items-center justify-center gap-1 max-w-full overflow-hidden">
-             ${branchCodeLabel ? `<span class="text-[8px] font-extrabold px-1 py-0.2 rounded bg-white/90 text-stone-900 border border-stone-400 leading-tight shrink-0">${escapeXml(branchCodeLabel)}</span>` : ''}
-             ${ordLabel ? `<span class="text-[8px] font-bold px-1 py-0.2 rounded bg-amber-100/95 text-[#8B1E1E] border border-amber-400 leading-tight shrink-0">${escapeXml(ordLabel)}</span>` : ''}
-             ${!branchCodeLabel && roleText ? `<span class="text-[8px] font-semibold px-1 py-0.2 rounded truncate bg-white/85 text-stone-800 border border-stone-300 leading-tight">${escapeXml(roleText)}</span>` : ''}
+      const orderRoleBadge = (branchCodeLabel || ordLabel || warnIcon)
+        ? `<div class="flex items-center justify-center gap-1 max-w-full overflow-hidden shrink-0">
+             ${branchCodeLabel ? `<span class="text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-white/95 text-stone-900 border border-stone-400 leading-none shrink-0">${escapeXml(branchCodeLabel)}</span>` : ''}
+             ${ordLabel ? `<span class="text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-[#8B1E1E] border border-amber-500 leading-none shrink-0">${escapeXml(ordLabel)}</span>` : ''}
              ${warnIcon}
            </div>`
         : '';
 
       const eldestBanner = eldestInfo
         ? ((eldestInfo.type === 'clan' || eldestInfo.type === 'clanPast')
-            ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-clan-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
+            ? `<div title="${escapeXml(eldestInfo.title)}" class="px-2 py-0.5 rounded-md head-clan-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
             : (eldestInfo.type === 'branch' || eldestInfo.type === 'branchPast')
-              ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-branch-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
-              : `<div class="mt-0.5 px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[8px] font-bold tracking-wide truncate max-w-full">${eldestInfo.title}</div>`)
+              ? `<div title="${escapeXml(eldestInfo.title)}" class="px-2 py-0.5 rounded-md head-branch-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
+              : `<div class="px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[8px] font-bold tracking-wide truncate max-w-full shrink-0">${eldestInfo.title}</div>`)
         : '';
 
       const femaleTag = isFemale
@@ -8797,19 +8798,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
       return `
         ${renderBalancedAvatarPair(m)}
-        <div class="text-[9px] font-bold uppercase tracking-wider ${genTextColor} leading-tight shrink-0">${badgeLabel}${femaleTag}</div>
+        <div class="text-[9px] font-bold uppercase tracking-wider ${genTextColor} leading-none shrink-0">${badgeLabel}${femaleTag}</div>
         ${eldestBanner}
         ${orderRoleBadge}
-        <div class="node-name-clamp font-bold text-[11px] ${primaryTextCls} mt-0.5 leading-snug" title="${escapeXml(m.name)}">${escapeXml(m.name)}</div>
+        <div class="node-name-clamp font-bold text-[11px] ${primaryTextCls} leading-tight" title="${escapeXml(m.name)}">${escapeXml(m.name)}</div>
         ${wivesLines}
         ${motherLine}
-        <div class="node-sub-clamp text-[9px] ${subTextCls} mt-auto pt-0.5 leading-tight">${escapeXml(m.birth || '')}${m.death ? ' • Giỗ ' + escapeXml(m.death) : ''}</div>
+        <div class="node-sub-clamp text-[9px] ${subTextCls} mt-auto pt-0.5 leading-none shrink-0">${escapeXml(m.birth || '')}${m.death ? ' • Giỗ ' + escapeXml(m.death) : ''}</div>
       `;
     }
 
     /* ===== PHẢ ĐỒ: BỐ CỤC GỌN – các anh chị em đứng sát nhau, không bị đẩy ra xa bởi dòng dưới ===== */
-    const TREE_CARD_W = 172;      // phải trùng .member-node-card
-    const TREE_CARD_H = 156;
+    const TREE_CARD_W = 176;      // phải trùng .member-node-card
+    const TREE_CARD_H = 186;
     const TREE_SIB_GAP = 10;      // khoảng cách giữa anh chị em ruột
     const TREE_GROUP_GAP = 26;    // khoảng cách giữa 2 nhóm con của 2 cha mẹ khác nhau
     const TREE_TRACK_STEP = 7;    // khoảng cách giữa các đường nối ngang
@@ -9694,7 +9695,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const nameLines = svgWrapLines(m.name, 22, 2);
         let ty = y + 46;
-        const headerTag = `ĐỜI ${m.gen}${meta.branchCode ? ' • NHÁNH ' + meta.branchCode : ''}${eldestInfo ? ' • ' + eldestInfo.title.replace(/^[^\wÀ-ỹ]+/, '') : ''}`;
+        const ordSvg = formatMemberOrderLabel(m);
+        const headerTag = `ĐỜI ${m.gen}${meta.branchCode ? ' • NHÁNH ' + meta.branchCode : ''}${ordSvg ? ' • ' + ordSvg.toUpperCase() : ''}${eldestInfo ? ' • ' + eldestInfo.title.replace(/^[^\wÀ-ỹ]+/, '') : ''}`;
         let body = `<text x="${cx}" y="${y + 21}" text-anchor="middle" font-family="Arial, sans-serif" font-size="10.5" font-weight="bold" fill="${textFill}">${escapeXml(headerTag)}</text>`;
         nameLines.forEach(line => {
           body += `<text x="${cx}" y="${ty}" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="${textFill}">${escapeXml(line)}</text>`;
@@ -9951,6 +9953,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs leading-relaxed">
             <strong>Ghi chú tiểu sử:</strong> ${m.bio || 'Thành viên dòng họ Ngô Đình tại làng Phúc Hoà, TDP. Thống Nhất.'}
           </div>
+          ${isMemberDeceased(m) ? `<button type="button" onclick="openTombstoneForMember(${m.id})" class="w-full min-h-[42px] rounded-xl border border-stone-700 bg-stone-900 text-amber-200 font-bold text-sm cursor-pointer hover:bg-stone-800 transition inline-flex items-center justify-center gap-1.5">🪦 Xem &amp; xuất ảnh bia mộ</button>` : ''}
         </div>
       `;
     }
@@ -10145,8 +10148,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function suggestChildRole(parentId, gender) {
       const isF = gender === 'Nữ';
       const sibs = parentId ? getSortedChildren(parentId).filter(c => (c.gender === 'Nữ') === isF) : [];
-      if (isF) return sibs.length ? 'Thứ nữ (Con ruột)' : 'Trưởng nữ (Con ruột)';
-      return sibs.length ? 'Con thứ (Con ruột)' : 'Con trưởng (Con ruột)';
+      if (isF) return sibs.length ? 'Con gái ruột' : 'Trưởng nữ (Con ruột)';
+      return sibs.length ? 'Con trai ruột' : 'Con trưởng (Con ruột)';
     }
 
     // Thêm con mới: mặc định Con ruột + mẹ là Chính thất / Phu nhân của cha (người dùng đổi tay thì không ghi đè)
@@ -18068,6 +18071,13 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch (e) { alert('Không xử lý được ảnh: ' + (e.message || e)); }
       inp.value = '';
     }
+    // Hộp thoại báo ảnh Báo tử sẽ dùng làm ảnh bia mộ, bấm "Đã hiểu" mới mở camera / thư viện
+    async function ctDeathPhoto(useCamera) {
+      const ok = await appConfirm('Ảnh này sẽ được dùng làm ẢNH TRÊN BIA MỘ khi xuất ảnh bia mộ.\n\nVui lòng chọn ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.', { title: '🪦 Ảnh dùng để xuất bia mộ', okText: 'Đã hiểu, chọn ảnh', cancelText: 'Hủy' });
+      if (!ok) return;
+      const el = document.getElementById(useCamera ? 'ctAvF_death_cam' : 'ctAvF_death_gal');
+      if (el) el.click();
+    }
     function ctClearAvatar(key) {
       const h = document.getElementById('ctAv_' + key); if (h) h.value = '';
       const pv = document.getElementById('ctAvP_' + key); if (pv) pv.textContent = '📷';
@@ -18108,7 +18118,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const kids = state.members.filter(c => String(c.parentId) === String(f.id));
       ord.value = Math.max(kids.length, ...kids.map(c => Number(c.birthOrder) || 0)) + 1;
       hint.textContent = kids.length
-        ? `${f.name} đã có ${kids.length} con trong phả đồ (${kids.map(c => c.name).join(', ')}) → cháu là con thứ ${ord.value}.`
+        ? `${f.name} đã có ${kids.length} con trong phả đồ (${kids.map(c => c.name).join(', ')}) → thứ tự trong gia đình: ${ord.value}.`
         : `${f.name} chưa có con trong phả đồ → cháu là con đầu.`;
     }
 
@@ -18122,12 +18132,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const ws = ctWivesOf(m);
         info.innerHTML = ws.length ? `<div class="ct-hint" style="margin:0 0 .3rem">Vợ đã có trong phả đồ (tự điền, không cần khai lại):</div><div class="ct-f">` + ws.map(w => `<div class="ct-prev"><b>${ctEsc(w.name)}</b><span class="tg">${ctEsc(w.role || 'Phu nhân')}</span>${w.origin ? `<br>Quê quán: ${ctEsc(w.origin)}` : ''}${w.phone ? ` · ĐT: ${ctEsc(w.phone)}${phoneActionsHtml(w.phone)}` : ''}</div>`).join('') + '</div>' : '';
         set('ctW_title', ws.length ? `Khai vợ thứ ${ws.length + 1} (vợ lẽ / Trắc thất)` : 'Khai thông tin vợ (Chính thất / Phu nhân)');
-        set('ctW_lbName', 'Họ tên vợ *'); set('ctAvLb_wedding', 'Ảnh vợ'); set('ctW_lbAddr', 'Quê quán vợ'); set('ctW_lbPhone', 'Điện thoại vợ');
+        set('ctW_lbName', 'Họ tên vợ *'); set('ctAvLb_wedding', 'Ảnh vợ (dâu) *'); set('ctW_lbAddr', 'Quê quán vợ'); set('ctW_lbPhone', 'Điện thoại vợ');
       } else {
         const hs = ctHusbandsOf(m);
         info.innerHTML = hs.length ? `<div class="ct-hint" style="margin:0 0 .3rem">Chồng đã có trong phả đồ — sẽ được ghi là <b>chồng cũ</b> và làm mờ khi duyệt tin này:</div><div class="ct-f">` + hs.map(h => `<div class="ct-prev old"><b>${ctEsc(h.name)}</b>${h.origin ? `<br>Quê quán: ${ctEsc(h.origin)}` : ''}${h.phone ? ` · ĐT: ${ctEsc(h.phone)}${phoneActionsHtml(h.phone)}` : ''}</div>`).join('') + '</div>' : '';
         set('ctW_title', hs.length ? `Khai chồng mới (xuất giá lần ${hs.length + 1})` : 'Khai thông tin chàng rể');
-        set('ctW_lbName', 'Họ tên chàng rể *'); set('ctAvLb_wedding', 'Ảnh chàng rể'); set('ctW_lbAddr', 'Quê quán của chồng'); set('ctW_lbPhone', 'Điện thoại chồng');
+        set('ctW_lbName', 'Họ tên chàng rể *'); set('ctAvLb_wedding', 'Ảnh chàng rể (rể) *'); set('ctW_lbAddr', 'Quê quán của chồng'); set('ctW_lbPhone', 'Điện thoại chồng');
       }
     }
 
@@ -18190,12 +18200,14 @@ document.addEventListener('DOMContentLoaded', function () {
         data = { memberId: member.id, spouseName: ctVal('ctW_name'), spouseAddress: ctVal('ctW_addr'), spouseBirthPlace: ctVal('ctW_bplace'), spouseBirthDate: ctVal('ctW_bdate'), spousePhone: ctVal('ctW_phone'), weddingDate: ctVal('ctW_date'), spouseAvatar: ctVal('ctAv_wedding'),
           spouseRole: fem ? (n ? `Chồng thứ ${n + 1}` : 'Chồng') : (n ? 'Vợ lẽ (Trắc thất)' : 'Chính thất / Phu nhân') };
         if (!data.spouseName) return alert(fem ? 'Vui lòng nhập họ tên chàng rể!' : 'Vui lòng nhập họ tên vợ!');
+        if (!data.spouseAvatar) return alert(fem ? 'Vui lòng thêm ảnh chàng rể (bắt buộc) trước khi gửi tin báo hỷ!' : 'Vui lòng thêm ảnh vợ / dâu (bắt buộc) trước khi gửi tin báo hỷ!');
         reporter.name = reporter.name || `Gia đình ${member.name}`; reporter.relation = 'Người khai tin';
       } else {
         const rel = ctRelList[Number(ctVal('ctD_rep'))];
         if (!rel) return alert('Vui lòng chọn người báo tin trong danh sách người thân (cha, mẹ, anh chị em, con) của người đã mất!');
-        data = { memberId: member.id, deathYear: ctVal('ctD_year'), lunarDate: ctVal('ctD_lunar'), restingPlace: ctVal('ctD_rest') };
+        data = { memberId: member.id, deathYear: ctVal('ctD_year'), lunarDate: ctVal('ctD_lunar'), restingPlace: ctVal('ctD_rest'), deathAvatar: ctVal('ctAv_death') };
         if (!/^\d{4}$/.test(data.deathYear) || !data.lunarDate) return alert('Vui lòng nhập năm mất (4 chữ số) và ngày mất Âm lịch!');
+        if (!data.deathAvatar) return alert('Vui lòng thêm ảnh chân dung của người đã mất (bắt buộc).\n\n🪦 Ảnh này sẽ được dùng làm ảnh trên bia mộ khi xuất ảnh bia mộ.');
         reporter.name = rel.name; reporter.relation = rel.rel; if (rel.memberId != null) reporter.memberId = rel.memberId;
       }
       if (authSession && authSession.idToken && authSession.username) reporter.username = authSession.username;
@@ -18208,7 +18220,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sessionStorage.setItem('ct_last', String(Date.now()));
         document.querySelectorAll('#tab-contact .ct-f input:not([type=hidden]), #tab-contact .ct-f textarea').forEach(i => { i.value = ''; });
         ['birth', 'wedding', 'death'].forEach(k => { const h = document.getElementById('ctM_' + k); if (h) h.value = ''; ctOnPick(k); });
-        ['birth', 'wedding'].forEach(ctClearAvatar);
+        ['birth', 'wedding', 'death'].forEach(ctClearAvatar);
         ctPrefilled = {};
         ctPrefillReporter();
         alert('Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.');
@@ -18366,7 +18378,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function ctDetail(r) {
       const d = r.data || {}, mem = id => state.members.find(m => String(m.id) === String(id));
       const rows = [];
-      if (r.type === 'birth') rows.push(['Cha', mem(d.parentId)?.name || r.memberName], ['Mẹ', d.motherName], ['Tên cháu', d.name], ['Giới tính', d.gender], ['Ngày sinh', ctFmtDate(d.birthDate)], ['Con thứ', d.birthOrder], ['Nơi ở', d.address]);
+      if (r.type === 'birth') rows.push(['Cha', mem(d.parentId)?.name || r.memberName], ['Mẹ', d.motherName], ['Tên cháu', d.name], ['Giới tính', d.gender], ['Ngày sinh', ctFmtDate(d.birthDate)], ['Thứ tự', d.birthOrder], ['Nơi ở', d.address]);
       else if (r.type === 'wedding') rows.push(['Người kết hôn', mem(d.memberId)?.name || r.memberName], ['Vợ / chồng', d.spouseName], ['Vai trò', d.spouseRole], ['Quê quán', d.spouseAddress], ['Nơi sinh', d.spouseBirthPlace], ['Ngày sinh', ctFmtDate(d.spouseBirthDate)], ['Điện thoại', d.spousePhone], ['Ngày cưới', ctFmtDate(d.weddingDate)]);
       else rows.push(['Người mất', mem(d.memberId)?.name || r.memberName], ['Năm mất', d.deathYear], ['Ngày mất ÂL', d.lunarDate], ['Nơi an nghỉ', d.restingPlace]);
       rows.push(['Người báo', `${r.reporter?.name || ''} — ${r.reporter?.phone || ''}${r.reporter?.relation ? ' (' + r.reporter.relation + ')' : ''}`], ['Ghi chú', r.note]);
@@ -18384,12 +18396,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const st = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' };
       const k = ctEsc(r.key), cls = ['birth', 'wedding', 'death'].includes(r.type) ? r.type : '';
       return `<div class="ct-person ct-rv ${cls}">
-        <div class="ct-top">${ctSafeImg(d.avatar || d.spouseAvatar) ? `<img class="ct-av" src="${ctSafeImg(d.avatar || d.spouseAvatar)}" alt="">` : `<div class="ct-av ct-av-i">${info[0]}</div>`}<div class="ct-info">
+        <div class="ct-top">${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar) ? `<img class="ct-av" src="${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar)}" alt="">` : `<div class="ct-av ct-av-i">${info[0]}</div>`}<div class="ct-info">
           <div class="ct-role">${ctEsc(info[1])}${r.branch ? ' · Cành ' + ctEsc(r.branch) : ''}</div>
           <div class="ct-name">${ctEsc(title)}</div>
           <div class="ct-rv-time"><span class="ct-badge ${ctEsc(r.status)}">${st[r.status] || ctEsc(r.status)}</span><span class="ct-meta">🕒 ${new Date(r.createdAt).toLocaleString('vi-VN')}</span></div>
         </div></div>
         <dl class="ct-rv-dl">${ctDetail(r)}</dl>
+        ${r.type === 'death' ? `<div class="ct-act"><button type="button" class="ct-btn" onclick="openTombstoneFromReport('${k}')">🪦 Xem &amp; xuất bia mộ</button></div>` : ''}
         ${r.status === 'pending' ? `<div class="ct-act"><button type="button" class="ct-btn ok" onclick="ctApprove('${k}')">✅ Duyệt &amp; nhập phả đồ</button><button type="button" class="ct-btn no" onclick="ctToggleReject('${k}')">✖ Từ chối</button></div>
         <div id="ctRej_${k}" style="display:none;margin-top:.5rem" class="ct-f"><input id="ctRejTxt_${k}" placeholder="Lý do từ chối (không bắt buộc)"><button type="button" class="ct-btn no" onclick="ctReject('${k}')">Xác nhận từ chối</button></div>` : ''}
       </div>`;
@@ -18457,7 +18470,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const m = find(d.memberId); if (!m) return alert('Không tìm thấy người này trong phả đồ (có thể đã bị xóa).');
         const lunar = /ÂL/i.test(d.lunarDate) ? d.lunarDate : d.lunarDate + ' ÂL';
         summary = `Ghi nhận "${m.name}" đã mất năm ${d.deathYear}, ngày giỗ ${lunar}.` + (isMemberDeceased(m) ? '\n⚠️ Người này đã có thông tin mất trong phả đồ, sẽ bị ghi đè.' : '');
-        apply = () => { m.deathYear = String(d.deathYear); m.death = lunar; if (d.restingPlace) m.restingPlace = d.restingPlace; };
+        apply = () => { m.deathYear = String(d.deathYear); m.death = lunar; if (d.restingPlace) m.restingPlace = d.restingPlace; if (ctSafeImg(d.deathAvatar)) m.gravePhoto = ctSafeImg(d.deathAvatar); };
       }
       if (!(await appConfirm(summary, { title: 'Duyệt & nhập vào phả đồ', okText: 'Duyệt & nhập' }))) return;
       const backup = structuredClone(state.members);
@@ -18813,5 +18826,224 @@ document.addEventListener('DOMContentLoaded', function () {
     })();
   </script>
 
+
+<!-- ===== BIA MỘ: vẽ bằng canvas, xuất ảnh PNG ===== -->
+<script id="tombstone-script">
+(function () {
+  var CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+  var CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+  var canChi = function (y) { return CAN[(y + 6) % 10] + ' ' + CHI[(y + 8) % 12]; };
+  var p2 = function (n) { return String(n).padStart(2, '0'); };
+  var W = 1080, H = 1560;
+  var FONT = '"Noto Serif","Times New Roman",Georgia,serif';
+  var current = null, modal = null;
+
+  /* ---- Dữ liệu bia: tính ngày dương từ ngày giỗ âm + năm mất, năm Can Chi, tuổi thọ ---- */
+  function buildData(o) {
+    var by = parseInt(o.birthYear, 10) || 0, dy = parseInt(o.deathYear, 10) || 0;
+    var ld = o.lunarDay || 0, lm = o.lunarMonth || 0, solar = null, lyear = dy;
+    if (dy && ld && lm) {
+      [dy, dy - 1, dy + 1].some(function (y) {
+        try {
+          var sd = lunarToSolar(ld, lm, y);
+          if (sd && sd.getFullYear() === dy) {
+            var b = solarToLunar(sd.getDate(), sd.getMonth() + 1, sd.getFullYear());
+            if (b && b.day === ld && b.month === lm) { solar = sd; lyear = b.year; return true; }
+          }
+        } catch (e) {}
+        return false;
+      });
+    }
+    var lines = [];
+    if (by) lines.push('Sinh năm: ' + by);
+    if (solar) lines.push('Tạ thế ngày: ' + p2(solar.getDate()) + ' - ' + p2(solar.getMonth() + 1) + ' - ' + solar.getFullYear());
+    else if (dy) lines.push('Tạ thế năm: ' + dy);
+    if (ld && lm && dy) lines.push('(Tức ngày: ' + p2(ld) + ' tháng ' + p2(lm) + ' năm ' + canChi(lyear || dy) + ')');
+    else if (dy) lines.push('(Năm ' + canChi(dy) + ')');
+    if (by && dy && dy >= by) lines.push('Hưởng thọ: ' + (dy - by + 1) + ' tuổi');
+    if (o.hometown) lines.push('Nguyên quán: ' + o.hometown);
+    return { name: String(o.name || '').toUpperCase(), title: o.gender === 'Nữ' ? 'CỤ BÀ' : 'CỤ ÔNG', lines: lines, photo: o.photo || '', missing: { photo: !o.photo, birth: !by, death: !(dy && ld && lm) } };
+  }
+
+  /* ---- Vẽ ---- */
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function stele(ctx) {
+    ctx.beginPath(); ctx.moveTo(70, 1450); ctx.lineTo(70, 330);
+    ctx.bezierCurveTo(70, 270, 130, 240, 215, 228); ctx.bezierCurveTo(330, 212, 390, 200, 430, 150); ctx.bezierCurveTo(465, 108, 505, 92, 540, 92);
+    ctx.bezierCurveTo(575, 92, 615, 108, 650, 150); ctx.bezierCurveTo(690, 200, 750, 212, 865, 228); ctx.bezierCurveTo(950, 240, 1010, 270, 1010, 330);
+    ctx.lineTo(1010, 1450); ctx.closePath();
+  }
+  function gold(ctx, y, h) {
+    var g = ctx.createLinearGradient(0, y - h, 0, y + h);
+    g.addColorStop(0, '#f8e7a4'); g.addColorStop(0.45, '#d8a93a'); g.addColorStop(0.75, '#b07f1d'); g.addColorStop(1, '#f1d37a'); return g;
+  }
+  function petal(ctx, x, y, ang, len, wid) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(wid, -len * 0.3, wid * 0.85, -len * 0.82, 0, -len); ctx.bezierCurveTo(-wid * 0.85, -len * 0.82, -wid, -len * 0.3, 0, 0);
+    ctx.fillStyle = '#18181b'; ctx.fill(); ctx.strokeStyle = 'rgba(190,190,198,.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -len * 0.12); ctx.quadraticCurveTo(0, -len * 0.5, 0, -len * 0.82); ctx.strokeStyle = 'rgba(150,150,160,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+  function swirl(ctx, cx, cy, r, dir) {
+    ctx.beginPath();
+    for (var t = 0; t <= 1; t += 0.02) { var a = dir * t * 9.5, rr = r * (1 - t * 0.92); var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  function lotusCrest(ctx) {
+    ctx.save(); stele(ctx); ctx.clip();
+    var g = ctx.createLinearGradient(0, 80, 0, 350); g.addColorStop(0, 'rgba(120,120,126,.55)'); g.addColorStop(1, 'rgba(70,70,76,.5)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 348);
+    ctx.strokeStyle = 'rgba(200,200,208,.55)'; ctx.lineWidth = 2.5;
+    swirl(ctx, 330, 285, 62, 1); swirl(ctx, 750, 285, 62, -1); swirl(ctx, 215, 300, 36, -1); swirl(ctx, 865, 300, 36, 1);
+    [[-75, 80, 38], [75, 80, 38], [-52, 108, 44], [52, 108, 44], [-28, 130, 48], [28, 130, 48], [0, 150, 52]].forEach(function (q) { petal(ctx, 540, 318, q[0] * Math.PI / 180, q[1], q[2]); });
+    ctx.fillStyle = 'rgba(210,210,218,.8)'; ctx.beginPath(); ctx.ellipse(540, 318, 54, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  function corner(ctx, x, y, sx, sy) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.strokeStyle = gold(ctx, 30, 60); ctx.lineWidth = 3.2; ctx.lineJoin = 'miter';
+    ctx.beginPath(); ctx.moveTo(0, 96); ctx.lineTo(0, 0); ctx.lineTo(96, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, 82); ctx.lineTo(14, 14); ctx.lineTo(82, 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(30, 66); ctx.lineTo(30, 30); ctx.lineTo(66, 30); ctx.lineTo(66, 46); ctx.lineTo(46, 46); ctx.lineTo(46, 66); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+  }
+  function vine(ctx, x, y1, y2, flip) {
+    ctx.save(); ctx.strokeStyle = gold(ctx, (y1 + y2) / 2, (y2 - y1) / 2); ctx.lineWidth = 3; ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); for (var y = y1; y <= y2; y += 6) { var xx = x + Math.sin((y - y1) / 34) * 11; if (y === y1) ctx.moveTo(xx, y); else ctx.lineTo(xx, y); } ctx.stroke();
+    var i = 0;
+    for (var yy = y1 + 18; yy < y2 - 10; yy += 46, i++) {
+      var side = (i % 2 ? 1 : -1) * flip, xx2 = x + Math.sin((yy - y1) / 34) * 11;
+      ctx.save(); ctx.translate(xx2, yy); ctx.rotate(side * 0.9 - Math.PI / 2 * 0.0); ctx.beginPath(); ctx.ellipse(side * 15, 0, 17, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      if (i % 5 === 2) { ctx.beginPath(); ctx.arc(xx2 + side * 20, yy - 8, 7, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  function fit(ctx, text, maxW, size, minSize, weight, style) {
+    while (size > minSize) { ctx.font = (style || '') + ' ' + weight + ' ' + size + 'px ' + FONT; if (ctx.measureText(text).width <= maxW) break; size -= 2; }
+    ctx.font = (style || '') + ' ' + weight + ' ' + size + 'px ' + FONT; return size;
+  }
+  function line(ctx, text, y, maxW, size, minSize, weight, style) {
+    fit(ctx, text, maxW, size, minSize, weight, style);
+    ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 2; ctx.fillStyle = gold(ctx, y, 30);
+    ctx.fillText(text, W / 2, y); ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+  function silhouette(ctx, cx, cy, rx, ry) {
+    ctx.fillStyle = '#d9d9dc'; ctx.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+    ctx.fillStyle = '#8f8f94'; ctx.beginPath(); ctx.arc(cx, cy - ry * 0.18, rx * 0.42, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx, cy + ry * 0.82, rx * 0.8, ry * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  function draw(canvas, d, img) {
+    canvas.width = W; canvas.height = H; var ctx = canvas.getContext('2d');
+    // nền cây xanh tối
+    var bg = ctx.createRadialGradient(W / 2, H * 0.45, 100, W / 2, H * 0.45, 900); bg.addColorStop(0, '#2c3a1c'); bg.addColorStop(1, '#0c1408');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // đế bia
+    var base = ctx.createLinearGradient(0, 1450, 0, 1530); base.addColorStop(0, '#3b3f3a'); base.addColorStop(1, '#171a17');
+    ctx.fillStyle = base; ctx.fillRect(34, 1450, 1012, 74);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.strokeRect(34, 1450, 1012, 74);
+    // thân bia đá granite
+    ctx.save(); stele(ctx);
+    var gr = ctx.createLinearGradient(70, 0, 1010, 0); gr.addColorStop(0, '#111113'); gr.addColorStop(0.5, '#08080a'); gr.addColorStop(1, '#101012'); ctx.fillStyle = gr; ctx.fill(); ctx.clip();
+    var r = rng(20231018), cols = ['#8a8a90', '#c8c8cf', '#5d5d63', '#a6a6ad'];
+    for (var i = 0; i < 5200; i++) { ctx.globalAlpha = 0.12 + r() * 0.3; ctx.fillStyle = cols[Math.floor(r() * 4)]; ctx.beginPath(); ctx.arc(70 + r() * 940, 80 + r() * 1370, 0.5 + r() * 1.1, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    var sh = ctx.createLinearGradient(70, 0, 1010, 0); sh.addColorStop(0, 'rgba(255,255,255,.08)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,255,255,.05)'); ctx.fillStyle = sh; ctx.fillRect(70, 80, 940, 1370);
+    ctx.restore();
+    stele(ctx); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 3; ctx.stroke();
+    lotusCrest(ctx);
+    // khung vàng
+    var X1 = 125, X2 = 955, Y1 = 358, Y2 = 1428;
+    ctx.strokeStyle = gold(ctx, 800, 500); ctx.lineWidth = 4; ctx.strokeRect(X1, Y1, X2 - X1, Y2 - Y1);
+    ctx.lineWidth = 1.6; ctx.strokeRect(X1 + 12, Y1 + 12, X2 - X1 - 24, Y2 - Y1 - 24);
+    corner(ctx, X1 + 8, Y1 + 8, 1, 1); corner(ctx, X2 - 8, Y1 + 8, -1, 1); corner(ctx, X1 + 8, Y2 - 8, 1, -1); corner(ctx, X2 - 8, Y2 - 8, -1, -1);
+    vine(ctx, 158, 500, 1330, 1); vine(ctx, 922, 500, 1330, -1);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    line(ctx, 'DÒNG HỌ NGÔ ĐÌNH', 404, 600, 40, 30, '800');
+    ctx.strokeStyle = gold(ctx, 432, 10); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(400, 432); ctx.lineTo(680, 432); ctx.stroke();
+    line(ctx, 'MỘ PHẦN', 468, 560, 50, 38, '700'); line(ctx, 'NƠI AN NGHỈ CỦA', 524, 640, 46, 34, '700');
+    // ảnh chân dung trong khung bầu dục
+    var cx = 540, cy = 706, rx = 98, ry = 126;
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+    if (img) { var sc = Math.max(rx * 2 / img.width, ry * 2 / img.height), w = img.width * sc, h = img.height * sc; ctx.drawImage(img, cx - w / 2, cy - ry - Math.max(0, h - ry * 2) * 0.15, w, h); } else silhouette(ctx, cx, cy, rx, ry);
+    ctx.restore();
+    ctx.lineWidth = 7; ctx.strokeStyle = gold(ctx, cy, ry + 30); ctx.beginPath(); ctx.ellipse(cx, cy, rx + 10, ry + 10, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 30, ry + 30, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 40, ry + 40, 0, 0, Math.PI * 2); ctx.stroke();
+    [-1, 1].forEach(function (sd) { ctx.beginPath(); ctx.moveTo(cx + sd * (rx + 36), cy + ry + 24); ctx.bezierCurveTo(cx + sd * (rx + 90), cy + ry + 40, cx + sd * (rx + 120), cy + ry - 10, cx + sd * (rx + 84), cy + ry - 40); ctx.lineWidth = 4; ctx.stroke(); });
+    // chữ
+    line(ctx, d.title, 912, 560, 44, 32, '700');
+    line(ctx, d.name, 988, 680, 84, 34, '800');
+    var y = 1064; d.lines.forEach(function (t) { line(ctx, t, y, 680, 34, 22, '700'); y += 48; });
+    // gạch ngăn + lời kính lập
+    ctx.strokeStyle = gold(ctx, 1308, 10); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(330, 1306); ctx.lineTo(750, 1306); ctx.stroke();
+    ctx.fillStyle = gold(ctx, 1308, 10); ctx.beginPath(); ctx.arc(540, 1306, 6, 0, Math.PI * 2); ctx.fill();
+    line(ctx, 'Gia đình và con cháu kính lập', 1342, 680, 32, 22, '600', 'italic');
+    line(ctx, 'NAM MÔ A DI ĐÀ PHẬT', 1384, 640, 40, 28, '700');
+  }
+
+  function loadImage(src) {
+    return new Promise(function (res) {
+      if (!src) return res(null);
+      var im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous';
+      im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src;
+    });
+  }
+
+  /* ---- Hộp thoại xem trước + xuất ảnh ---- */
+  function ensureModal() {
+    if (modal) return modal;
+    modal = document.createElement('div'); modal.id = 'tombModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.8);display:none;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)';
+    modal.innerHTML = '<div style="max-width:460px;margin:0 auto;background:#fffdf9;border:2px solid #C59B27;border-radius:16px;padding:12px">' +
+      '<div id="tombTitle" style="font-weight:800;color:#8B1E1E;font-size:15px;margin:2px 2px 8px"></div>' +
+      '<canvas id="tombCanvas" style="width:100%;height:auto;display:block;border-radius:10px;background:#0c1408"></canvas>' +
+      '<div id="tombNote" style="font-size:12px;color:#7a5a12;margin:8px 2px 0"></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+      '<button type="button" id="tombExport" style="min-height:44px;border-radius:12px;border:0;background:#8B1E1E;color:#fff;font-weight:800;font-size:14px;cursor:pointer">⬇️ Xuất ảnh bia mộ</button>' +
+      '<button type="button" id="tombClose" style="min-height:44px;border-radius:12px;border:1px solid #d6b45a;background:#fff;color:#5b3a05;font-weight:700;font-size:14px;cursor:pointer">Đóng</button></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+    modal.querySelector('#tombClose').addEventListener('click', close);
+    modal.querySelector('#tombExport').addEventListener('click', exportPng);
+    return modal;
+  }
+  function close() { if (modal) modal.style.display = 'none'; document.body.style.overflow = ''; }
+  function exportPng() {
+    var c = document.getElementById('tombCanvas');
+    try {
+      c.toBlob(function (blob) {
+        if (!blob) return alert('Không xuất được ảnh bia mộ. Ảnh chân dung có thể bị chặn (nguồn ngoài). Vui lòng chọn lại ảnh rồi thử lại.');
+        var a = document.createElement('a'), slug = (current && current.name || 'bia-mo').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        a.href = URL.createObjectURL(blob); a.download = 'bia-mo-' + (slug || 'thanh-vien') + '.png'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      }, 'image/png');
+    } catch (e) { alert('Không xuất được ảnh bia mộ. Ảnh chân dung có thể bị chặn (nguồn ngoài). Vui lòng chọn lại ảnh rồi thử lại.'); }
+  }
+  async function open(o) {
+    var d = buildData(o); current = d; var m = ensureModal();
+    m.style.display = 'block'; document.body.style.overflow = 'hidden';
+    document.getElementById('tombTitle').textContent = '🪦 Bia mộ — ' + (o.name || '');
+    var img = await loadImage(d.photo);
+    draw(document.getElementById('tombCanvas'), d, img);
+    var notes = [];
+    if (d.missing.photo) notes.push('chưa có ảnh chân dung (đang dùng ảnh mẫu)');
+    if (d.missing.birth) notes.push('chưa có năm sinh nên không ghi tuổi thọ');
+    if (d.missing.death) notes.push('thiếu năm mất hoặc ngày mất Âm lịch');
+    document.getElementById('tombNote').textContent = notes.length ? 'Lưu ý: ' + notes.join('; ') + '.' : 'Bia được tạo tự động từ dữ liệu phả đồ. Bấm “Xuất ảnh bia mộ” để tải ảnh PNG về máy.';
+  }
+  function yearOf(m) { var y = m.deathYear || ((String(m.death || '').match(/(\d{4})/) || [])[1]) || ''; return y; }
+  window.openTombstone = open;
+  window.openTombstoneForMember = function (id) {
+    var m = state.members.find(function (x) { return String(x.id) === String(id); }); if (!m) return;
+    var ld = parseLunarDayMonth(m.death) || {};
+    open({ name: m.name, gender: m.gender, birthYear: m.birth, deathYear: yearOf(m), lunarDay: ld.day, lunarMonth: ld.month, hometown: m.location || '', photo: m.gravePhoto || m.avatar || '' });
+  };
+  window.openTombstoneFromReport = function (key) {
+    var r = (typeof ctReports !== 'undefined' ? ctReports : []).find(function (x) { return x.key === key; }); if (!r) return;
+    var dd = r.data || {}, m = state.members.find(function (x) { return String(x.id) === String(dd.memberId); }); if (!m) return alert('Không tìm thấy người này trong phả đồ.');
+    var ld = parseLunarDayMonth(dd.lunarDate) || {};
+    open({ name: m.name, gender: m.gender, birthYear: m.birth, deathYear: dd.deathYear, lunarDay: ld.day, lunarMonth: ld.month, hometown: m.location || '', photo: ctSafeImg(dd.deathAvatar) || m.gravePhoto || m.avatar || '' });
+  };
+})();
+</script>
 </body>
 </html>
