@@ -3506,6 +3506,78 @@ document.addEventListener('DOMContentLoaded', function () {
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+<!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
+<style id="db-save-toast-style">
+  #dbSaveToast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 12px); transform: translate(-50%, -140%); opacity: 0; pointer-events: none;
+    z-index: 100000; width: min(92vw, 420px); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    background: #fff; border: 2px solid #C59B27; transition: transform .28s ease, opacity .28s ease; font-family: inherit; }
+  #dbSaveToast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  #dbSaveToast .dbs-row { display: flex; align-items: center; gap: 10px; padding: 11px 14px; font-size: 14px; font-weight: 600; color: #5b3a05; }
+  #dbSaveToast .dbs-icon { flex: 0 0 auto; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; font-weight: 800; }
+  #dbSaveToast .dbs-spin { width: 18px; height: 18px; border: 3px solid #e8d49a; border-top-color: #8B1E1E; border-radius: 50%; animation: dbsSpin .8s linear infinite; }
+  #dbSaveToast .dbs-close { margin-left: auto; border: 0; background: transparent; color: #7f1d1d; font-weight: 700; font-size: 13px; cursor: pointer; padding: 2px 6px; }
+  #dbSaveToast .dbs-bar { height: 4px; background: #f3e8c4; position: relative; overflow: hidden; }
+  #dbSaveToast .dbs-bar i { position: absolute; inset: 0 auto 0 0; width: 38%; background: linear-gradient(90deg, #C59B27, #8B1E1E); border-radius: 4px; animation: dbsSlide 1.15s ease-in-out infinite; will-change: transform; }
+  #dbSaveToast.ok { border-color: #16a34a; } #dbSaveToast.ok .dbs-row { color: #166534; } #dbSaveToast.ok .dbs-icon { color: #16a34a; }
+  #dbSaveToast.ok .dbs-bar i { width: 100%; animation: none; background: #16a34a; }
+  #dbSaveToast.err { border-color: #dc2626; } #dbSaveToast.err .dbs-row { color: #991b1b; } #dbSaveToast.err .dbs-icon { color: #dc2626; }
+  #dbSaveToast.err .dbs-bar i { width: 100%; animation: none; background: #dc2626; }
+  @keyframes dbsSpin { to { transform: rotate(360deg); } }
+  @keyframes dbsSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(270%); } }
+  @media (prefers-reduced-motion: reduce) { #dbSaveToast .dbs-bar i, #dbSaveToast .dbs-spin { animation-duration: 2.4s; } }
+  @media print { #dbSaveToast { display: none !important; } }
+</style>
+<script id="db-save-toast-script">
+(function () {
+  if (window.__dbSaveUiInstalled) return; window.__dbSaveUiInstalled = true;
+  var el = null, pending = 0, failed = false, fail401 = false, hideT = null, finT = null;
+  function ensure() {
+    if (el) return el;
+    el = document.createElement('div'); el.id = 'dbSaveToast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div class="dbs-row"><span class="dbs-icon"></span><span class="dbs-msg"></span><button type="button" class="dbs-close" style="display:none">Đóng</button></div><div class="dbs-bar"><i></i></div>';
+    el.querySelector('.dbs-close').addEventListener('click', hide);
+    document.body.appendChild(el); return el;
+  }
+  function show(kind, msg) {
+    var t = ensure(); clearTimeout(hideT);
+    t.className = (kind ? kind + ' ' : '') + 'show';
+    var ic = t.querySelector('.dbs-icon');
+    ic.innerHTML = kind === 'ok' ? '✓' : kind === 'err' ? '✕' : '<span class="dbs-spin"></span>';
+    t.querySelector('.dbs-msg').textContent = msg;
+    t.querySelector('.dbs-close').style.display = kind === 'err' ? '' : 'none';
+  }
+  function hide() { if (el) el.classList.remove('show'); }
+  function finish() {
+    if (pending > 0) return;
+    var bad = failed || fail401; failed = false; fail401 = false;
+    if (bad) { show('err', 'Lưu không thành công, vui lòng thử lại.'); hideT = setTimeout(hide, 9000); }
+    else { show('ok', 'Lưu thành công!'); hideT = setTimeout(hide, 1600); }
+  }
+  function begin() { pending++; clearTimeout(finT); show('', 'Đang lưu dữ liệu, vui lòng đợi…'); }
+  function end(ok, status) {
+    pending = Math.max(0, pending - 1);
+    if (ok) fail401 = false;                 // lần thử lại sau khi làm mới token đã thành công
+    else if (status === 401) fail401 = true; // có thể được thử lại ngay sau đó
+    else failed = true;
+    clearTimeout(finT); finT = setTimeout(finish, 350);
+  }
+  // Chỉ theo dõi các yêu cầu GHI vào Realtime Database (đường dẫn .json); bỏ qua đăng nhập, Apps Script...
+  function isDbWrite(url, method) {
+    return /^(PUT|PATCH|POST|DELETE)$/i.test(method || 'GET') && /\.json(\?|$)/.test(String(url || ''));
+  }
+  var _fetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : (input && input.url);
+    var method = (init && init.method) || (input && input.method) || 'GET';
+    if (!isDbWrite(url, method)) return _fetch(input, init);
+    begin();
+    return _fetch(input, init).then(function (res) { end(res.ok, res.status); return res; },
+                                    function (err) { end(false, 0); throw err; });
+  };
+  window.DbSaveUI = { error: function (msg) { clearTimeout(finT); pending = 0; failed = false; fail401 = false; show('err', msg || 'Lưu không thành công, vui lòng thử lại.'); hideT = setTimeout(hide, 9000); } };
+})();
+</script>
+
 
   <!-- HEADER -->
   <header class="royal-header-bg relative z-30 text-amber-50 border-b-4 border-[#C59B27] no-print">
@@ -7342,6 +7414,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!fbConfig.dbUrl) return;
       if (!authSession || !authSession.idToken) {
         updateFirebaseStatusUI(false, 'Chưa đăng nhập Auth — Chỉ lưu tạm trên máy');
+        if (window.DbSaveUI) window.DbSaveUI.error('Lưu không thành công: chưa đăng nhập, vui lòng đăng nhập rồi thử lại.');
         return false;
       }
       // Trưởng cành không có quyền ghi toàn bộ ngodinh_portal (tin tức, quỹ...) → chỉ ghi riêng nút members
@@ -11827,67 +11900,71 @@ document.addEventListener('DOMContentLoaded', function () {
       };
       members.forEach(m => {
         const parent = (m.parentId !== null && m.parentId !== undefined && m.parentId !== '') ? byId.get(String(m.parentId)) : null;
-        add('member', m.name, m.death, m, { parent });
+        if (m.gender !== 'Nữ') add('member', m.name, m.death, m, { parent }); // không lấy giỗ của con gái
         if (m.gender !== 'Nữ') getMemberWives(m).forEach(w => add('wife', w.name, w.death, m, { role: w.role || '' }));
         (Array.isArray(m.husbands) ? m.husbands : []).forEach(h => add('husband', h && h.name, h && h.death, m, { role: (h && h.role) || '' }));
       });
       return list;
     }
-    // Đổi ngày giỗ ÂL (ngày/tháng) sang ngày Dương gần nhất kể từ hôm nay, kiểm tra lại để tránh lệch khi tháng thiếu (29 ngày)
-    function nextGioSolarDate(day, month, today, lunarYearNow) {
-      const resolve = (y) => {
-        for (let d = day; d >= Math.max(1, day - 1); d--) {
-          const sd = lunarToSolar(d, month, y);
-          if (!sd) continue;
-          const back = solarToLunar(sd.getDate(), sd.getMonth() + 1, sd.getFullYear());
-          if (back && back.day === d && back.month === month) return sd;
-        }
-        return null;
-      };
-      let sd = resolve(lunarYearNow);
-      if (!sd || sd < today) sd = resolve(lunarYearNow + 1);
-      return sd;
+    // Tên vợ (của ông) hoặc chồng (của bà) để ghi kèm
+    function gioSpouseNames(m) {
+      if (!m) return [];
+      const clean = arr => arr.map(x => String(x || '').trim()).filter(Boolean);
+      if (m.gender === 'Nữ') {
+        const hs = clean((Array.isArray(m.husbands) ? m.husbands : []).map(h => h && h.name));
+        if (hs.length) return hs;
+        return clean(String(m.sonInLaw || m.spouse || '').split('•'));
+      }
+      const ws = clean(getMemberWives(m).map(w => w && w.name));
+      if (ws.length) return ws;
+      return clean(String(m.spouse || '').split('•'));
     }
+    // Ngày giỗ trong CSDL đã là ÂM LỊCH: chỉ so sánh trực tiếp ngày/tháng âm với ngày âm của hôm nay và 10 ngày tới
     function renderGioReminder() {
       const frame = document.getElementById('gioReminderFrame');
       if (!frame) return;
       try {
         const today = startOfDay(new Date());
-        const lt = solarToLunar(today.getDate(), today.getMonth() + 1, today.getFullYear());
-        const all = [];
-        collectDeceasedForGio().forEach(p => {
-          const sd = nextGioSolarDate(p.day, p.month, today, lt.year);
-          if (!sd) return;
-          all.push({ ...p, days: Math.round((sd - today) / 86400000), sd });
-        });
-        all.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'vi'));
-        const items = all.filter(it => it.days >= 0 && it.days <= GIO_REMIND_DAYS);
-        const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        const lunarOf = d => solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+        const people = collectDeceasedForGio();
+        const items = [];
+        for (let i = 0; i <= GIO_REMIND_DAYS; i++) {
+          const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+          const l = lunarOf(d);
+          if (!l || l.leap) continue; // giỗ không rơi vào tháng nhuận
+          const nextL = lunarOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() + i + 1));
+          const lastDayOfMonth = nextL && nextL.day === 1; // tháng thiếu (29 ngày): giỗ ngày 30 dời về ngày 29
+          people.forEach(p => {
+            if (p.month !== l.month) return;
+            if (p.day === l.day || (p.day === 30 && l.day === 29 && lastDayOfMonth)) items.push({ ...p, days: i });
+          });
+        }
+        items.sort((a, b) => a.days - b.days || a.name.localeCompare(b.name, 'vi')); // gần ngày giỗ nhất ở trên cùng
+        const lt = lunarOf(today);
         const nm = n => `<b>${ctEsc(n)}</b>`;
         const branchTxt = m => {
           const b = m ? getMemberTreeBranchNum(m) : 0;
           return b >= 1 ? `cành ${b}` : 'đời chung (trực hệ)';
         };
-        // Phần thông tin đi kèm theo từng đối tượng
         const info = it => {
           const o = it.owner;
           if (!o) return '';
-          if (it.kind === 'wife') return `${it.role ? ctEsc(it.role) + ' ' : ''}vợ của cụ ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
-          if (it.kind === 'husband') return `${it.role ? ctEsc(it.role) + ' ' : ''}chồng của bà ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
-          return `đời ${ctEsc(o.gen)}, ${branchTxt(o)}` + (it.parent ? `, con của cụ ${nm(it.parent.name)}` : '');
+          if (it.kind === 'wife') return `vợ của cụ ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
+          if (it.kind === 'husband') return `chồng của bà ${nm(o.name)} (đời ${ctEsc(o.gen)}, ${branchTxt(o)})`;
+          const isF = o.gender === 'Nữ';
+          const sp = gioSpouseNames(o);
+          return `đời ${ctEsc(o.gen)}, ${branchTxt(o)}`
+            + (it.parent ? `, ${isF ? 'con gái' : 'con trai'} của cụ ${nm(it.parent.name)}` : '')
+            + (sp.length ? `; ${isF ? 'chồng là' : 'vợ là'} ${sp.map(nm).join(', ')}` : '');
         };
-        const line = it => {
-          const when = `${it.day}/${it.month} ÂL — ${fmt(it.sd)} DL`;
-          return it.days === 0
-            ? `<div class="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-sm text-red-900"><span class="font-bold">🔔 Hôm nay, ngày ${it.day}/${it.month} ÂL,</span> là ngày giỗ của cụ ${nm(it.name)} — ${info(it)}.</div>`
-            : `<div class="rounded-lg bg-white/80 border border-amber-200 px-3 py-2 text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ ${nm(it.name)} — ${info(it)} <span class="text-xs text-stone-500">(${when})</span></div>`;
-        };
-        let body;
-        if (items.length) body = items.map(line).join('');
-        else if (all.length) { const n = all[0]; body = `<div class="text-sm text-stone-600">Chưa có ngày giỗ nào trong ${GIO_REMIND_DAYS} ngày tới. Ngày giỗ gần nhất: cụ ${nm(n.name)} — còn ${n.days} ngày (${n.day}/${n.month} ÂL — ${fmt(n.sd)} DL).</div>`; }
-        else body = `<div class="text-sm text-stone-500">Chưa có dữ liệu ngày giỗ để nhắc.</div>`;
+        const line = it => it.days === 0
+          ? `<div class="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-sm text-red-900"><span class="font-bold">🔔 Hôm nay, ngày ${it.day}/${it.month} ÂL,</span> là ngày giỗ của cụ ${nm(it.name)} — ${info(it)}.</div>`
+          : `<div class="rounded-lg bg-white/80 border border-amber-200 px-3 py-2 text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ ${nm(it.name)} — ${info(it)} <span class="text-xs text-stone-500">(ngày ${it.day}/${it.month} ÂL)</span></div>`;
+        const body = items.length
+          ? items.map(line).join('')
+          : `<div class="text-sm text-stone-500">Không có ngày giỗ nào trong ${GIO_REMIND_DAYS} ngày tới.</div>`;
         frame.innerHTML = `<div class="rounded-xl border-2 ${items.length ? 'border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9]' : 'border-amber-200 bg-white'} p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2"><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">🔔 Ngày Giỗ Sắp Tới (${GIO_REMIND_DAYS} ngày)</div><div class="text-[11px] text-stone-500">Hôm nay: ${fmt(today)} DL • ${lt.day}/${lt.month} ÂL</div></div>${body}</div>`;
+          <div class="flex flex-wrap items-center justify-between gap-2"><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">🔔 Ngày Giỗ Trong ${GIO_REMIND_DAYS} Ngày Tới</div><div class="text-[11px] text-stone-500">Hôm nay: ngày ${lt.day}/${lt.month} ÂL</div></div>${body}</div>`;
       } catch (e) { console.warn('renderGioReminder', e); }
     }
     setInterval(() => { try { renderGioReminder(); } catch (e) {} }, 3600 * 1000);
@@ -11951,7 +12028,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .filter(m => m.death && m.death !== 'Thất truyền' && !/thất truyền/i.test(m.death))
         .map(m => ({
           lunarDate: m.death.includes('ÂL') ? m.death : `${m.death} ÂL`,
-          title: `Ngày giỗ ${m.name}${m.spouse ? ` (Phối ngẫu: ${m.spouse})` : ''}`,
+          title: `Ngày giỗ ${m.name}${(() => { const sp = gioSpouseNames(m); return sp.length ? ` (${m.gender === 'Nữ' ? 'chồng là' : 'vợ là'} ${sp.join(', ')})` : ''; })()}`,
           branch: `Đời thứ ${m.gen}`,
           location: m.restingPlace || m.location || 'Nhà thờ họ Ngô Đình - Làng Phúc Hoà, P. Hiệp Hoà',
           isMajor: Number(m.gen) <= 4
@@ -11964,7 +12041,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (w.death && w.death !== 'Thất truyền' && !/thất truyền/i.test(w.death)) {
               wivesMemorials.push({
                 lunarDate: w.death.includes('ÂL') ? w.death : `${w.death} ÂL`,
-                title: `Ngày giỗ ${w.name} (${w.role || 'Phu nhân'} của ${m.name})`,
+                title: `Ngày giỗ ${w.name} (vợ của ${m.name})`,
                 branch: `Đời thứ ${m.gen}`,
                 location: w.restingPlace || m.location || 'Nhà thờ họ Ngô Đình - Làng Phúc Hoà, P. Hiệp Hoà',
                 isMajor: Number(m.gen) <= 4
