@@ -3886,13 +3886,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span>👑</span><span class="tl-full-label">Trưởng họ</span><span class="tl-short-label">Trưởng họ</span>
               </button>
               <div class="tl-branch-head-wrap" id="legendBranchHeadWrap" role="listitem">
-                <button type="button" id="btnLegendBranchHead" data-legend-key="branch-head" onclick="toggleBranchHeadDropdown(event)" title="Nhấn để chọn Trưởng cành 2, Cành 3 hoặc Cành 4" aria-haspopup="true" aria-expanded="false" class="tl-chip tl-lead tl-c-bhead inline-flex items-center justify-center font-bold text-stone-800 bg-white border-2 border-red-600">
+                <button type="button" id="btnLegendBranchHead" data-legend-key="branch-head" onclick="toggleBranchHeadDropdown(event)" title="Nhấn để chọn Trưởng cành 1, 2, 3 hoặc 4" aria-haspopup="true" aria-expanded="false" class="tl-chip tl-lead tl-c-bhead inline-flex items-center justify-center font-bold text-stone-800 bg-white border-2 border-red-600">
                   <span>🔷</span><span class="tl-full-label">Trưởng cành ▾</span><span class="tl-short-label">Trưởng cành ▾</span>
                 </button>
                 <div id="legendBranchHeadMenu" class="tl-branch-dropdown hidden" role="menu" aria-label="Chọn Trưởng cành">
                   <div class="px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#8B1E1E] border-b border-amber-200 mb-1">
                     Chọn Trưởng cành định vị:
                   </div>
+                  <button type="button" role="menuitem" onclick="selectBranchHeadFromLegend(1)">
+                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 border border-amber-800"></span> Trưởng Cành 1</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Cành 1</span>
+                  </button>
                   <button type="button" role="menuitem" onclick="selectBranchHeadFromLegend(2)">
                     <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-600 border border-orange-900"></span> Trưởng Cành 2</span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 font-bold">Cành 2</span>
@@ -8635,8 +8639,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
       // Dò người đứng đầu theo quy tắc <= 65 tuổi (con trai ruột đích tôn nối đích tôn;
       // nếu đã mất hoặc > 65 tuổi thì truyền cho con trai ruột trưởng; nếu không có con trai ruột nối dõi thì chuyển sang em trai ruột kế tiếp)
-      function isEligibleLivingMale(node) {
-        if (!node || node.gender !== 'Nam' || isMemberAdopted(node)) return false;
+      function isEligibleLivingMale(node, allowAdopted = false) {
+        if (!node || node.gender !== 'Nam' || (!allowAdopted && isMemberAdopted(node))) return false;
         if (isDeceasedSafe(node)) return false;
         const bYear = parseYearNum(node.birth);
         if (!bYear) {
@@ -8652,23 +8656,23 @@ document.addEventListener('DOMContentLoaded', function () {
          - Nếu người đứng đầu đời trước không có con trai ruột để nối dõi, quyền trưởng dịch xuống CON TRAI của người em trai ruột liền kề
            (em đó cũng không có con trai thì sang người em kế tiếp, hết em thì lên hàng chú bác) — tức là người đầu tiên của đời đó theo thứ tự trưởng → thứ.
          - Con nuôi, con gái không giữ vị trí trưởng; nhánh con nuôi không tính nối dõi. */
-      function buildHeadChain(startNode, includeStart) {
+      function buildHeadChain(startNode, includeStart, includeAdopted = false) {
         const firstByDepth = new Map();
         const seen = new Set();
         (function dfs(node, depth) {
           if (seen.has(String(node.id))) return;
           seen.add(String(node.id));
           if ((includeStart || node !== startNode) && !firstByDepth.has(depth)) firstByDepth.set(depth, node);
-          const sons = (childrenMap.get(String(node.id)) || []).filter(k => k.gender === 'Nam' && !isMemberAdopted(k)); // đã sắp theo thứ tự trưởng → thứ
+          const sons = (childrenMap.get(String(node.id)) || []).filter(k => k.gender === 'Nam' && (includeAdopted || !isMemberAdopted(k))); // đã sắp theo thứ tự trưởng → thứ
           sons.forEach(k => dfs(k, depth + 1));
         })(startNode, 0);
         return Array.from(firstByDepth.keys()).sort((x, y) => x - y).map(d => firstByDepth.get(d));
       }
 
       // Người đang giữ chức: đời đầu tiên (từ trên xuống) còn sống và <= 65 tuổi (chưa rõ năm sinh vẫn tính đương nhiệm); quá 65 hoặc đã mất thì chuyển cho người đứng đầu đời kế tiếp
-      function pickCurrentHead(chain) {
+      function pickCurrentHead(chain, allowAdopted = false) {
         if (!chain.length) return null;
-        for (const n of chain) { if (isEligibleLivingMale(n)) return n; }
+        for (const n of chain) { if (isEligibleLivingMale(n, allowAdopted)) return n; }
         return chain[chain.length - 1]; // dự phòng: tất cả đã mất/quá tuổi thì đời nối dõi cuối cùng
       }
 
@@ -8689,12 +8693,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (clanHead) markHeadChain(clanChain, clanHead, 'isClanHead', 'isPastClanHead');
       }
 
-      // 2. Trưởng cành (từ Cành 2 trở đi; Cành 1 là Trưởng dòng họ). Cành tổ (đời 5) không phải trưởng cành: trưởng cành đầu tiên là con trai ruột trưởng của cành tổ
+      // 2. Trưởng cành (Cành 1, 2, 3, 4): người anh cả đầu tiên của cành, TÍNH CẢ CON NUÔI.
+      //    Trưởng họ (mục 1) thì KHÔNG tính con nuôi. Cành tổ (đời 5) không phải trưởng cành: trưởng cành đầu tiên là con trai trưởng của cành tổ
       members.filter(m => Number(m.gen) === 5 && m.gender === 'Nam').forEach(founder => {
         const fMeta = metaMap.get(String(founder.id));
-        if (!fMeta || fMeta.branch < 2 || fMeta.branch > 4) return;
-        const branchChain = buildHeadChain(founder, false);
-        const bHead = pickCurrentHead(branchChain);
+        if (!fMeta || fMeta.branch < 1 || fMeta.branch > 4) return;
+        const branchChain = buildHeadChain(founder, false, true);
+        const bHead = pickCurrentHead(branchChain, true);
         if (bHead) markHeadChain(branchChain, bHead, 'isBranchHead', 'isPastBranchHead');
       });
 
@@ -8715,7 +8720,14 @@ document.addEventListener('DOMContentLoaded', function () {
       metaMap.forEach((meta, id) => {
         const g = genOf.get(String(id));
         const gTxt = g !== undefined && g !== null && g !== '' ? ` đời thứ ${g}` : '';
-        if (meta.isClanHead) {
+        const clanAny = meta.isClanHead || meta.isPastClanHead;
+        const branchAny = meta.isBranchHead || meta.isPastBranchHead;
+        if (clanAny && branchAny) {
+          // Vừa là Trưởng họ vừa là Trưởng cành (thường gặp ở Cành 1)
+          const cT = `👑 Trưởng họ${gTxt}${meta.isClanHead ? ' (hiện tại)' : ''}`;
+          const bT = `🔷 Trưởng cành ${meta.branch}${meta.isBranchHead ? ' (hiện tại)' : ''}`;
+          map.set(id, { type: (meta.isClanHead || !meta.isBranchHead) ? (meta.isClanHead ? 'clan' : 'clanPast') : 'branch', branch: meta.branch, title: `${cT} • ${bT}`, meta });
+        } else if (meta.isClanHead) {
           map.set(id, { type: 'clan', branch: meta.branch, title: `👑 Trưởng họ${gTxt} (hiện tại)`, meta });
         } else if (meta.isBranchHead) {
           map.set(id, { type: 'branch', branch: meta.branch, title: `🔷 Trưởng cành ${meta.branch}${gTxt} (hiện tại)`, meta });
@@ -8773,9 +8785,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const eldestBanner = eldestInfo
         ? ((eldestInfo.type === 'clan' || eldestInfo.type === 'clanPast')
-            ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-clan-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(' (hiện tại)', ' ★'))}</span></div>`
+            ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-clan-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
             : (eldestInfo.type === 'branch' || eldestInfo.type === 'branchPast')
-              ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-branch-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(' (hiện tại)', ' ★'))}</span></div>`
+              ? `<div title="${escapeXml(eldestInfo.title)}" class="mt-0.5 px-2 py-0.5 rounded-md head-branch-label text-[8.5px] font-extrabold tracking-wide shadow-2xs truncate max-w-full"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
               : `<div class="mt-0.5 px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[8px] font-bold tracking-wide truncate max-w-full">${eldestInfo.title}</div>`)
         : '';
 
