@@ -946,7 +946,7 @@
     .ct-meta-item:not(:last-child)::after{content:"•";margin-left:.45rem;color:#D6D3D1;font-weight:700}
     .ct-meta{font-size:.76rem;color:#57534e;line-height:1.4;word-break:break-word}
     .ct-act{display:flex;flex-direction:column;gap:.32rem;flex-shrink:0;align-items:stretch}
-    .ct-a,.ct-btn{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;padding:.3rem .6rem;border-radius:.55rem;font-size:.72rem;font-weight:700;cursor:pointer;border:1px solid #C59B27;background:#FFF9EC;color:#8B1E1E;text-decoration:none;white-space:nowrap}
+    .ct-a,.ct-btn{display:inline-flex;align-items:center;justify-content:center;gap:.22rem;padding:.26rem .52rem;border-radius:.5rem;font-size:.7rem;font-weight:700;cursor:pointer;border:1px solid #C59B27;background:#FFF9EC;color:#8B1E1E;text-decoration:none;white-space:nowrap;min-height:auto!important;line-height:1.2}
     .ct-a:hover{background:#FDE68A}
     .ct-top{display:flex;gap:.6rem;align-items:center;min-width:0;flex:1}
     .ct-info{min-width:0;flex:1}
@@ -959,8 +959,8 @@
     .ct-btn.pri{background:#8B1E1E;color:#FEF3C7}.ct-btn.pri:hover{background:#681212}
     .ct-btn.ok{background:#047857;color:#fff;border-color:#047857}.ct-btn.no{background:#fff;color:#B91C1C;border-color:#FCA5A5}
     .ct-btn:disabled{opacity:.5;cursor:not-allowed}
-    .ct-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.8rem 0}
-    .ct-seg button{padding:.55rem .3rem;border-radius:.7rem;border:1.5px solid #FDE68A;background:#fff;font-weight:700;font-size:.8rem;cursor:pointer;color:#57534e}
+    .ct-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem;margin:.6rem 0}
+    .ct-seg button{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;padding:.38rem .25rem;border-radius:.6rem;border:1.5px solid #FDE68A;background:#fff;font-weight:700;font-size:.75rem;cursor:pointer;color:#57534e;min-height:auto!important;line-height:1.2}
     .ct-seg button.on{background:#8B1E1E;color:#FEF3C7;border-color:#C59B27}
     .ct-f{display:grid;gap:.65rem}
     .ct-f label{display:block;font-size:.78rem;font-weight:600;color:#44403c;margin-bottom:.2rem}
@@ -4779,7 +4779,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <div id="ctW_form" class="ct-f" style="display:none">
                 <div class="ct-gt" id="ctW_title" style="padding-top:.2rem"></div>
                 <div><label id="ctW_lbName">Họ tên vợ *</label><input id="ctW_name"></div>
-                <div class="ct-row"><div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div><div><label>Nơi sinh</label><input id="ctW_bplace"></div></div>
+                <div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div>
                 <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="date"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
                 <div><label>Ngày cưới</label><input id="ctW_date" type="date"></div>
                 <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
@@ -4787,15 +4787,18 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div id="ctP_death" class="ct-f" style="display:none">
               <div><label>Người đã mất (gõ tên để tìm, bấm để chọn) *</label><div class="ct-cb"><input id="ctQ_death" autocomplete="off" placeholder="Gõ tên hoặc bấm để chọn..." oninput="ctCbInput('death')" onfocus="ctCbOpen('death')" onclick="ctCbOpen('death')" onkeydown="ctCbKey(event,'death')"><input type="hidden" id="ctM_death"><div class="ct-cb-list" id="ctL_death" hidden></div></div></div>
-              <div class="ct-row"><div><label>Năm mất *</label><input id="ctD_year" type="number" min="1900" max="2100"></div><div><label>Ngày mất Âm lịch (để tính ngày giỗ) *</label><input id="ctD_lunar" placeholder="15/08"></div></div>
+              <div>
+                <label>Ngày tháng năm mất (Dương lịch) *</label>
+                <input id="ctD_solar" type="date" oninput="ctUpdateDeathLunar()" onchange="ctUpdateDeathLunar()">
+                <div class="ct-hint" id="ctD_lunarLabel" style="margin-top:.3rem;font-weight:600;color:#8B1E1E">📅 Chọn ngày Dương lịch để tự động quy đổi sang Âm lịch</div>
+              </div>
               <div><label>Nơi an nghỉ (mộ phần)</label><input id="ctD_rest" placeholder="Nghĩa trang Làng Phúc Hoà..."></div>
-              <div><label id="ctAvLb_death">Ảnh chân dung người đã mất (dùng để xuất bia mộ) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_death">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><button type="button" class="ct-btn pri" onclick="ctDeathPhoto(true)">📸 Camera</button><button type="button" class="ct-btn" onclick="ctDeathPhoto(false)">🖼️ Thư viện</button><button type="button" class="ct-btn no" id="ctAvX_death" onclick="ctClearAvatar('death')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc. 🪦 Ảnh này sẽ được dùng làm ảnh trên bia mộ khi xuất ảnh bia. Nên chọn ảnh chân dung rõ mặt, nhìn thẳng.</div></div><input type="hidden" id="ctAv_death"><input type="file" id="ctAvF_death_cam" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'death',100)"><input type="file" id="ctAvF_death_gal" accept="image/*" hidden onchange="ctPickAvatar(this,'death',100)"></div></div>
               <div><label>Người báo tin (cha, mẹ, anh chị em hoặc con của người đã mất) *</label><select id="ctD_rep" onchange="ctDeathRepPick()"><option value="">— Chọn người đã mất trước —</option></select><div class="ct-hint" id="ctD_repHint">Chỉ những người thân có trong phả đồ mới được báo tin.</div></div>
             </div>
             <input id="ctR_name" type="hidden">
             <div><label id="ctR_phoneLb">Điện thoại của người khai (bố hoặc mẹ) *</label><input id="ctR_phone" type="tel"></div>
             <div><label>Ghi chú thêm</label><textarea id="ctR_note" rows="2" maxlength="500"></textarea></div>
-            <button type="button" class="ct-btn pri" id="ctSubmit" onclick="ctSubmitReport()" style="justify-content:center;padding:.6rem">📨 Gửi tin báo</button>
+            <button type="button" class="ct-btn pri" id="ctSubmit" onclick="ctSubmitReport()" style="justify-content:center;padding:.45rem .85rem;font-size:.8rem">📨 Gửi tin báo</button>
           </div>
         </div>
       </div>
@@ -8840,24 +8843,18 @@ document.addEventListener('DOMContentLoaded', function () {
         levels.push(next);
       }
 
-      // Hàng đầu: xếp sát nhau
-      rootNodes.forEach((n, i) => { n.cx = W / 2 + i * (W + SIB); });
-      const g0 = levels[0][0];
-      g0.first = rootNodes[0].cx; g0.last = rootNodes[rootNodes.length - 1].cx;
-
-      // Các hàng sau: nhóm con đặt giữa dưới cha; nếu chạm nhóm bên trái thì đẩy nhóm CON sang phải (cha giữ nguyên)
-      for (let r = 1; r < levels.length; r++) {
-        let prevRight = -Infinity;
-        levels[r].forEach(g => {
-          const n = g.nodes.length;
-          const width = n * W + (n - 1) * SIB;
-          let left = g.parent.cx - width / 2;
-          if (left < prevRight + GG) left = prevRight + GG;
+      // Bố cục cân đối theo trục giữa: mỗi đời một hàng, các thẻ xếp sát nhau (anh chị em ruột liền kề),
+      // cả hàng được căn đối xứng qua một trục dọc chung (trục của hàng cụ tổ) -> cây có dạng tam giác cân
+      levels.forEach(lv => {
+        const widths = lv.map(g => g.nodes.length * W + (g.nodes.length - 1) * SIB);
+        const total = widths.reduce((a, b) => a + b, 0) + (lv.length - 1) * GG;
+        let left = -total / 2;
+        lv.forEach((g, gi) => {
           g.nodes.forEach((c, i) => { c.cx = left + W / 2 + i * (W + SIB); });
-          g.first = g.nodes[0].cx; g.last = g.nodes[n - 1].cx;
-          prevRight = left + width;
+          g.first = g.nodes[0].cx; g.last = g.nodes[g.nodes.length - 1].cx;
+          left += widths[gi] + GG;
         });
-      }
+      });
 
       // Dịch toàn bộ để không có toạ độ âm
       let minX = Infinity, maxX = -Infinity;
@@ -18164,6 +18161,42 @@ document.addEventListener('DOMContentLoaded', function () {
         : '<option value="">(Không có người thân trong phả đồ)</option>';
       hint.textContent = ctRelList.length ? 'Chỉ cha, mẹ, anh chị em, con của người đã mất có trong phả đồ mới được báo tin.' : 'Phả đồ chưa có cha, mẹ, anh chị em hoặc con còn sống của người này — vui lòng liên hệ Trưởng cành.';
     }
+    const CT_CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
+    const CT_CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
+    const ctCanChiYear = y => `${CT_CAN[y % 10]} ${CT_CHI[y % 12]}`;
+    function ctSolarToLunarInfo(isoStr) {
+      const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m || typeof solarToLunar !== 'function') return null;
+      const yy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
+      const l = solarToLunar(dd, mm, yy);
+      if (!l || !l.day || !l.month || !l.year) return null;
+      const p2 = n => String(n).padStart(2, '0');
+      const canChi = ctCanChiYear(l.year);
+      const leapTxt = l.leap ? ' nhuận' : '';
+      const solarFmt = `${p2(dd)}/${p2(mm)}/${yy}`;
+      const lunarDayMonth = `${p2(l.day)}/${p2(l.month)}${leapTxt}`;
+      const lunarFull = `${p2(l.day)}/${p2(l.month)}/${l.year}${leapTxt} (${canChi})`;
+      return {
+        solarDate: isoStr,
+        solarFmt,
+        deathYear: String(yy),
+        lunarYear: String(l.year),
+        lunarDayMonth,
+        lunarFull,
+        canChi,
+        displayText: `${solarFmt} (Tức ngày ${lunarFull})`
+      };
+    }
+    function ctUpdateDeathLunar() {
+      const lb = document.getElementById('ctD_lunarLabel');
+      if (!lb) return;
+      const info = ctSolarToLunarInfo(ctVal('ctD_solar'));
+      if (!info) {
+        lb.textContent = '📅 Chọn ngày Dương lịch để tự động quy đổi sang Âm lịch';
+        return;
+      }
+      lb.textContent = `🌙 ${info.displayText}`;
+    }
     function ctDeathRepPick() {
       const c = ctRelList[Number(ctVal('ctD_rep'))], ph = document.getElementById('ctR_phone');
       if (c && c.phone && ph && !ph.value.trim()) ph.value = c.phone;
@@ -18205,9 +18238,20 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         const rel = ctRelList[Number(ctVal('ctD_rep'))];
         if (!rel) return alert('Vui lòng chọn người báo tin trong danh sách người thân (cha, mẹ, anh chị em, con) của người đã mất!');
-        data = { memberId: member.id, deathYear: ctVal('ctD_year'), lunarDate: ctVal('ctD_lunar'), restingPlace: ctVal('ctD_rest'), deathAvatar: ctVal('ctAv_death') };
-        if (!/^\d{4}$/.test(data.deathYear) || !data.lunarDate) return alert('Vui lòng nhập năm mất (4 chữ số) và ngày mất Âm lịch!');
-        if (!data.deathAvatar) return alert('Vui lòng thêm ảnh chân dung của người đã mất (bắt buộc).\n\n🪦 Ảnh này sẽ được dùng làm ảnh trên bia mộ khi xuất ảnh bia mộ.');
+        const solarRaw = ctVal('ctD_solar');
+        const info = ctSolarToLunarInfo(solarRaw);
+        if (!info) return alert('Vui lòng chọn Ngày tháng năm mất (Dương lịch)!');
+        data = {
+          memberId: member.id,
+          deathDateSolar: info.solarDate,
+          deathDateSolarFmt: info.solarFmt,
+          deathYear: info.deathYear,
+          lunarDate: info.lunarDayMonth,
+          lunarDateFull: info.lunarFull,
+          lunarYear: info.lunarYear,
+          lunarCanChi: info.canChi,
+          restingPlace: ctVal('ctD_rest')
+        };
         reporter.name = rel.name; reporter.relation = rel.rel; if (rel.memberId != null) reporter.memberId = rel.memberId;
       }
       if (authSession && authSession.idToken && authSession.username) reporter.username = authSession.username;
@@ -18220,7 +18264,8 @@ document.addEventListener('DOMContentLoaded', function () {
         sessionStorage.setItem('ct_last', String(Date.now()));
         document.querySelectorAll('#tab-contact .ct-f input:not([type=hidden]), #tab-contact .ct-f textarea').forEach(i => { i.value = ''; });
         ['birth', 'wedding', 'death'].forEach(k => { const h = document.getElementById('ctM_' + k); if (h) h.value = ''; ctOnPick(k); });
-        ['birth', 'wedding', 'death'].forEach(ctClearAvatar);
+        ['birth', 'wedding'].forEach(ctClearAvatar);
+        ctUpdateDeathLunar();
         ctPrefilled = {};
         ctPrefillReporter();
         alert('Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.');
@@ -18380,7 +18425,13 @@ document.addEventListener('DOMContentLoaded', function () {
       const rows = [];
       if (r.type === 'birth') rows.push(['Cha', mem(d.parentId)?.name || r.memberName], ['Mẹ', d.motherName], ['Tên cháu', d.name], ['Giới tính', d.gender], ['Ngày sinh', ctFmtDate(d.birthDate)], ['Thứ tự', d.birthOrder], ['Nơi ở', d.address]);
       else if (r.type === 'wedding') rows.push(['Người kết hôn', mem(d.memberId)?.name || r.memberName], ['Vợ / chồng', d.spouseName], ['Vai trò', d.spouseRole], ['Quê quán', d.spouseAddress], ['Nơi sinh', d.spouseBirthPlace], ['Ngày sinh', ctFmtDate(d.spouseBirthDate)], ['Điện thoại', d.spousePhone], ['Ngày cưới', ctFmtDate(d.weddingDate)]);
-      else rows.push(['Người mất', mem(d.memberId)?.name || r.memberName], ['Năm mất', d.deathYear], ['Ngày mất ÂL', d.lunarDate], ['Nơi an nghỉ', d.restingPlace]);
+      else rows.push(
+        ['Người mất', mem(d.memberId)?.name || r.memberName],
+        ['Ngày mất DL', d.deathDateSolarFmt || ctFmtDate(d.deathDateSolar)],
+        ['Ngày mất ÂL', d.lunarDateFull || d.lunarDate],
+        ['Năm mất', d.deathYear],
+        ['Nơi an nghỉ', d.restingPlace]
+      );
       rows.push(['Người báo', `${r.reporter?.name || ''} — ${r.reporter?.phone || ''}${r.reporter?.relation ? ' (' + r.reporter.relation + ')' : ''}`], ['Ghi chú', r.note]);
       if (r.status === 'rejected') rows.push(['Lý do từ chối', r.reviewNote]);
       if (r.reviewedBy) rows.push(['Xử lý bởi', r.reviewedBy]);
@@ -18469,8 +18520,15 @@ document.addEventListener('DOMContentLoaded', function () {
       } else {
         const m = find(d.memberId); if (!m) return alert('Không tìm thấy người này trong phả đồ (có thể đã bị xóa).');
         const lunar = /ÂL/i.test(d.lunarDate) ? d.lunarDate : d.lunarDate + ' ÂL';
-        summary = `Ghi nhận "${m.name}" đã mất năm ${d.deathYear}, ngày giỗ ${lunar}.` + (isMemberDeceased(m) ? '\n⚠️ Người này đã có thông tin mất trong phả đồ, sẽ bị ghi đè.' : '');
-        apply = () => { m.deathYear = String(d.deathYear); m.death = lunar; if (d.restingPlace) m.restingPlace = d.restingPlace; if (ctSafeImg(d.deathAvatar)) m.gravePhoto = ctSafeImg(d.deathAvatar); };
+        const solarDisp = d.deathDateSolarFmt || ctFmtDate(d.deathDateSolar);
+        summary = `Ghi nhận "${m.name}" đã mất${solarDisp ? ' ngày ' + solarDisp + ' DL' : ' năm ' + d.deathYear} (tức ${d.lunarDateFull || lunar}), ngày giỗ ${lunar}.` + (isMemberDeceased(m) ? '\n⚠️ Người này đã có thông tin mất trong phả đồ, sẽ bị ghi đè.' : '');
+        apply = () => {
+          m.deathYear = String(d.deathYear);
+          m.death = lunar;
+          if (d.deathDateSolar) m.deathDateSolar = d.deathDateSolar;
+          if (d.lunarDateFull) m.deathLunarFull = d.lunarDateFull;
+          if (d.restingPlace) m.restingPlace = d.restingPlace;
+        };
       }
       if (!(await appConfirm(summary, { title: 'Duyệt & nhập vào phả đồ', okText: 'Duyệt & nhập' }))) return;
       const backup = structuredClone(state.members);
