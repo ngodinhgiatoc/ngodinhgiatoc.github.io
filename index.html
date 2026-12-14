@@ -1014,6 +1014,44 @@
     .hb-tip .hb-go{margin-top:.45rem;padding:.25rem .5rem;border-radius:.5rem;background:#8B1E1E;color:#FEF3C7;font-weight:700;text-align:center}
     .hb-notif{padding:.3rem}
     #ctReviewWrap{scroll-margin-top:5.5rem}
+    /* ===== Tiến trình gửi tin báo (Liên hệ & Báo tin) ===== */
+    #ctSendOv{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(40,10,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+    #ctSendOv.on{opacity:1;visibility:visible}
+    #ctSendOv .cs-box{width:min(92vw,410px);background:#FFFDF9;border:2px solid #C59B27;border-radius:1.1rem;padding:1.35rem 1.2rem 1.15rem;box-shadow:0 24px 60px -12px rgba(0,0,0,.5);text-align:center;transform:translateY(14px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+    #ctSendOv.on .cs-box{transform:none}
+    #ctSendOv .cs-ico{font-size:2.3rem;line-height:1;margin-bottom:.35rem}
+    #ctSendOv .cs-title{font-family:'Noto Serif','Times New Roman',serif;font-weight:800;font-size:1.15rem;color:#8B1E1E}
+    #ctSendOv .cs-msg{margin-top:.35rem;font-size:.82rem;line-height:1.45;color:#57534e}
+    #ctSendOv .cs-track{position:relative;height:11px;margin-top:.95rem;border-radius:999px;background:#F5E6C4;border:1px solid #E6CF98;overflow:hidden}
+    #ctSendOv .cs-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#8B1E1E,#C59B27);transition:width .6s cubic-bezier(.3,.7,.2,1);position:relative;overflow:hidden}
+    #ctSendOv .cs-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:csShine 1.4s ease-in-out infinite}
+    #ctSendOv.ok .cs-fill::after{animation:none;opacity:0}
+    @keyframes csShine{to{transform:translateX(100%)}}
+    #ctSendOv .cs-pct{margin-top:.3rem;font-size:.72rem;font-weight:700;color:#8B1E1E;letter-spacing:.02em}
+    #ctSendOv .cs-steps{list-style:none;margin:.75rem 0 0;padding:0;text-align:left;font-size:.78rem;color:#78716c}
+    #ctSendOv .cs-steps li{display:flex;align-items:center;gap:.5rem;padding:.22rem .1rem;transition:color .3s ease}
+    #ctSendOv .cs-steps li .d{flex:0 0 1.15rem;height:1.15rem;border-radius:50%;border:1.5px solid #D6C28A;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:transparent;transition:all .3s ease}
+    #ctSendOv .cs-steps li.act{color:#8B1E1E;font-weight:700}
+    #ctSendOv .cs-steps li.act .d{border-color:#8B1E1E;border-top-color:transparent;animation:csSpin .8s linear infinite}
+    #ctSendOv .cs-steps li.done{color:#047857}
+    #ctSendOv .cs-steps li.done .d{background:#047857;border-color:#047857;color:#fff}
+    @keyframes csSpin{to{transform:rotate(360deg)}}
+    #ctSendOv .cs-acts{display:none;flex-direction:column;gap:.5rem;margin-top:1rem}
+    #ctSendOv.ok .cs-acts{display:flex;animation:csUp .45s ease .12s both}
+    #ctSendOv.ok .cs-steps,#ctSendOv.ok .cs-track,#ctSendOv.ok .cs-pct{display:none}
+    #ctSendOv.err .cs-title{color:#b91c1c}
+    #ctSendOv.err .cs-msg{white-space:pre-line}
+    #ctSendOv .cs-steps li .t{flex:1 1 auto}
+    @keyframes csUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    #ctSendOv .cs-go{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1rem;border-radius:.75rem;border:0;background:linear-gradient(135deg,#8B1E1E,#681212);color:#FEF3C7;font-weight:800;font-size:.88rem;box-shadow:0 6px 16px -4px rgba(139,30,30,.55);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+    #ctSendOv .cs-go:hover{transform:translateY(-1px);box-shadow:0 10px 20px -4px rgba(139,30,30,.6)}
+    #ctSendOv .cs-go:active{transform:scale(.97)}
+    #ctSendOv .cs-close{padding:.45rem;border:0;background:transparent;color:#78716c;font-size:.78rem;font-weight:600;cursor:pointer}
+    #ctSendOv .cs-close:hover{color:#8B1E1E}
+    /* Nháy sáng nhẹ khối Danh sách khen thưởng khi được dẫn tới (dùng opacity của lớp phủ cho mượt) */
+    #meritStatsCard{position:relative;scroll-margin-top:5.5rem}
+    #meritStatsCard.ct-flash::after{content:"";position:absolute;inset:-3px;border-radius:1.1rem;pointer-events:none;border:2px solid #C59B27;background:rgba(251,191,36,.10);box-shadow:0 0 22px rgba(197,155,39,.45);animation:ctFlash 2.6s ease-in-out 1 both}
+    @keyframes ctFlash{0%{opacity:0}22%{opacity:1}48%{opacity:.25}72%{opacity:.9}100%{opacity:0}}
     .ct-bsum{width:100%;border-collapse:collapse;margin-top:.7rem;font-size:.78rem}
     .ct-bsum th{background:#FEF3C7;color:#92400E;text-align:center;padding:.35rem .4rem;border:1px solid #FDE68A;font-size:.7rem}
     .ct-bsum td{padding:.35rem .5rem;border:1px solid #FDE68A;text-align:center}
@@ -4290,7 +4328,7 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
 
       <!-- Khối Thống Kê Danh Sách Các Cháu Báo Tin Khen Thưởng -->
-      <div class="royal-border bg-[#FFFDF9] rounded-2xl p-5 space-y-4">
+      <div id="meritStatsCard" class="royal-border bg-[#FFFDF9] rounded-2xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
           <div>
             <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">🏅 Danh Sách Các Cháu Báo Tin Khen Thưởng</h3>
@@ -6396,6 +6434,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }).catch(() => {});
       }
       try { if (typeof renderStats === 'function') renderStats(); } catch (e) { /* tab thống kê chưa sẵn sàng */ }
+      try { if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(false); } catch (e) { /* bảng khen thưởng chưa sẵn sàng */ }
       try { if (typeof ctApplyAuth === 'function') ctApplyAuth(); } catch (e) { /* tab liên hệ chưa sẵn sàng */ }
       try { if (typeof ctPrefillReporter === 'function') ctPrefillReporter(); } catch (e) { /* tab liên hệ chưa sẵn sàng */ }
     }
@@ -11264,18 +11303,21 @@ document.addEventListener('DOMContentLoaded', function () {
     let meritStatsLoading = false;
     let meritStatsLastFetch = 0;
 
+    function getMeritRawList() {
+      const fromReports = Array.isArray(ctReports) ? ctReports.filter(r => r && (r.type === 'merit' || (r.data && (r.data.achievement || r.data.levelLabel || r.data.certId)))) : [];
+      return fromReports.length ? fromReports : meritStatsCache;
+    }
+
     function getFilteredMeritRecords() {
       const memberMap = new Map(state.members.map(m => [String(m.id), m]));
       const branchFilter = document.getElementById('statsBranchFilter')?.value || 'all';
       const genFilter = document.getElementById('statsGenFilter')?.value || 'all';
       const yearFilter = document.getElementById('meritYearFilter')?.value || 'all';
       const levelFilter = document.getElementById('meritLevelFilter')?.value || 'all';
-      const canManage = typeof canManageMeritReports === 'function' && canManageMeritReports();
 
-      const source = (Array.isArray(ctReports) && ctReports.length) ? ctReports : meritStatsCache;
+      const source = getMeritRawList();
       return source
-        .filter(r => r && r.type === 'merit')
-        .filter(r => canManage ? true : (r.status !== 'rejected'))
+        .filter(r => r && (r.type === 'merit' || !r.type))
         .map(r => {
           const d = r.data || {};
           const m = memberMap.get(String(d.memberId));
@@ -11291,7 +11333,6 @@ document.addEventListener('DOMContentLoaded', function () {
           return {
             raw: r,
             key: r.key,
-            status: r.status || 'approved',
             member: m,
             childName: (m && m.name) || r.memberName || 'Chưa rõ tên',
             birth: (m && m.birth) || '',
@@ -11314,9 +11355,7 @@ document.addEventListener('DOMContentLoaded', function () {
             certView: d.certView || '',
             reporterName: (r.reporter && r.reporter.name) || '',
             reporterPhone: (r.reporter && r.reporter.phone) || '',
-            createdAt: r.createdAt || 0,
-            reviewNote: r.reviewNote || '',
-            reviewedBy: r.reviewedBy || ''
+            createdAt: r.createdAt || 0
           };
         })
         .filter(item => {
@@ -11329,6 +11368,27 @@ document.addEventListener('DOMContentLoaded', function () {
         .sort((a, b) => b.createdAt - a.createdAt);
     }
 
+    async function fetchPublicMeritReports() {
+      if (!fbConfig.dbUrl) return { ok: false, data: null };
+      const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+      try {
+        // Đọc công khai trực tiếp để ai cũng xem được, kể cả khi chưa đăng nhập hoặc token hết hạn
+        let res = await fetch(`${baseUrl}/${CT_REWARD_NODE}.json`, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok && authSession && authSession.idToken) {
+          res = await fetch(`${baseUrl}/${CT_REWARD_NODE}.json?auth=${encodeURIComponent(authSession.idToken)}`, ctrl ? { signal: ctrl.signal } : undefined);
+        }
+        if (!res.ok) return { ok: false, status: res.status, data: null };
+        const data = await res.json();
+        return { ok: true, data };
+      } catch (e) {
+        return { ok: false, error: e, data: null };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function renderMeritStatsTable(forceReload = false) {
       const tbody = document.getElementById('meritStatsTableBody');
       if (!tbody) return;
@@ -11338,32 +11398,37 @@ document.addEventListener('DOMContentLoaded', function () {
         el.classList.toggle('stats-export-locked', !allowMeritExport);
       });
 
-      const hasData = (Array.isArray(ctReports) && ctReports.length > 0) || meritStatsCache.length > 0;
+      const hasData = getMeritRawList().length > 0;
+      let fetchErrorStatus = 0;
       if ((forceReload || !hasData || Date.now() - meritStatsLastFetch > 30000) && !meritStatsLoading) {
         meritStatsLoading = true;
         if (!hasData) {
           tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-stone-500">⏳ Đang tải dữ liệu khen thưởng từ máy chủ...</td></tr>';
         }
         try {
-          const res = await fetchFirebaseNode(CT_REPORT_NODE);
+          const res = await fetchPublicMeritReports();
           if (res && res.ok) {
             meritStatsLastFetch = Date.now();
-            const list = Object.entries(res.data || {}).map(([key, v]) => ({ key, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const list = Object.entries(res.data || {})
+              .filter(([, v]) => v && typeof v === 'object')
+              .map(([key, v]) => ({ type: 'merit', key, ...v }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             meritStatsCache = list;
             if (Array.isArray(ctReports)) {
-              ctReports = list;
+              ctReports = [...ctReports.filter(r => r.type !== 'merit'), ...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
               if (typeof ctUpdateNotif === 'function') ctUpdateNotif();
             }
+          } else if (res && res.status) {
+            fetchErrorStatus = res.status;
           }
         } catch (e) { /* bỏ qua lỗi mạng tạm thời */ }
         finally { meritStatsLoading = false; }
       }
 
       // Cập nhật danh sách năm lọc
-      const allSource = (Array.isArray(ctReports) && ctReports.length) ? ctReports : meritStatsCache;
+      const allSource = getMeritRawList();
       const allYears = [...new Set(
         allSource
-          .filter(r => r && r.type === 'merit')
           .map(r => String((r.data && r.data.year) || (r.createdAt ? new Date(r.createdAt).getFullYear() : '')))
           .filter(Boolean)
       )].sort((a, b) => Number(b) - Number(a));
@@ -11375,18 +11440,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       const items = getFilteredMeritRecords();
-      const validCount = items.filter(x => x.status !== 'rejected').length;
       const badge = document.getElementById('meritStatsCountBadge');
-      if (badge) badge.textContent = `${validCount} cháu`;
+      if (badge) badge.textContent = `${items.length} cháu`;
 
       const canManage = typeof canManageMeritReports === 'function' && canManageMeritReports();
       if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-stone-500">Chưa có dữ liệu báo tin khen thưởng phù hợp bộ lọc.</td></tr>';
+        const errMsg = (fetchErrorStatus === 401 || fetchErrorStatus === 403)
+          ? 'Máy chủ chưa mở quyền đọc công khai cho danh sách khen thưởng (Firebase Rules: ngodinh_reward/reports cần ".read": true).'
+          : 'Chưa có dữ liệu báo tin khen thưởng phù hợp bộ lọc.';
+        tbody.innerHTML = `<tr><td colspan="10" class="p-4 text-center text-stone-500">${errMsg}</td></tr>`;
         return;
       }
 
       tbody.innerHTML = items.map((item, idx) => {
-        const isInvalid = item.status === 'rejected';
         const portraitThumb = ctDriveThumb(item.portraitId) || item.portraitUrl || (item.member && ctSafeImg(item.member.avatar)) || '';
         const portraitLink = ctDriveView(item.portraitView) || (item.portraitId ? `https://drive.google.com/file/d/${item.portraitId}/view` : portraitThumb);
         const certThumb = ctDriveThumb(item.certId) || item.certUrl || '';
@@ -11400,12 +11466,11 @@ document.addEventListener('DOMContentLoaded', function () {
           ? `<a href="${ctEsc(certLink)}" target="_blank" rel="noopener" class="inline-flex flex-col items-center gap-1 text-[11px] text-blue-700 hover:underline font-semibold"><img src="${ctEsc(certThumb)}" alt="Giấy khen" class="w-16 h-12 object-contain rounded border border-amber-300 bg-white"><span>Xem giấy khen</span></a>`
           : '<span class="text-stone-400 text-xs">—</span>';
 
-        const statusHtml = isInvalid
-          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[11px] font-bold">🚫 Không hợp lệ</span>${item.reviewNote ? `<div class="text-[10px] text-stone-500 mt-0.5">${ctEsc(item.reviewNote)}</div>` : ''}`
-          : `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">✅ Đã ghi nhận</span>` +
-            (canManage ? `<div class="mt-1"><button type="button" onclick="promptMarkMeritInvalid('${ctEsc(item.key)}','${ctEsc(item.childName)}')" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold border border-rose-300 cursor-pointer">🚫 Không hợp lệ</button></div>` : '');
+        const statusHtml = canManage
+          ? `<button type="button" onclick="confirmDeleteMeritReport('${ctEsc(item.key)}','${ctEsc(item.childName)}')" class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold shadow-sm border border-red-900/30 cursor-pointer" style="background-color:#B91C1C;color:#FFFFFF;">✖ Từ chối</button>`
+          : `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Đã nhận</span>`;
 
-        return `<tr class="${isInvalid ? 'bg-stone-100/80 opacity-65' : 'hover:bg-amber-50/70'}">
+        return `<tr class="hover:bg-amber-50/70">
           <td class="p-2.5 text-center font-bold text-stone-700">${idx + 1}</td>
           <td class="p-2.5 text-center">${portraitHtml}</td>
           <td class="p-2.5">
@@ -11436,14 +11501,15 @@ document.addEventListener('DOMContentLoaded', function () {
       }).join('');
     }
 
-    async function promptMarkMeritInvalid(key, childName) {
+    async function confirmDeleteMeritReport(key, childName) {
       if (typeof canManageMeritReports !== 'function' || !canManageMeritReports()) {
-        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền đánh dấu tin khen thưởng không hợp lệ!');
+        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền từ chối tin khen thưởng!');
       }
-      const reason = prompt(`Đánh dấu tin khen thưởng của "${childName}" là KHÔNG HỢP LỆ.
-Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp lệ');
-      if (reason === null) return;
-      await ctMarkMeritInvalid(key, reason);
+      const ok = typeof appConfirm === 'function'
+        ? await appConfirm(`Từ chối và xóa tin báo khen thưởng của "${childName}" khỏi cơ sở dữ liệu?`, { title: 'Từ chối tin khen thưởng', okText: 'Từ chối & Xóa', danger: true })
+        : confirm(`Từ chối và xóa tin báo khen thưởng của "${childName}" khỏi cơ sở dữ liệu?`);
+      if (!ok) return;
+      await ctDeleteMeritReport(key);
     }
 
     function exportMeritStatsExcel() {
@@ -11455,7 +11521,7 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
         alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!');
         return;
       }
-      const items = getFilteredMeritRecords().filter(x => x.status !== 'rejected');
+      const items = getFilteredMeritRecords();
       const todayVN = new Date().toLocaleDateString('vi-VN');
       const dateStr = new Date().toISOString().slice(0, 10);
       const { filterDesc } = getFilteredStatsContext();
@@ -16935,7 +17001,7 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
     // SAO LƯU / PHỤC HỒI TOÀN BỘ DATABASE (Firebase Realtime Database)
     const BACKUP_FORMAT = 'ngodinh-full-backup';
     // Các nút gốc hiện có trong database (dùng khi Rules không cho đọc/ghi cả gốc "/")
-    const BACKUP_ROOT_NODES = ['fund_pay_tokens', 'fund_payments', 'ngodinh_portal', 'ngodinh_reports'];
+    const BACKUP_ROOT_NODES = ['fund_pay_tokens', 'fund_payments', 'ngodinh_portal', 'ngodinh_reports', 'ngodinh_reward'];
 
     function backupProgress(text) {
       let el = document.getElementById('backupProgressToast');
@@ -18732,7 +18798,11 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
   <script>
     /* ===== LIÊN HỆ & BÁO TIN ===== */
     const CT_CONTACT_PATHS = ['ngodinh_portal/contact', 'ngodinhportal_contact', 'ngodinh_portal_contact', 'ngodinhporttoal_contact'];
-    const CT_REPORT_NODE = 'ngodinh_reports'; // nút riêng, KHÔNG nằm trong ngodinh_portal (vì ngodinh_portal bị ghi đè toàn bộ khi lưu)
+    const CT_REPORT_NODE = 'ngodinh_reports'; // báo sinh / báo hỷ / báo tử (giữ nguyên, nút riêng ngoài ngodinh_portal)
+    // Báo KHEN THƯỞNG lưu riêng ở nút gốc mới ngodinh_reward gồm 2 nút con: reports và meritFolders
+    const CT_REWARD_NODE = 'ngodinh_reward/reports';
+    const CT_MERIT_FOLDER_NODE = 'ngodinh_reward/meritFolders';
+    const ctNodeOf = type => type === 'merit' ? CT_REWARD_NODE : CT_REPORT_NODE;
     let ctType = 'birth', ctFilter = 'pending', ctReports = [], ctContactPath = '';
 
     const ctEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -19263,7 +19333,7 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
     async function ctMeritFolderStore() {
       try {
         const q = authSession && authSession.idToken ? '?auth=' + encodeURIComponent(authSession.idToken) : '';
-        const r = await fetch(`${ctBase()}/ngodinh_meritFolders.json${q}`);
+        const r = await ctFetchT(`${ctBase()}/${CT_MERIT_FOLDER_NODE}.json${q}`, {}, 8000);
         if (r.ok) return (await r.json()) || {};
       } catch (e) { }
       return {};
@@ -19291,7 +19361,7 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
       try { localStorage.setItem('ct_merit_folders', JSON.stringify(saved)); } catch (e) { }
       try {
         const q = authSession && authSession.idToken ? '?auth=' + encodeURIComponent(authSession.idToken) : '';
-        await fetch(`${ctBase()}/ngodinh_meritFolders.json${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved) });
+        await ctFetchT(`${ctBase()}/${CT_MERIT_FOLDER_NODE}.json${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved) }, 8000);
       } catch (e) { }
       return yr.folderId;
     }
@@ -19306,6 +19376,101 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
     ctMeritInit();
 
     /* ---------- Gửi tin báo ---------- */
+    /* ---------- Hộp thoại tiến trình gửi tin báo + chuyển tới danh sách ---------- */
+    const ctSend = (function () {
+      let ov, fill, pctEl, msgEl, stepsEl, icoEl, titleEl, goBtn, closeBtn, timer = null, wd = null, cur = 0, cap = 0, sending = false, failed = false, order = [];
+      const WD_MS = 180000; /* quá 3 phút không nhúc nhích → báo lỗi thay vì treo mãi */
+      const LABEL = { folder: 'Tạo thư mục trên Google Drive', portrait: 'Tải ảnh chân dung lên Google Drive', cert: 'Tải ảnh giấy khen lên Google Drive', save: 'Lưu dữ liệu vào Firebase' };
+      function build() {
+        if (ov) return;
+        ov = document.createElement('div'); ov.id = 'ctSendOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-live', 'polite');
+        ov.innerHTML = '<div class="cs-box"><div class="cs-ico">⏳</div><div class="cs-title">Đang gửi</div><div class="cs-msg"></div>' +
+          '<div class="cs-track"><div class="cs-fill"></div></div><div class="cs-pct">0%</div><ul class="cs-steps"></ul>' +
+          '<div class="cs-acts"><button type="button" class="cs-go">📋 Nhấn vào để xem danh sách</button><button type="button" class="cs-close">Đóng</button></div></div>';
+        document.body.appendChild(ov);
+        fill = ov.querySelector('.cs-fill'); pctEl = ov.querySelector('.cs-pct'); msgEl = ov.querySelector('.cs-msg'); stepsEl = ov.querySelector('.cs-steps');
+        icoEl = ov.querySelector('.cs-ico'); titleEl = ov.querySelector('.cs-title'); goBtn = ov.querySelector('.cs-go'); closeBtn = ov.querySelector('.cs-close');
+        goBtn.addEventListener('click', function () { ctGoMeritList(); });
+        closeBtn.addEventListener('click', hide);
+        ov.addEventListener('click', function (e) { if (e.target === ov && !sending) hide(); });
+      }
+      function paint(p) { cur = p; fill.style.width = p + '%'; pctEl.textContent = Math.round(p) + '%'; }
+      function trickle() {
+        clearInterval(timer);
+        timer = setInterval(function () { if (cur < cap) paint(cur + Math.max(.15, (cap - cur) * .05)); }, 350);
+      }
+      function arm() { clearTimeout(wd); wd = setTimeout(function () { fail('Hệ thống phản hồi quá lâu nên chưa xác nhận được việc gửi tin.\nVui lòng kiểm tra mạng rồi thử lại. (Nếu tin đã xuất hiện trong danh sách khen thưởng thì không cần gửi lại.)'); }, WD_MS); }
+      function start(type) {
+        build();
+        order = type === 'merit' ? ['folder', 'portrait', 'cert', 'save'] : ['save'];
+        stepsEl.innerHTML = order.map(function (k, i) { return '<li data-k="' + k + '"><span class="d">✓</span><span class="t">[' + (i + 1) + '/' + order.length + '] ' + LABEL[k] + '</span></li>'; }).join('');
+        ov.classList.remove('ok', 'err'); icoEl.textContent = '⏳'; titleEl.textContent = 'Đang gửi';
+        msgEl.textContent = 'Vui lòng giữ nguyên trang, không đóng hoặc tải lại cho tới khi hoàn tất.';
+        goBtn.style.display = 'none'; closeBtn.textContent = 'Đóng';
+        sending = true; failed = false; cap = 0; paint(0); arm();
+        ov.offsetWidth; ov.classList.add('on');
+      }
+      function step(key, from, to, msg) {
+        if (!ov || failed) return;
+        const at = order.indexOf(key);
+        stepsEl.querySelectorAll('li').forEach(function (li) {
+          const i = order.indexOf(li.getAttribute('data-k'));
+          li.classList.toggle('done', i < at); li.classList.toggle('act', i === at);
+        });
+        if (msg) msgEl.textContent = msg;
+        if (from > cur) paint(from);
+        cap = to; trickle(); arm();
+      }
+      /* Hoàn tất: hiện ngay màn hình "Thành công" (không phụ thuộc bộ đếm giờ — tab chạy nền/điện thoại có thể làm trễ bộ đếm) */
+      function done(type) {
+        build();
+        clearInterval(timer); clearTimeout(wd); sending = false; failed = false;
+        stepsEl.querySelectorAll('li').forEach(function (li) { li.classList.remove('act'); li.classList.add('done'); });
+        paint(100);
+        ov.classList.remove('err'); ov.classList.add('on', 'ok');
+        icoEl.textContent = '✅'; titleEl.textContent = 'Thành công';
+        msgEl.textContent = type === 'merit' ? 'Đã gửi tin báo khen thưởng thành công và tự động ghi nhận! Xin cảm ơn quý vị.' : 'Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.';
+        goBtn.style.display = type === 'merit' ? '' : 'none'; closeBtn.textContent = 'Đóng';
+      }
+      /* Báo lỗi ngay trong hộp thoại (có nút Đóng) thay vì để thanh tiến trình đứng im */
+      function fail(msg) {
+        build();
+        clearInterval(timer); clearTimeout(wd); sending = false; failed = true;
+        ov.classList.add('on', 'ok', 'err');
+        icoEl.textContent = '❌'; titleEl.textContent = 'Chưa gửi được';
+        msgEl.textContent = msg || 'Có lỗi xảy ra khi gửi tin. Vui lòng thử lại.';
+        goBtn.style.display = 'none'; closeBtn.textContent = 'Đóng';
+        const sb = document.getElementById('ctSubmit'); if (sb) sb.disabled = false;
+      }
+      function hide() { clearInterval(timer); clearTimeout(wd); sending = false; if (ov) ov.classList.remove('on'); }
+      return { start: start, step: step, done: done, fail: fail, hide: hide };
+    })();
+
+    /* fetch có giới hạn thời gian (tránh treo vô hạn khi mạng chập chờn) */
+    async function ctFetchT(url, opts, ms) {
+      const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms || 25000);
+      try { return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })); }
+      catch (e) { if (e && e.name === 'AbortError') throw new Error('Quá thời gian chờ máy chủ phản hồi.'); throw e; }
+      finally { clearTimeout(t); }
+    }
+
+    /* Nhảy sang tab Thống kê, cuộn mượt tới bảng "Báo khen thưởng" và nháy sáng nhẹ */
+    function ctGoMeritList() {
+      ctSend.hide();
+      switchTab('stats');
+      const target = () => document.getElementById('meritStatsCard');
+      const goto = (flash) => {
+        const card = target(); if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (flash) {
+          card.classList.remove('ct-flash'); void card.offsetWidth; card.classList.add('ct-flash');
+          setTimeout(() => card.classList.remove('ct-flash'), 2800);
+        }
+      };
+      setTimeout(() => goto(true), 620); /* chờ hiệu ứng chuyển tab (0,5s) kết thúc */
+      setTimeout(() => { const c = target(); if (c && Math.abs(c.getBoundingClientRect().top - 88) > 40) goto(false); }, 1700); /* tinh chỉnh nếu bố cục dịch chuyển do dữ liệu vừa nạp */
+    }
+
     async function ctSubmitReport() {
       if (ctVal('ctHp')) return;
       const last = Number(sessionStorage.getItem('ct_last') || 0);
@@ -19340,14 +19505,14 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
         if (!ctMeritFiles.cert) return alert('Vui lòng chụp hoặc chọn ảnh giấy khen / giấy trúng tuyển!');
         if (!ctVal('ctR_note')) return alert('Vui lòng nhập ghi chú (tên trường, lớp, năm học, nội dung khen thưởng)!');
         const sbtn = document.getElementById('ctSubmit'), oldTxt = sbtn.textContent;
-        sbtn.disabled = true;
+        sbtn.disabled = true; ctSend.start('merit');
         try {
           const year = new Date().getFullYear();
-          sbtn.textContent = '⏳ Đang chuẩn bị thư mục Khen Thưởng/' + year + ' trên Google Drive...';
+          ctSend.step('folder', 3, 14, 'Đang chuẩn bị thư mục Khen Thưởng/' + year + ' trên Google Drive...');
           const folderId = await ctMeritEnsureFolder(year);
-          sbtn.textContent = '⏳ Đang tải ảnh chân dung lên Google Drive (1/2)...';
+          ctSend.step('portrait', 15, 44, 'Đang tải ảnh chân dung lên Google Drive (1/2)...');
           const up1 = await uploadFileToGoogleDriveGas(ctMeritRename(ctMeritFiles.portrait, member.name, 'chan-dung'), folderId, 'Khen Thưởng/' + year);
-          sbtn.textContent = '⏳ Đang tải ảnh giấy khen / trúng tuyển lên Google Drive (2/2)...';
+          ctSend.step('cert', 46, 74, 'Đang tải ảnh giấy khen / trúng tuyển lên Google Drive (2/2)...');
           const up2 = await uploadFileToGoogleDriveGas(ctMeritRename(ctMeritFiles.cert, member.name, 'giay-khen'), folderId, 'Khen Thưởng/' + year);
           data = {
             memberId: member.id, level: lvl[0], levelLabel: lvl[1], age,
@@ -19358,7 +19523,8 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
           };
         } catch (e) {
           sbtn.disabled = false; sbtn.textContent = oldTxt;
-          return alert('Không tải được ảnh lên Google Drive: ' + ((e && e.message) || e) + '\n\nTin báo CHƯA được gửi. Vui lòng thử lại.');
+          ctSend.fail('Không tải được ảnh lên Google Drive: ' + ((e && e.message) || e) + '\n\nTin báo CHƯA được gửi. Vui lòng thử lại.');
+          return;
         }
         sbtn.textContent = oldTxt;
         reporter.name = reporter.name || `Người thân của ${member.name}`; reporter.relation = 'Người khai tin';
@@ -19385,10 +19551,24 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
       const map = new Map(state.members.map(m => [String(m.id), m]));
       const report = { type: ctType, status: ctType === 'merit' ? 'approved' : 'pending', createdAt: Date.now(), branch: getMemberBranchNumber(member, map), memberName: member.name, reporter, data, note: ctVal('ctR_note'), ...(ctType === 'merit' ? { reviewedBy: 'Tự động ghi nhận', reviewedAt: Date.now() } : {}) };
       const btn = document.getElementById('ctSubmit'); btn.disabled = true;
+      if (ctType !== 'merit') ctSend.start(ctType);
+      ctSend.step('save', ctType === 'merit' ? 78 : 20, 94, ctType === 'merit' ? 'Ảnh đã lưu xong trên Google Drive. Đang ghi dữ liệu vào Firebase...' : 'Đang gửi tin báo vào hệ thống...');
+      const sentType = ctType;
       try {
-        const res = await fetch(`${ctBase()}/${CT_REPORT_NODE}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+        const res = await ctFetchT(`${ctBase()}/${ctNodeOf(sentType)}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) }, 30000);
         if (!res.ok) throw new Error(res.status);
         sessionStorage.setItem('ct_last', String(Date.now()));
+      } catch (e) {
+        const txt = `[${ctTypeInfo[sentType][1]}] ${member.name} (${ctMemberLabel(member, map)})\n` + Object.entries(data).filter(([k, v]) => v && k !== 'memberId' && k !== 'parentId' && !/avatar/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('\n') + `\nNgười báo: ${reporter.name} - ${reporter.phone}`;
+        try { await navigator.clipboard.writeText(txt); } catch (_) { }
+        ctSend.fail('Không gửi được lên hệ thống (máy chủ chưa cho phép gửi tin hoặc mất mạng).\nNội dung tin đã được sao chép — vui lòng dán gửi trực tiếp cho Trưởng cành qua Zalo ở danh bạ bên cạnh.');
+        btn.disabled = false;
+        return;
+      }
+      /* Đã ghi thành công: hiện kết quả NGAY, rồi mới dọn biểu mẫu / tải lại danh sách (lỗi ở các bước dọn dẹp không được làm treo hộp thoại) */
+      ctSend.done(sentType);
+      btn.disabled = false;
+      try {
         document.querySelectorAll('#tab-contact .ct-f input:not([type=hidden]), #tab-contact .ct-f textarea').forEach(i => { i.value = ''; });
         ['birth', 'wedding', 'death', 'merit'].forEach(k => { const h = document.getElementById('ctM_' + k); if (h) h.value = ''; ctOnPick(k); });
         ['birth', 'wedding'].forEach(ctClearAvatar);
@@ -19396,13 +19576,11 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
         ctUpdateDeathLunar();
         ctPrefilled = {};
         ctPrefillReporter();
-        alert(ctType === 'merit' ? 'Đã gửi tin báo khen thưởng thành công và tự động ghi nhận! Xin cảm ơn quý vị.' : 'Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.');
-        if (typeof ctApplyAuth === 'function' && (canEditTree() || canManageMeritReports())) ctLoadReports(true, true); if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(true);
-      } catch (e) {
-        const txt = `[${ctTypeInfo[ctType][1]}] ${member.name} (${ctMemberLabel(member, map)})\n` + Object.entries(data).filter(([k, v]) => v && k !== 'memberId' && k !== 'parentId' && !/avatar/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('\n') + `\nNgười báo: ${reporter.name} - ${reporter.phone}`;
-        try { await navigator.clipboard.writeText(txt); } catch (_) { }
-        alert('Không gửi được lên hệ thống (máy chủ chưa cho phép gửi tin hoặc mất mạng). Nội dung tin đã được sao chép — vui lòng dán gửi trực tiếp cho Trưởng cành qua Zalo ở danh bạ bên cạnh.');
-      } finally { btn.disabled = false; }
+      } catch (e) { console.warn('Dọn biểu mẫu sau khi gửi tin lỗi:', e); }
+      try {
+        if (typeof ctApplyAuth === 'function' && (canEditTree() || canManageMeritReports())) ctLoadReports(true, true);
+        if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(true);
+      } catch (e) { console.warn('Tải lại danh sách sau khi gửi tin lỗi:', e); }
     }
 
     /* ---------- Duyệt tin ---------- */
@@ -19437,13 +19615,23 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
       const box = document.getElementById('ctReports');
       if (box && !quiet && !ctReports.length) box.innerHTML = '<div class="ct-empty">Đang tải...</div>';
       try {
-        const res = await fetchFirebaseNode(CT_REPORT_NODE);
-        if (!res.ok) {
-          if (box && !quiet) box.innerHTML = `<div class="ct-empty">${res.status === 401 || res.status === 403 ? 'Máy chủ từ chối đọc tin báo — hãy đăng nhập lại hoặc kiểm tra Firebase Rules.' : 'Không tải được tin báo.'}</div>`;
+        // Báo sinh/hỷ/tử ở ngodinh_reports (chỉ Trưởng họ / Trưởng cành đọc được); báo khen thưởng ở ngodinh_reward/reports
+        const needMain = canEditTree() && ctMyBranch() >= 0;
+        const [main, rew] = await Promise.all([
+          needMain ? fetchFirebaseNode(CT_REPORT_NODE) : Promise.resolve(null),
+          typeof fetchPublicMeritReports === 'function' ? fetchPublicMeritReports() : fetchFirebaseNode(CT_REWARD_NODE)
+        ]);
+        const okMain = !!(main && main.ok), okRew = !!rew.ok;
+        if (!okMain && !okRew) {
+          const st = (main && main.status) || rew.status;
+          if (box && !quiet) box.innerHTML = `<div class="ct-empty">${st === 401 || st === 403 ? 'Máy chủ từ chối đọc tin báo — hãy đăng nhập lại hoặc kiểm tra Firebase Rules.' : 'Không tải được tin báo.'}</div>`;
           return;
         }
         ctLastFetch = Date.now();
-        ctReports = Object.entries(res.data || {}).map(([key, v]) => ({ key, ...v })).sort((a, b) => b.createdAt - a.createdAt);
+        const toList = (r, defType) => Object.entries((r && r.ok && r.data) || {}).filter(([, v]) => v && typeof v === 'object').map(([key, v]) => ({ ...(defType ? { type: defType } : {}), key, ...v }));
+        const rewList = toList(rew, 'merit');
+        if (rew && rew.ok) { meritStatsCache = rewList; meritStatsLastFetch = Date.now(); }
+        ctReports = [...toList(main), ...rewList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         ctRenderReports();
       } finally { ctFetching = false; }
     }
@@ -19596,8 +19784,7 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
         ${r.type === 'death' ? `<div class="ct-act"><button type="button" class="ct-btn" onclick="openTombstoneFromReport('${k}')">🪦 Xem &amp; xuất bia mộ</button></div>` : ''}
         ${r.status === 'pending' ? `<div class="ct-act"><button type="button" class="ct-btn ok" onclick="ctApprove('${k}')">✅ Duyệt &amp; nhập phả đồ</button><button type="button" class="ct-btn no" onclick="ctToggleReject('${k}')">✖ Từ chối</button></div>
         <div id="ctRej_${k}" style="display:none;margin-top:.5rem" class="ct-f"><input id="ctRejTxt_${k}" placeholder="Lý do từ chối (không bắt buộc)"><button type="button" class="ct-btn no" onclick="ctReject('${k}')">Xác nhận từ chối</button></div>` : ''}
-        ${(r.type === 'merit' && r.status === 'approved' && canManageMeritReports()) ? `<div class="ct-act"><button type="button" class="ct-btn no" onclick="ctToggleReject('${k}')">🚫 Không hợp lệ</button></div>
-        <div id="ctRej_${k}" style="display:none;margin-top:.5rem" class="ct-f"><input id="ctRejTxt_${k}" placeholder="Lý do không hợp lệ (không bắt buộc)"><button type="button" class="ct-btn no" onclick="ctMarkMeritInvalid('${k}')">Xác nhận không hợp lệ</button></div>` : ''}
+        ${(r.type === 'merit' && canManageMeritReports()) ? `<div class="ct-act"><button type="button" class="ct-btn no" onclick="confirmDeleteMeritReport('${k}','${ctEsc(title)}')">✖ Từ chối &amp; Xóa</button></div>` : ''}
       </div>`;
     }
     function ctRenderReports() {
@@ -19618,7 +19805,8 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
     }
     function ctToggleReject(key) { const e = document.getElementById('ctRej_' + key); if (e) e.style.display = e.style.display === 'none' ? '' : 'none'; }
     async function ctPatch(key, body) {
-      const res = await fetch(`${ctBase()}/${CT_REPORT_NODE}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const rec = (Array.isArray(ctReports) && ctReports.find(x => x.key === key)) || (typeof meritStatsCache !== 'undefined' && meritStatsCache.find(x => x.key === key)) || null;
+      const res = await fetch(`${ctBase()}/${ctNodeOf(rec && rec.type)}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) throw new Error(res.status);
     }
     async function ctReject(key) {
@@ -19628,21 +19816,19 @@ Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp
         await ctPatch(key, upd); Object.assign(r, upd); ctRenderReports();
       } catch (e) { alert('Không cập nhật được trạng thái tin báo. Vui lòng đăng nhập lại rồi thử lại!'); }
     }
-    async function ctMarkMeritInvalid(key, customReason) {
-      const r = ctReports.find(x => x.key === key);
-      if (!r || r.type !== 'merit' || !canManageMeritReports()) {
-        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền đánh dấu tin khen thưởng không hợp lệ!');
+    async function ctDeleteMeritReport(key) {
+      if (!canManageMeritReports()) {
+        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền từ chối tin khen thưởng!');
       }
-      const reasonInput = document.getElementById('ctRejTxt_' + key);
-      const reason = customReason !== undefined ? customReason : (reasonInput ? reasonInput.value.trim() : '');
       try {
-        const upd = { status: 'rejected', reviewNote: reason || 'Không hợp lệ', reviewedBy: getCurrentAuthorLabel(), reviewedAt: Date.now() };
-        await ctPatch(key, upd);
-        Object.assign(r, upd);
-        ctRenderReports();
+        const res = await fetch(`${ctBase()}/${CT_REWARD_NODE}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(res.status);
+        if (Array.isArray(ctReports)) ctReports = ctReports.filter(y => !(y && y.key === key));
+        if (Array.isArray(meritStatsCache)) meritStatsCache = meritStatsCache.filter(y => !(y && y.key === key));
+        try { ctRenderReports(); } catch (_) { }
         if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(false);
       } catch (e) {
-        alert('Không cập nhật được trạng thái tin khen thưởng. Vui lòng đăng nhập lại rồi thử lại!');
+        alert('Không xóa được tin khen thưởng khỏi cơ sở dữ liệu. Vui lòng đăng nhập lại rồi thử lại!');
       }
     }
     async function ctApprove(key) {
