@@ -959,7 +959,7 @@
     .ct-btn.pri{background:#8B1E1E;color:#FEF3C7}.ct-btn.pri:hover{background:#681212}
     .ct-btn.ok{background:#047857;color:#fff;border-color:#047857}.ct-btn.no{background:#fff;color:#B91C1C;border-color:#FCA5A5}
     .ct-btn:disabled{opacity:.5;cursor:not-allowed}
-    .ct-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.32rem;margin:.6rem 0}
+    .ct-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;margin:.6rem 0}
     .ct-seg button{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;padding:.38rem .25rem;border-radius:.6rem;border:1.5px solid #FDE68A;background:#fff;font-weight:700;font-size:.75rem;cursor:pointer;color:#57534e;min-height:auto!important;line-height:1.2}
     .ct-seg button.on{background:#8B1E1E;color:#FEF3C7;border-color:#C59B27}
     .ct-f{display:grid;gap:.65rem}
@@ -997,6 +997,7 @@
     .hb-n.birth{background:#16A34A}   /* báo sinh: xanh lục */
     .hb-n.wedding{background:#DC2626} /* báo hỷ: đỏ */
     .hb-n.death{background:#111}      /* báo tử: đen */
+    .hb-n.merit{background:#D97706}   /* báo khen thưởng: vàng cam */
     @keyframes hbNPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
     @media(prefers-reduced-motion:reduce){.hb-n{animation:none}}
     #btnProfileAvatar{position:relative}
@@ -1021,7 +1022,7 @@
     .ct-bsum .np{color:#B91C1C;font-weight:800}.ct-bsum .na{color:#15803D;font-weight:700}.ct-bsum .nr{color:#78716c}
     .ct-bsum .zero{opacity:.45;font-weight:400}
     .hb-tip .hb-dot{width:.62rem;height:.62rem;border-radius:9999px;flex:none}
-    .hb-tip .hb-dot.birth{background:#16A34A}.hb-tip .hb-dot.wedding{background:#DC2626}.hb-tip .hb-dot.death{background:#111}
+    .hb-tip .hb-dot.birth{background:#16A34A}.hb-tip .hb-dot.wedding{background:#DC2626}.hb-tip .hb-dot.death{background:#111}.hb-tip .hb-dot.merit{background:#D97706}
     #btnProfileAvatar:hover .hb-tip,#btnProfileAvatar:focus-visible .hb-tip,.hb-tip.show{opacity:1;visibility:visible;transform:none}
 
     /* ==== GIAO DIỆN DUYỆT TIN (cùng khung với Danh Bạ Ban Điều Hành) ==== */
@@ -1034,6 +1035,12 @@
     .ct-cb-i.act,.ct-cb-i:hover{background:#FEF3C7}
     .ct-cb-i small{display:block;color:#78716c;font-size:.7rem}
     .ct-cb-e{padding:.6rem .75rem;font-size:.78rem;color:#78716c;text-align:center}
+    .ct-avp-pv.cert{border-radius:.7rem}.ct-avp-pv.cert img{object-fit:contain;background:#fff}
+    .ct-merit-imgs{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.55rem}
+    .ct-merit-imgs a{display:block;text-decoration:none;color:#78716c;font-size:.68rem;text-align:center}
+    .ct-merit-imgs img{width:100%;height:7rem;object-fit:cover;border:1px solid #FDE68A;border-radius:.55rem;background:#FFFBEB;display:block}
+    .ct-merit-imgs a.cert img{object-fit:contain;background:#fff}
+    .ct-basis{font-size:.7rem;color:#92400E;background:#FFFBEB;border:1px dashed #FCD34D;border-radius:.5rem;padding:.3rem .5rem;margin-top:.3rem}
     .ct-avp{display:flex;align-items:center;gap:.7rem}
     .ct-avp-pv{width:4rem;height:4rem;border-radius:9999px;border:2px solid #C59B27;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:1.5rem;overflow:hidden;flex:none}
     .ct-avp-pv img{width:100%;height:100%;object-fit:cover}
@@ -1050,6 +1057,7 @@
     .ct-rv.birth .ct-av{border-color:#16A34A;background:#F0FDF4}
     .ct-rv.wedding .ct-av{border-color:#DC2626;background:#FEF2F2}
     .ct-rv.death .ct-av{border-color:#111;background:#F5F5F4}
+    .ct-rv.merit .ct-av{border-color:#D97706;background:#FFFBEB}
     .ct-rv-dl{display:grid;grid-template-columns:5.6rem 1fr;gap:.12rem .55rem;font-size:.76rem;margin:.55rem 0 0;padding-top:.5rem;border-top:1px dashed #FDE68A}
     .ct-rv-dl dt{color:#78716c}.ct-rv-dl dd{margin:0;font-weight:600;color:#2C1E16;word-break:break-word}
     .ct-rv-time{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:.1rem}
@@ -4280,6 +4288,58 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
         <div id="educationSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
       </div>
+
+      <!-- Khối Thống Kê Danh Sách Các Cháu Báo Tin Khen Thưởng -->
+      <div class="royal-border bg-[#FFFDF9] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
+          <div>
+            <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">🏅 Danh Sách Các Cháu Báo Tin Khen Thưởng</h3>
+            <p class="text-xs text-stone-500">Tổng hợp đầy đủ thông tin cháu được khen thưởng, phụ huynh, bậc học, thành tích, ảnh chân dung và giấy khen <span id="meritStatsCountBadge" class="inline-block ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-[#8B1E1E] font-bold border border-amber-300">0 cháu</span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="meritYearFilter" onchange="renderMeritStatsTable(false)" class="px-3 py-2 text-xs md:text-sm border border-amber-300 rounded-xl bg-white font-semibold text-stone-800 focus:outline-none focus:border-[#8B1E1E]">
+              <option value="all">📅 Tất cả các năm</option>
+            </select>
+            <select id="meritLevelFilter" onchange="renderMeritStatsTable(false)" class="px-3 py-2 text-xs md:text-sm border border-amber-300 rounded-xl bg-white font-semibold text-stone-800 focus:outline-none focus:border-[#8B1E1E]">
+              <option value="all">🎓 Tất cả bậc học</option>
+              <option value="mamnon">Mầm non</option>
+              <option value="tieuhoc">Tiểu học</option>
+              <option value="thcs">THCS</option>
+              <option value="thpt">THPT</option>
+              <option value="tccd">TC/Cao đẳng</option>
+              <option value="daihoc">Đại học</option>
+              <option value="saudh">Sau đại học</option>
+            </select>
+            <button type="button" onclick="renderMeritStatsTable(true)" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#8B1E1E] text-xs font-bold border border-amber-300 transition cursor-pointer">
+              🔄 Tải lại
+            </button>
+            <button type="button" onclick="exportMeritStatsExcel()" class="merit-export-only px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold shadow transition cursor-pointer">
+              📊 Xuất Excel Khen Thưởng (.xlsx)
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs md:text-sm">
+            <thead>
+              <tr class="bg-[#8B1E1E] text-amber-100">
+                <th class="p-2.5 text-center rounded-tl-xl">STT</th>
+                <th class="p-2.5 text-center">Ảnh chân dung</th>
+                <th class="p-2.5">Họ tên cháu &amp; Con của</th>
+                <th class="p-2.5 text-center">Đời / Cành</th>
+                <th class="p-2.5 text-center">Năm / Bậc học</th>
+                <th class="p-2.5">Thành tích đạt được</th>
+                <th class="p-2.5">Trường / Lớp / Ghi chú</th>
+                <th class="p-2.5 text-center">Giấy khen / Trúng tuyển</th>
+                <th class="p-2.5">Người báo tin</th>
+                <th class="p-2.5 text-center rounded-tr-xl">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="meritStatsTableBody" class="divide-y divide-amber-200">
+              <tr><td colspan="10" class="p-4 text-center text-stone-500">Đang tải danh sách khen thưởng...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- 4. NGUỒN CỘI (PHÂN ĐÔI: TRÁI LÀ LỊCH SỬ & PHẢ ĐỒ CỔ LƯU TRỮ; PHẢI LÀ BẢN ĐỒ & CHỈ DẪN) -->
@@ -4753,7 +4813,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="royal-border rounded-2xl p-5 bg-gradient-to-r from-[#FFF9EC] via-[#FFFDF9] to-[#FDF3DC]">
         <span class="inline-block px-3 py-1 rounded-full bg-[#8B1E1E] text-amber-200 text-xs font-semibold mb-1.5">📞 Kết nối dòng họ</span>
         <h2 class="font-serif-vn text-xl md:text-2xl font-bold text-[#8B1E1E]">Liên Hệ &amp; Báo Tin Dòng Họ</h2>
-        <p class="text-xs md:text-sm text-stone-600 mt-0.5">Liên hệ Trưởng họ, Trưởng cành, các Trưởng ban • Báo sinh, báo hỷ, báo tử để Trưởng cành cập nhật vào phả đồ</p>
+        <p class="text-xs md:text-sm text-stone-600 mt-0.5">Liên hệ Trưởng họ, Trưởng cành, các Trưởng ban • Báo sinh, báo hỷ, báo tử, báo khen thưởng để Trưởng cành cập nhật vào phả đồ</p>
       </div>
       <div class="ct-grid">
         <div class="ct-card">
@@ -4768,6 +4828,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <button type="button" data-t="birth" class="on" onclick="ctSetType('birth')"><span data-hbi="baby" data-size="18" style="display:inline-block;vertical-align:middle"></span> Báo sinh</button>
             <button type="button" data-t="wedding" onclick="ctSetType('wedding')"><span data-hbi="ring" data-size="18" style="display:inline-block;vertical-align:middle"></span> Báo hỷ</button>
             <button type="button" data-t="death" onclick="ctSetType('death')">🕯️ Báo tử</button>
+            <button type="button" data-t="merit" onclick="ctSetType('merit')">🏅 Báo khen thưởng</button>
           </div>
           <div class="ct-f">
             <div class="ct-hp"><label>Website</label><input id="ctHp" tabindex="-1" autocomplete="off"></div>
@@ -4802,9 +4863,18 @@ document.addEventListener('DOMContentLoaded', function () {
               <div><label>Nơi an nghỉ (mộ phần)</label><input id="ctD_rest" placeholder="Nghĩa trang Làng Phúc Hoà..."></div>
               <div><label>Người báo tin (cha, mẹ, anh chị em hoặc con của người đã mất) *</label><select id="ctD_rep" onchange="ctDeathRepPick()"><option value="">— Chọn người đã mất trước —</option></select><div class="ct-hint" id="ctD_repHint">Chỉ những người thân có trong phả đồ mới được báo tin.</div></div>
             </div>
+            <div id="ctP_merit" class="ct-f" style="display:none">
+              <div><label>Cháu được khen thưởng (dưới 25 tuổi — gõ tên để tìm, bấm để chọn) *</label><div class="ct-cb"><input id="ctQ_merit" autocomplete="off" placeholder="Gõ tên cháu hoặc bấm để chọn..." oninput="ctCbInput('merit')" onfocus="ctCbOpen('merit')" onclick="ctCbOpen('merit')" onkeydown="ctCbKey(event,'merit')"><input type="hidden" id="ctM_merit"><div class="ct-cb-list" id="ctL_merit" hidden></div></div></div>
+              <div><label>Bậc học *</label><select id="ctK_level"></select></div>
+              <div><label>Thành tích đạt được *</label><select id="ctK_ach" onchange="ctMeritAchChange()"></select><div class="ct-basis" id="ctK_basis" style="display:none"></div></div>
+              <div id="ctK_otherWrap" style="display:none"><label>Thành tích khác (ghi rõ) *</label><input id="ctK_other" maxlength="200" placeholder="VD: Giải Nhất cuộc thi Olympic Toán cấp huyện"></div>
+                <div><label id="ctPhLb_portrait">Ảnh chân dung của cháu * (chụp trực tiếp hoặc chọn ảnh)</label><div class="ct-avp"><div class="ct-avp-pv " id="ctPh_portrait">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="user" hidden onchange="ctMeritPick(this,'portrait')"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctMeritPick(this,'portrait')"></label><button type="button" class="ct-btn no" id="ctPhX_portrait" onclick="ctMeritClear('portrait')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint" id="ctPhH_portrait" data-def="Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.">Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.</div></div></div></div>
+                <div><label id="ctPhLb_cert">Ảnh giấy khen / giấy trúng tuyển *</label><div class="ct-avp"><div class="ct-avp-pv cert" id="ctPh_cert">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctMeritPick(this,'cert')"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctMeritPick(this,'cert')"></label><button type="button" class="ct-btn no" id="ctPhX_cert" onclick="ctMeritClear('cert')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint" id="ctPhH_cert" data-def="Chụp rõ toàn bộ giấy khen hoặc giấy trúng tuyển, đủ sáng, không bị mờ.">Chụp rõ toàn bộ giấy khen hoặc giấy trúng tuyển, đủ sáng, không bị mờ.</div></div></div></div>
+              
+            </div>
             <input id="ctR_name" type="hidden">
             <div><label id="ctR_phoneLb">Điện thoại của người khai (bố hoặc mẹ) *</label><input id="ctR_phone" type="tel"></div>
-            <div><label>Ghi chú thêm</label><textarea id="ctR_note" rows="2" maxlength="500"></textarea></div>
+            <div><label id="ctR_noteLb">Ghi chú thêm</label><textarea id="ctR_note" rows="2" maxlength="500"></textarea></div>
             <button type="button" class="ct-btn pri" id="ctSubmit" onclick="ctSubmitReport()" style="justify-content:center;padding:.45rem .85rem;font-size:.8rem">📨 Gửi tin báo</button>
           </div>
         </div>
@@ -6198,6 +6268,15 @@ document.addEventListener('DOMContentLoaded', function () {
       return true;
     }
 
+    // Kiểm duyệt & xuất Excel thống kê khen thưởng: chỉ Admin (Trưởng họ) và Trưởng ban Giáo dục
+    function canManageMeritReports() {
+      const info = getAccountInfo();
+      return Boolean(authSession && authSession.idToken && info && (info.isAdmin || info.username === 'truongbangiaoduc'));
+    }
+    function canExportMeritExcel() {
+      return canManageMeritReports();
+    }
+
     function getCurrentAuthorLabel() {
       const info = getAccountInfo();
       return info ? info.label : ROLE_NAMES.guest;
@@ -6297,6 +6376,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const allowStatsExport = canExportStatsExcel();
       document.querySelectorAll('.stats-export-only').forEach(el => {
         el.classList.toggle('stats-export-locked', !allowStatsExport);
+      });
+      const allowMeritExport = canExportMeritExcel();
+      document.querySelectorAll('.merit-export-only').forEach(el => {
+        el.classList.toggle('stats-export-locked', !allowMeritExport);
       });
 
       renderNews();
@@ -11170,6 +11253,274 @@ document.addEventListener('DOMContentLoaded', function () {
           `;
         }).join('');
       }
+
+      // 7C. THỐNG KÊ DANH SÁCH CÁC CHÁU BÁO TIN KHEN THƯỞNG
+      if (typeof renderMeritStatsTable === 'function') {
+        renderMeritStatsTable(false);
+      }
+    }
+
+    let meritStatsCache = [];
+    let meritStatsLoading = false;
+    let meritStatsLastFetch = 0;
+
+    function getFilteredMeritRecords() {
+      const memberMap = new Map(state.members.map(m => [String(m.id), m]));
+      const branchFilter = document.getElementById('statsBranchFilter')?.value || 'all';
+      const genFilter = document.getElementById('statsGenFilter')?.value || 'all';
+      const yearFilter = document.getElementById('meritYearFilter')?.value || 'all';
+      const levelFilter = document.getElementById('meritLevelFilter')?.value || 'all';
+      const canManage = typeof canManageMeritReports === 'function' && canManageMeritReports();
+
+      const source = (Array.isArray(ctReports) && ctReports.length) ? ctReports : meritStatsCache;
+      return source
+        .filter(r => r && r.type === 'merit')
+        .filter(r => canManage ? true : (r.status !== 'rejected'))
+        .map(r => {
+          const d = r.data || {};
+          const m = memberMap.get(String(d.memberId));
+          const father = (m && m.parentId != null) ? memberMap.get(String(m.parentId)) : null;
+          const mother = m ? String(m.motherName || '').trim() : '';
+          const parentParts = [];
+          if (father && father.name) parentParts.push('Ông ' + father.name);
+          if (mother) parentParts.push('Bà ' + mother);
+          const parentText = parentParts.length ? parentParts.join(' & ') : 'Chưa rõ phụ huynh';
+          const gen = m ? Number(m.gen) || 0 : 0;
+          const branchNum = m ? getMemberBranchNumber(m, memberMap) : (Number(r.branch) || 0);
+          const yr = String(d.year || (r.createdAt ? new Date(r.createdAt).getFullYear() : ''));
+          return {
+            raw: r,
+            key: r.key,
+            status: r.status || 'approved',
+            member: m,
+            childName: (m && m.name) || r.memberName || 'Chưa rõ tên',
+            birth: (m && m.birth) || '',
+            age: d.age != null ? d.age : (m ? ctMeritAge(m) : null),
+            parentText,
+            gen,
+            branchNum,
+            branchLabel: branchNum ? (branchNum === 1 ? 'Cành 1 (Trưởng)' : `Cành ${branchNum}`) : 'Chưa rõ cành',
+            year: yr,
+            level: d.level || '',
+            levelLabel: d.levelLabel || '',
+            achievement: d.achievement || '',
+            legalBasis: d.legalBasis || '',
+            note: r.note || '',
+            portraitId: d.portraitId || '',
+            portraitUrl: d.portraitUrl || '',
+            portraitView: d.portraitView || '',
+            certId: d.certId || '',
+            certUrl: d.certUrl || '',
+            certView: d.certView || '',
+            reporterName: (r.reporter && r.reporter.name) || '',
+            reporterPhone: (r.reporter && r.reporter.phone) || '',
+            createdAt: r.createdAt || 0,
+            reviewNote: r.reviewNote || '',
+            reviewedBy: r.reviewedBy || ''
+          };
+        })
+        .filter(item => {
+          if (genFilter !== 'all' && item.gen && String(item.gen) !== genFilter) return false;
+          if (branchFilter !== 'all' && item.branchNum && String(item.branchNum) !== branchFilter) return false;
+          if (yearFilter !== 'all' && item.year !== yearFilter) return false;
+          if (levelFilter !== 'all' && item.level !== levelFilter) return false;
+          return true;
+        })
+        .sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    async function renderMeritStatsTable(forceReload = false) {
+      const tbody = document.getElementById('meritStatsTableBody');
+      if (!tbody) return;
+
+      const allowMeritExport = typeof canExportMeritExcel === 'function' && canExportMeritExcel();
+      document.querySelectorAll('.merit-export-only').forEach(el => {
+        el.classList.toggle('stats-export-locked', !allowMeritExport);
+      });
+
+      const hasData = (Array.isArray(ctReports) && ctReports.length > 0) || meritStatsCache.length > 0;
+      if ((forceReload || !hasData || Date.now() - meritStatsLastFetch > 30000) && !meritStatsLoading) {
+        meritStatsLoading = true;
+        if (!hasData) {
+          tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-stone-500">⏳ Đang tải dữ liệu khen thưởng từ máy chủ...</td></tr>';
+        }
+        try {
+          const res = await fetchFirebaseNode(CT_REPORT_NODE);
+          if (res && res.ok) {
+            meritStatsLastFetch = Date.now();
+            const list = Object.entries(res.data || {}).map(([key, v]) => ({ key, ...v })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            meritStatsCache = list;
+            if (Array.isArray(ctReports)) {
+              ctReports = list;
+              if (typeof ctUpdateNotif === 'function') ctUpdateNotif();
+            }
+          }
+        } catch (e) { /* bỏ qua lỗi mạng tạm thời */ }
+        finally { meritStatsLoading = false; }
+      }
+
+      // Cập nhật danh sách năm lọc
+      const allSource = (Array.isArray(ctReports) && ctReports.length) ? ctReports : meritStatsCache;
+      const allYears = [...new Set(
+        allSource
+          .filter(r => r && r.type === 'merit')
+          .map(r => String((r.data && r.data.year) || (r.createdAt ? new Date(r.createdAt).getFullYear() : '')))
+          .filter(Boolean)
+      )].sort((a, b) => Number(b) - Number(a));
+      const yearSel = document.getElementById('meritYearFilter');
+      if (yearSel) {
+        const prevY = yearSel.value || 'all';
+        yearSel.innerHTML = '<option value="all">📅 Tất cả các năm</option>' + allYears.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
+        if ([...yearSel.options].some(o => o.value === prevY)) yearSel.value = prevY;
+      }
+
+      const items = getFilteredMeritRecords();
+      const validCount = items.filter(x => x.status !== 'rejected').length;
+      const badge = document.getElementById('meritStatsCountBadge');
+      if (badge) badge.textContent = `${validCount} cháu`;
+
+      const canManage = typeof canManageMeritReports === 'function' && canManageMeritReports();
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="p-4 text-center text-stone-500">Chưa có dữ liệu báo tin khen thưởng phù hợp bộ lọc.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const isInvalid = item.status === 'rejected';
+        const portraitThumb = ctDriveThumb(item.portraitId) || item.portraitUrl || (item.member && ctSafeImg(item.member.avatar)) || '';
+        const portraitLink = ctDriveView(item.portraitView) || (item.portraitId ? `https://drive.google.com/file/d/${item.portraitId}/view` : portraitThumb);
+        const certThumb = ctDriveThumb(item.certId) || item.certUrl || '';
+        const certLink = ctDriveView(item.certView) || (item.certId ? `https://drive.google.com/file/d/${item.certId}/view` : certThumb);
+
+        const portraitHtml = portraitThumb
+          ? `<a href="${ctEsc(portraitLink)}" target="_blank" rel="noopener" title="Xem ảnh chân dung"><img src="${ctEsc(portraitThumb)}" alt="${ctEsc(item.childName)}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400 mx-auto"></a>`
+          : `<div class="w-12 h-12 rounded-full bg-amber-100 border border-amber-300 flex items-center justify-center text-lg mx-auto">🏅</div>`;
+
+        const certHtml = certThumb
+          ? `<a href="${ctEsc(certLink)}" target="_blank" rel="noopener" class="inline-flex flex-col items-center gap-1 text-[11px] text-blue-700 hover:underline font-semibold"><img src="${ctEsc(certThumb)}" alt="Giấy khen" class="w-16 h-12 object-contain rounded border border-amber-300 bg-white"><span>Xem giấy khen</span></a>`
+          : '<span class="text-stone-400 text-xs">—</span>';
+
+        const statusHtml = isInvalid
+          ? `<span class="inline-block px-2 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[11px] font-bold">🚫 Không hợp lệ</span>${item.reviewNote ? `<div class="text-[10px] text-stone-500 mt-0.5">${ctEsc(item.reviewNote)}</div>` : ''}`
+          : `<span class="inline-block px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">✅ Đã ghi nhận</span>` +
+            (canManage ? `<div class="mt-1"><button type="button" onclick="promptMarkMeritInvalid('${ctEsc(item.key)}','${ctEsc(item.childName)}')" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-[11px] font-bold border border-rose-300 cursor-pointer">🚫 Không hợp lệ</button></div>` : '');
+
+        return `<tr class="${isInvalid ? 'bg-stone-100/80 opacity-65' : 'hover:bg-amber-50/70'}">
+          <td class="p-2.5 text-center font-bold text-stone-700">${idx + 1}</td>
+          <td class="p-2.5 text-center">${portraitHtml}</td>
+          <td class="p-2.5">
+            <div class="font-bold text-[#8B1E1E]">${ctEsc(item.childName)}${item.age != null ? ` <span class="text-xs font-normal text-stone-600">(${item.age} tuổi)</span>` : ''}</div>
+            <div class="text-xs text-stone-600 mt-0.5">👨‍👩‍👧 Con của: <strong>${ctEsc(item.parentText)}</strong></div>
+          </td>
+          <td class="p-2.5 text-center">
+            <div class="font-semibold text-stone-800">${item.gen ? 'Đời ' + item.gen : '—'}</div>
+            <div class="text-xs text-stone-500">${ctEsc(item.branchLabel)}</div>
+          </td>
+          <td class="p-2.5 text-center">
+            <span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-xs">${ctEsc(item.levelLabel || '—')}</span>
+            <div class="text-[11px] text-stone-500 mt-0.5">Năm ${ctEsc(item.year || '—')}</div>
+          </td>
+          <td class="p-2.5">
+            <div class="font-semibold text-stone-900">${ctEsc(item.achievement)}</div>
+            ${item.legalBasis ? `<div class="text-[11px] text-amber-800 mt-0.5">📜 ${ctEsc(item.legalBasis)}</div>` : ''}
+          </td>
+          <td class="p-2.5 text-stone-700">${ctEsc(item.note || '—')}</td>
+          <td class="p-2.5 text-center">${certHtml}</td>
+          <td class="p-2.5">
+            <div class="font-semibold text-stone-800">${ctEsc(item.reporterName || '—')}</div>
+            <div class="text-xs text-stone-500">${ctEsc(item.reporterPhone)}</div>
+            <div class="text-[10px] text-stone-400">${item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : ''}</div>
+          </td>
+          <td class="p-2.5 text-center">${statusHtml}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function promptMarkMeritInvalid(key, childName) {
+      if (typeof canManageMeritReports !== 'function' || !canManageMeritReports()) {
+        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền đánh dấu tin khen thưởng không hợp lệ!');
+      }
+      const reason = prompt(`Đánh dấu tin khen thưởng của "${childName}" là KHÔNG HỢP LỆ.
+Nhập lý do (có thể để trống):`, 'Thông tin / giấy khen chưa hợp lệ');
+      if (reason === null) return;
+      await ctMarkMeritInvalid(key, reason);
+    }
+
+    function exportMeritStatsExcel() {
+      if (typeof canExportMeritExcel !== 'function' || !canExportMeritExcel()) {
+        alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền xuất file Excel thống kê khen thưởng!');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!');
+        return;
+      }
+      const items = getFilteredMeritRecords().filter(x => x.status !== 'rejected');
+      const todayVN = new Date().toLocaleDateString('vi-VN');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const { filterDesc } = getFilteredStatsContext();
+
+      const rows = [
+        ['DANH SÁCH KHEN THƯỞNG KHUYẾN HỌC — DÒNG HỌ NGÔ ĐÌNH'],
+        ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
+        [`Ngày xuất: ${todayVN} | ${filterDesc}`],
+        [`Tổng số cháu được khen thưởng hợp lệ: ${items.length} cháu`],
+        [],
+        [
+          'STT',
+          'Họ và tên cháu',
+          'Năm sinh',
+          'Tuổi',
+          'Con của (Cha & Mẹ)',
+          'Đời',
+          'Cành',
+          'Năm khen thưởng',
+          'Bậc học',
+          'Thành tích đạt được',
+          'Căn cứ khen thưởng',
+          'Trường / Lớp / Nội dung chi tiết',
+          'Người báo tin',
+          'SĐT người báo',
+          'Ngày gửi tin',
+          'Link ảnh chân dung',
+          'Link ảnh giấy khen / trúng tuyển'
+        ]
+      ];
+
+      items.forEach((item, i) => {
+        const portraitLink = ctDriveView(item.portraitView) || (item.portraitId ? `https://drive.google.com/file/d/${item.portraitId}/view` : (item.portraitUrl || ''));
+        const certLink = ctDriveView(item.certView) || (item.certId ? `https://drive.google.com/file/d/${item.certId}/view` : (item.certUrl || ''));
+        rows.push([
+          i + 1,
+          item.childName,
+          item.birth || '',
+          item.age != null ? item.age : '',
+          item.parentText,
+          item.gen ? `Đời ${item.gen}` : '',
+          item.branchLabel,
+          item.year || '',
+          item.levelLabel || '',
+          item.achievement || '',
+          item.legalBasis || '',
+          item.note || '',
+          item.reporterName || '',
+          item.reporterPhone || '',
+          item.createdAt ? new Date(item.createdAt).toLocaleDateString('vi-VN') : '',
+          portraitLink,
+          certLink
+        ]);
+      });
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      applyRoyalSheetStyle(ws, {
+        titleRows: 4,
+        headerRowIdx: 5,
+        centerCols: [0, 2, 3, 5, 6, 7, 8, 13, 14],
+        colWidths: [6, 26, 12, 8, 32, 10, 16, 14, 16, 36, 28, 34, 24, 15, 14, 34, 34]
+      });
+      XLSX.utils.book_append_sheet(wb, ws, 'Danh_Sach_Khen_Thuong');
+      XLSX.writeFile(wb, `Danh-Sach-Khen-Thuong-Ho-Ngo-Dinh-${dateStr}.xlsx`);
     }
 
     function classifyEducationStage(member) {
@@ -18389,7 +18740,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const ctBase = () => (fbConfig.dbUrl || '').replace(/\/$/, '');
     const ctVal = id => (document.getElementById(id)?.value || '').trim();
     const ctFmtDate = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d || ''); };
-    const ctTypeInfo = { birth: [hbIcon('baby', 28), 'Báo sinh'], wedding: [hbIcon('ring', 28), 'Báo hỷ (kết hôn)'], death: ['🕯️', 'Báo tử'] };
+    const ctTypeInfo = { birth: [hbIcon('baby', 28), 'Báo sinh'], wedding: [hbIcon('ring', 28), 'Báo hỷ (kết hôn)'], death: ['🕯️', 'Báo tử'], merit: ['🏅', 'Báo khen thưởng'] };
 
     /* ---------- Danh bạ (tương thích cấu trúc ngodinhportal_contact: head, branches, committees, updated_at) ---------- */
     const CT_KEYS = {
@@ -18584,13 +18935,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ---------- Chọn thành viên ---------- */
-    function ctMemberLabel(m, map) {
+    function ctMemberLabel(m, map, showParent = false) {
       const b = getMemberBranchNumber(m, map);
-      return `Đời ${m.gen} · ${m.name}${m.birth ? ' (' + m.birth + ')' : ''}${b ? ' — Cành ' + b : ''}`;
+      let parentInfo = '';
+      if (showParent) {
+        const father = m.parentId != null ? (map ? map.get(String(m.parentId)) : ctMemById(m.parentId)) : null;
+        const mother = String(m.motherName || '').trim();
+        const parts = [];
+        if (father && father.name) parts.push('Con ông ' + father.name);
+        if (mother) parts.push('bà ' + mother);
+        if (parts.length) parentInfo = ` (${parts.join(' & ')})`;
+      }
+      return `Đời ${m.gen} · ${m.name}${parentInfo}${m.birth ? ' — SN ' + m.birth : ''}${b ? ' — Cành ' + b : ''}`;
     }
     function ctCbItems(kind, q) {
       let list = state.members.slice();
-      if (kind === 'birth') list = list.filter(m => m.gender !== 'Nữ'); else list = list.filter(m => !isMemberDeceased(m));
+      if (kind === 'birth') list = list.filter(m => m.gender !== 'Nữ'); else if (kind === 'merit') list = list.filter(m => !isMemberDeceased(m) && ctMeritAge(m) !== null && ctMeritAge(m) >= 0 && ctMeritAge(m) < 25); else list = list.filter(m => !isMemberDeceased(m));
       q = ctNorm(q);
       return list.filter(m => !q || ctNorm(m.name).includes(q)).sort((a, b) => (a.gen - b.gen) || String(a.name).localeCompare(String(b.name), 'vi'));
     }
@@ -18619,7 +18979,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const m = ctMemById(id); if (!m) return;
       const map = new Map(state.members.map(x => [String(x.id), x]));
       document.getElementById('ctM_' + kind).value = String(m.id);
-      document.getElementById('ctQ_' + kind).value = ctMemberLabel(m, map);
+      document.getElementById('ctQ_' + kind).value = ctMemberLabel(m, map, kind === 'merit');
       document.getElementById('ctL_' + kind).hidden = true;
       ctOnPick(kind);
     }
@@ -18645,7 +19005,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (hid.value) {
         const m = ctMemById(hid.value), ok = m && ctCbItems(kind, '').some(x => String(x.id) === String(m.id));
         if (!ok) { hid.value = ''; const q = document.getElementById('ctQ_' + kind); if (q) q.value = ''; }
-        else { const q = document.getElementById('ctQ_' + kind); if (q && !q.value) q.value = ctMemberLabel(m, new Map(state.members.map(x => [String(x.id), x]))); }
+        else { const q = document.getElementById('ctQ_' + kind); if (q && !q.value) q.value = ctMemberLabel(m, new Map(state.members.map(x => [String(x.id), x])), kind === 'merit'); }
       }
       const box = document.getElementById('ctL_' + kind); if (box && !box.hidden) ctCbRender(kind, Boolean(hid.value));
       ctOnPick(kind);
@@ -18703,7 +19063,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ${h.weddingDate ? `<p><strong>Ngày cưới:</strong> ${ctEsc(ctFmtDate(h.weddingDate))}</p>` : ''}
         <p><strong>SĐT:</strong> ${h.phone ? ctEsc(h.phone) + phoneActionsHtml(h.phone) : 'Chưa cập nhật'}</p></div>`).join('');
     }
-    function ctOnPick(kind) { if (kind === 'birth') ctBirthPick(); else if (kind === 'wedding') ctWeddingPick(); else ctDeathPick(); }
+    function ctOnPick(kind) { if (kind === 'birth') ctBirthPick(); else if (kind === 'wedding') ctWeddingPick(); else if (kind === 'merit') ctMeritPickMember(); else ctDeathPick(); }
 
     function ctBirthPick() {
       const f = ctMemById(ctVal('ctM_birth')), sel = document.getElementById('ctB_mother'), hint = document.getElementById('ctB_hint'), ord = document.getElementById('ctB_order');
@@ -18808,11 +19168,142 @@ document.addEventListener('DOMContentLoaded', function () {
     function ctSetType(t) {
       ctType = t;
       document.querySelectorAll('#ctSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-      ['birth', 'wedding', 'death'].forEach(k => { document.getElementById('ctP_' + k).style.display = k === t ? '' : 'none'; });
+      ['birth', 'wedding', 'death', 'merit'].forEach(k => { document.getElementById('ctP_' + k).style.display = k === t ? '' : 'none'; });
       const lb = document.getElementById('ctR_phoneLb');
-      if (lb) lb.textContent = { birth: 'Điện thoại của người khai (bố hoặc mẹ) *', wedding: 'Số điện thoại người khai tin *', death: 'Số điện thoại người báo tin *' }[t];
+      if (lb) lb.textContent = { birth: 'Điện thoại của người khai (bố hoặc mẹ) *', wedding: 'Số điện thoại người khai tin *', death: 'Số điện thoại người báo tin *', merit: 'Số điện thoại người khai tin (cha, mẹ hoặc người thân) *' }[t];
+      const nlb = document.getElementById('ctR_noteLb');
+      if (nlb) nlb.textContent = t === 'merit' ? 'Ghi chú * (tên trường, lớp, năm học, nội dung khen thưởng...)' : 'Ghi chú thêm';
       ctFill(t);
     }
+
+    /* ---------- Báo khen thưởng (cháu dưới 25 tuổi) ----------
+       Căn cứ danh mục thành tích: Thông tư 67/2026/TT-BGDĐT ngày 17/8/2026 của Bộ GD&ĐT (hiệu lực 01/10/2026, thay Thông tư 07/2026/TT-BGDĐT):
+       Điều 14 khoản 3 (giấy khen của người đứng đầu cơ sở giáo dục đối với người học) và Điều 12 khoản 1 (bằng khen của Bộ trưởng). */
+    const CT_MERIT_LEVELS = [['mamnon', 'Mầm non'], ['tieuhoc', 'Tiểu học'], ['thcs', 'THCS'], ['thpt', 'THPT'], ['tccd', 'TC/Cao đẳng'], ['daihoc', 'Đại học'], ['saudh', 'Sau đại học']];
+    const CT_TT67 = 'Thông tư 67/2026/TT-BGDĐT';
+    const CT_MERIT_ACH = [
+      { g: 0, v: 'gk_a', label: 'Giấy khen — Thành tích xuất sắc trong học tập, rèn luyện', basis: `${CT_TT67}, Điều 14 khoản 3 điểm a` },
+      { g: 0, v: 'gk_a2', label: 'Giấy khen — Thành tích nổi bật trong học tập, rèn luyện', basis: `${CT_TT67}, Điều 14 khoản 3 điểm a` },
+      { g: 0, v: 'gk_b', label: 'Giấy khen — Thành tích xuất sắc trong phong trào thi đua do nhà trường tổ chức', basis: `${CT_TT67}, Điều 14 khoản 3 điểm b` },
+      { g: 0, v: 'gk_c', label: 'Giấy khen — Thành tích xuất sắc đột xuất, có ý nghĩa nêu gương', basis: `${CT_TT67}, Điều 14 khoản 3 điểm c` },
+      { g: 0, v: 'gk_d', label: 'Giấy khen — Đạt giải kỳ thi, hội thi, cuộc thi, hội thao do nhà trường tổ chức', basis: `${CT_TT67}, Điều 14 khoản 3 điểm d` },
+      { g: 0, v: 'bk_b', label: 'Bằng khen của Bộ trưởng Bộ GD&ĐT — Thành tích xuất sắc tại kỳ thi, hội thi, cuộc thi, hội thao do Bộ GD&ĐT chủ trì tổ chức', basis: `${CT_TT67}, Điều 12 khoản 1 điểm b` },
+      { g: 0, v: 'bk_a', label: 'Bằng khen của Bộ trưởng Bộ GD&ĐT — Thành tích đột xuất hoặc xuất sắc trong phong trào thi đua do Bộ phát động', basis: `${CT_TT67}, Điều 12 khoản 1 điểm a, b` },
+      { g: 1, v: 'trungtuyen', label: 'Trúng tuyển / đỗ vào trường, cấp học mới (có giấy trúng tuyển)', basis: '' },
+      { g: 1, v: 'giaikhac', label: 'Đạt giải kỳ thi, cuộc thi cấp xã, tỉnh, quốc gia, quốc tế', basis: '' },
+      { g: 2, v: 'other', label: 'Khác (ghi rõ bên dưới)', basis: '' }
+    ];
+    const ctMeritFiles = { portrait: null, cert: null };
+
+    function ctMeritAge(m) {
+      const s = String((m && m.birth) || ''), now = new Date();
+      let a = s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/), d = null;
+      if (a) d = new Date(+a[3], +a[2] - 1, +a[1]);
+      else if ((a = s.match(/(\d{4})-(\d{2})-(\d{2})/))) d = new Date(+a[1], +a[2] - 1, +a[3]);
+      if (d && !isNaN(d)) {
+        let age = now.getFullYear() - d.getFullYear();
+        if (now < new Date(now.getFullYear(), d.getMonth(), d.getDate())) age--;
+        return age;
+      }
+      const y = parseYearNum(s);
+      return y ? now.getFullYear() - y : null;
+    }
+    function ctMeritInit() {
+      const lv = document.getElementById('ctK_level'), ac = document.getElementById('ctK_ach');
+      if (!lv || !ac) return;
+      lv.innerHTML = '<option value="">— Chọn bậc học —</option>' + CT_MERIT_LEVELS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('');
+      const grp = ['Theo ' + CT_TT67 + ' (Bộ GD&amp;ĐT)', 'Ngoài thông tư (theo thực tế)', ''];
+      ac.innerHTML = '<option value="">— Chọn thành tích —</option>' + grp.map((gl, gi) => {
+        const items = CT_MERIT_ACH.filter(x => x.g === gi).map(x => `<option value="${x.v}">${ctEsc(x.label)}</option>`).join('');
+        return gl ? `<optgroup label="${gl}">${items}</optgroup>` : items;
+      }).join('');
+    }
+    function ctMeritAchChange() {
+      const a = CT_MERIT_ACH.find(x => x.v === ctVal('ctK_ach'));
+      const ow = document.getElementById('ctK_otherWrap'), bs = document.getElementById('ctK_basis');
+      if (ow) ow.style.display = a && a.v === 'other' ? '' : 'none';
+      if (bs) { bs.style.display = a && a.basis ? '' : 'none'; bs.textContent = a && a.basis ? '📜 Căn cứ: ' + a.basis : ''; }
+    }
+    // chọn cháu → gợi ý bậc học theo tuổi (chỉ khi chưa chọn)
+    function ctMeritPickMember() {
+      const m = ctMemById(ctVal('ctM_merit')), lv = document.getElementById('ctK_level');
+      if (!m || !lv || lv.value) return;
+      const age = ctMeritAge(m);
+      lv.value = age == null ? '' : age <= 5 ? 'mamnon' : age <= 10 ? 'tieuhoc' : age <= 14 ? 'thcs' : age <= 17 ? 'thpt' : '';
+    }
+    function ctMeritPick(inp, key) {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (!/^image\//.test(f.type)) { inp.value = ''; return alert('Vui lòng chọn file ảnh hoặc chụp ảnh từ Camera!'); }
+      if (f.size > 25 * 1024 * 1024) { inp.value = ''; return alert('Ảnh quá lớn (tối đa 25MB). Vui lòng chọn ảnh nhỏ hơn!'); }
+      ctMeritFiles[key] = f;
+      const pv = document.getElementById('ctPh_' + key);
+      if (pv._u) URL.revokeObjectURL(pv._u);
+      pv._u = URL.createObjectURL(f);
+      pv.innerHTML = `<img alt="" src="${pv._u}">`;
+      document.getElementById('ctPhX_' + key).style.display = '';
+      document.getElementById('ctPhH_' + key).textContent = `✅ Đã chọn ảnh (${Math.max(1, Math.round(f.size / 1024))}KB) — sẽ tải lên Google Drive khi gửi tin.`;
+      inp.value = '';
+    }
+    function ctMeritClear(key) {
+      ctMeritFiles[key] = null;
+      const pv = document.getElementById('ctPh_' + key); if (!pv) return;
+      if (pv._u) { URL.revokeObjectURL(pv._u); pv._u = null; }
+      pv.textContent = '📷';
+      document.getElementById('ctPhX_' + key).style.display = 'none';
+      const h = document.getElementById('ctPhH_' + key); h.textContent = h.dataset.def || '';
+    }
+    function ctMeritReset() {
+      ctMeritClear('portrait'); ctMeritClear('cert');
+      ['ctK_level', 'ctK_ach'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+      ctMeritAchChange();
+    }
+    const ctMeritRename = (file, name, tag) => new File([file], `${ctNorm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chau'}_${tag}.jpg`, { type: file.type || 'image/jpeg' });
+
+    /* Thư mục Google Drive: <thư mục gốc dòng họ>/Khen Thưởng/<năm hiện tại>. Nhớ ID ở Firebase (ngodinh_meritFolders) + localStorage để không tạo trùng */
+    async function ctMeritFolderStore() {
+      try {
+        const q = authSession && authSession.idToken ? '?auth=' + encodeURIComponent(authSession.idToken) : '';
+        const r = await fetch(`${ctBase()}/ngodinh_meritFolders.json${q}`);
+        if (r.ok) return (await r.json()) || {};
+      } catch (e) { }
+      return {};
+    }
+    async function ctMeritEnsureFolder(year) {
+      const y = String(year);
+      let local = {}; try { local = JSON.parse(localStorage.getItem('ct_merit_folders') || '{}') || {}; } catch (e) { }
+      const store = await ctMeritFolderStore();
+      const years = Object.assign({}, local.years || {}, store.years || {});
+      if (years[y]) return years[y];
+      let rootId = store.rootId || local.rootId || '';
+      if (!rootId && Array.isArray(state.galleryAlbums)) {
+        const alb = state.galleryAlbums.find(a => a && /^khen\s*thuong$/.test(ctNorm(a.name)) && a.driveFolderId);
+        if (alb) rootId = alb.driveFolderId;
+      }
+      if (!rootId) {
+        const fr = await gasRequest({ action: 'createAlbumFolder', albumName: 'Khen Thưởng', rootFolderId: DEFAULT_DRIVE_GAS_CONFIG.driveFolderId }, 40000);
+        if (!fr.folderId) throw new Error('Không tạo được thư mục "Khen Thưởng" trên Google Drive.');
+        rootId = fr.folderId;
+      }
+      const yr = await gasRequest({ action: 'createAlbumFolder', albumName: y, rootFolderId: rootId }, 40000);
+      if (!yr.folderId) throw new Error(`Không tạo được thư mục năm ${y} trong "Khen Thưởng".`);
+      years[y] = yr.folderId;
+      const saved = { rootId, years };
+      try { localStorage.setItem('ct_merit_folders', JSON.stringify(saved)); } catch (e) { }
+      try {
+        const q = authSession && authSession.idToken ? '?auth=' + encodeURIComponent(authSession.idToken) : '';
+        await fetch(`${ctBase()}/ngodinh_meritFolders.json${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved) });
+      } catch (e) { }
+      return yr.folderId;
+    }
+    const ctDriveThumb = id => /^[\w-]{10,}$/.test(String(id || '')) ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : '';
+    const ctDriveView = u => /^https:\/\/drive\.google\.com\//.test(String(u || '')) ? u : '';
+    function ctMeritImgsHtml(d) {
+      const one = (id, view, cap, cls) => ctDriveThumb(id)
+        ? `<a class="${cls}" href="${ctEsc(ctDriveView(view) || 'https://drive.google.com/file/d/' + id + '/view')}" target="_blank" rel="noopener"><img loading="lazy" alt="${cap}" src="${ctDriveThumb(id)}">${cap}</a>` : '';
+      const h = one(d.portraitId, d.portraitView, 'Ảnh chân dung', '') + one(d.certId, d.certView, 'Giấy khen / trúng tuyển', 'cert');
+      return h ? `<div class="ct-merit-imgs">${h}</div>` : '';
+    }
+    ctMeritInit();
 
     /* ---------- Gửi tin báo ---------- */
     async function ctSubmitReport() {
@@ -18821,7 +19312,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (Date.now() - last < 30000) return alert('Vui lòng đợi ít giây trước khi gửi tin tiếp theo!');
       const memberId = ctVal('ctM_' + ctType), member = ctMemById(memberId);
       const phone = ctVal('ctR_phone');
-      if (!member) return alert(ctType === 'birth' ? 'Vui lòng chọn cha của cháu trong danh sách!' : 'Vui lòng chọn người trong danh sách (gõ tên để lọc)!');
+      if (!member) return alert(ctType === 'birth' ? 'Vui lòng chọn cha của cháu trong danh sách!' : ctType === 'merit' ? 'Vui lòng chọn cháu được khen thưởng trong danh sách (dưới 25 tuổi)!' : 'Vui lòng chọn người trong danh sách (gõ tên để lọc)!');
       if (!/^[\d+().\s-]{8,16}$/.test(phone)) return alert('Vui lòng nhập số điện thoại hợp lệ của người khai tin!');
       const reporter = { name: ctVal('ctR_name'), phone, relation: '' };
       let data = {};
@@ -18838,6 +19329,39 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!data.spouseName) return alert(fem ? 'Vui lòng nhập họ tên chàng rể!' : 'Vui lòng nhập họ tên vợ!');
         if (!data.spouseAvatar) return alert(fem ? 'Vui lòng thêm ảnh chàng rể (bắt buộc) trước khi gửi tin báo hỷ!' : 'Vui lòng thêm ảnh vợ / dâu (bắt buộc) trước khi gửi tin báo hỷ!');
         reporter.name = reporter.name || `Gia đình ${member.name}`; reporter.relation = 'Người khai tin';
+      } else if (ctType === 'merit') {
+        const age = ctMeritAge(member);
+        if (age == null || age < 0 || age >= 25) return alert('Chỉ báo khen thưởng cho các cháu dưới 25 tuổi trong họ!');
+        const lvl = CT_MERIT_LEVELS.find(x => x[0] === ctVal('ctK_level')), ach = CT_MERIT_ACH.find(x => x.v === ctVal('ctK_ach')), other = ctVal('ctK_other');
+        if (!lvl) return alert('Vui lòng chọn bậc học của cháu!');
+        if (!ach) return alert('Vui lòng chọn thành tích đạt được!');
+        if (ach.v === 'other' && !other) return alert('Vui lòng ghi rõ thành tích khác của cháu!');
+        if (!ctMeritFiles.portrait) return alert('Vui lòng chụp hoặc chọn ảnh chân dung của cháu!');
+        if (!ctMeritFiles.cert) return alert('Vui lòng chụp hoặc chọn ảnh giấy khen / giấy trúng tuyển!');
+        if (!ctVal('ctR_note')) return alert('Vui lòng nhập ghi chú (tên trường, lớp, năm học, nội dung khen thưởng)!');
+        const sbtn = document.getElementById('ctSubmit'), oldTxt = sbtn.textContent;
+        sbtn.disabled = true;
+        try {
+          const year = new Date().getFullYear();
+          sbtn.textContent = '⏳ Đang chuẩn bị thư mục Khen Thưởng/' + year + ' trên Google Drive...';
+          const folderId = await ctMeritEnsureFolder(year);
+          sbtn.textContent = '⏳ Đang tải ảnh chân dung lên Google Drive (1/2)...';
+          const up1 = await uploadFileToGoogleDriveGas(ctMeritRename(ctMeritFiles.portrait, member.name, 'chan-dung'), folderId, 'Khen Thưởng/' + year);
+          sbtn.textContent = '⏳ Đang tải ảnh giấy khen / trúng tuyển lên Google Drive (2/2)...';
+          const up2 = await uploadFileToGoogleDriveGas(ctMeritRename(ctMeritFiles.cert, member.name, 'giay-khen'), folderId, 'Khen Thưởng/' + year);
+          data = {
+            memberId: member.id, level: lvl[0], levelLabel: lvl[1], age,
+            achievementCode: ach.v, achievement: ach.v === 'other' ? other : ach.label, achievementOther: ach.v === 'other' ? other : '',
+            legalBasis: ach.basis || '', year: String(year), drivePath: 'Khen Thưởng/' + year,
+            portraitUrl: up1.directUrl, portraitView: up1.viewUrl, portraitId: up1.fileId,
+            certUrl: up2.directUrl, certView: up2.viewUrl, certId: up2.fileId
+          };
+        } catch (e) {
+          sbtn.disabled = false; sbtn.textContent = oldTxt;
+          return alert('Không tải được ảnh lên Google Drive: ' + ((e && e.message) || e) + '\n\nTin báo CHƯA được gửi. Vui lòng thử lại.');
+        }
+        sbtn.textContent = oldTxt;
+        reporter.name = reporter.name || `Người thân của ${member.name}`; reporter.relation = 'Người khai tin';
       } else {
         const rel = ctRelList[Number(ctVal('ctD_rep'))];
         if (!rel) return alert('Vui lòng chọn người báo tin trong danh sách người thân (cha, mẹ, anh chị em, con) của người đã mất!');
@@ -18859,20 +19383,21 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       if (authSession && authSession.idToken && authSession.username) reporter.username = authSession.username;
       const map = new Map(state.members.map(m => [String(m.id), m]));
-      const report = { type: ctType, status: 'pending', createdAt: Date.now(), branch: getMemberBranchNumber(member, map), memberName: member.name, reporter, data, note: ctVal('ctR_note') };
+      const report = { type: ctType, status: ctType === 'merit' ? 'approved' : 'pending', createdAt: Date.now(), branch: getMemberBranchNumber(member, map), memberName: member.name, reporter, data, note: ctVal('ctR_note'), ...(ctType === 'merit' ? { reviewedBy: 'Tự động ghi nhận', reviewedAt: Date.now() } : {}) };
       const btn = document.getElementById('ctSubmit'); btn.disabled = true;
       try {
         const res = await fetch(`${ctBase()}/${CT_REPORT_NODE}.json`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
         if (!res.ok) throw new Error(res.status);
         sessionStorage.setItem('ct_last', String(Date.now()));
         document.querySelectorAll('#tab-contact .ct-f input:not([type=hidden]), #tab-contact .ct-f textarea').forEach(i => { i.value = ''; });
-        ['birth', 'wedding', 'death'].forEach(k => { const h = document.getElementById('ctM_' + k); if (h) h.value = ''; ctOnPick(k); });
+        ['birth', 'wedding', 'death', 'merit'].forEach(k => { const h = document.getElementById('ctM_' + k); if (h) h.value = ''; ctOnPick(k); });
         ['birth', 'wedding'].forEach(ctClearAvatar);
+        ctMeritReset();
         ctUpdateDeathLunar();
         ctPrefilled = {};
         ctPrefillReporter();
-        alert('Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.');
-        if (typeof ctApplyAuth === 'function' && canEditTree()) ctLoadReports(true, true);
+        alert(ctType === 'merit' ? 'Đã gửi tin báo khen thưởng thành công và tự động ghi nhận! Xin cảm ơn quý vị.' : 'Đã gửi tin báo thành công! Trưởng cành sẽ xem xét và cập nhật vào phả đồ. Xin cảm ơn quý vị.');
+        if (typeof ctApplyAuth === 'function' && (canEditTree() || canManageMeritReports())) ctLoadReports(true, true); if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(true);
       } catch (e) {
         const txt = `[${ctTypeInfo[ctType][1]}] ${member.name} (${ctMemberLabel(member, map)})\n` + Object.entries(data).filter(([k, v]) => v && k !== 'memberId' && k !== 'parentId' && !/avatar/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('\n') + `\nNgười báo: ${reporter.name} - ${reporter.phone}`;
         try { await navigator.clipboard.writeText(txt); } catch (_) { }
@@ -18885,8 +19410,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function ctSetFilter(f) { ctFilter = f; document.querySelectorAll('#ctFilter button[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); ctRenderReports(); }
     function ctApplyAuth() {
       const w = document.getElementById('ctReviewWrap');
-      const ok = canEditTree() && ctMyBranch() >= 0;
+      const ok = (canEditTree() && ctMyBranch() >= 0) || canManageMeritReports();
       if (w) w.style.display = ok ? '' : 'none';
+      const sub = document.getElementById('ctReviewSub');
+      if (sub) {
+        sub.textContent = (!canEditTree() && canManageMeritReports())
+          ? 'Trưởng ban Giáo dục xem và kiểm tra tính hợp lệ của các tin báo khen thưởng.'
+          : 'Trưởng họ xem tất cả; Trưởng cành chỉ thấy tin thuộc cành mình. Duyệt xong tin sẽ tự nhập vào phả đồ.';
+      }
       if (ok) ctLoadReports(false, true);
       else { ctReports = []; ctNotifShown = false; ctUpdateNotif(); }
     }
@@ -18900,7 +19431,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let ctLastFetch = 0, ctFetching = false, ctNotifShown = false;
     // force = bấm "Tải lại"; quiet = tải nền (không hiện "Đang tải..." trên danh sách)
     async function ctLoadReports(force, quiet) {
-      if (!canEditTree() || ctMyBranch() < 0) return;
+      if ((!canEditTree() || ctMyBranch() < 0) && !canManageMeritReports()) return;
       if (ctFetching || (!force && Date.now() - ctLastFetch < 4000)) { ctUpdateNotif(); return; }
       ctFetching = true;
       const box = document.getElementById('ctReports');
@@ -18918,9 +19449,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ---------- Thông báo số tin cần duyệt trên avatar: xanh lục = báo sinh, đỏ = báo hỷ, đen = báo tử ---------- */
-    const CT_NOTIF = { birth: [hbIcon('baby', 16), 'Báo sinh', 'tin báo sinh'], wedding: [hbIcon('ring', 16), 'Báo hỷ', 'tin báo hỷ'], death: ['🕯️', 'Báo tử', 'tin báo tử'] };
+    const CT_NOTIF = { birth: [hbIcon('baby', 16), 'Báo sinh', 'tin báo sinh'], wedding: [hbIcon('ring', 16), 'Báo hỷ', 'tin báo hỷ'], death: ['🕯️', 'Báo tử', 'tin báo tử'], merit: ['🏅', 'Báo khen thưởng', 'tin báo khen thưởng'] };
     function ctPendingStats() {
-      const s = { birth: 0, wedding: 0, death: 0, total: 0 }, my = ctMyBranch();
+      const s = { birth: 0, wedding: 0, death: 0, merit: 0, total: 0 }, my = ctMyBranch();
       if (!canEditTree() || my < 0) return s;
       ctReports.forEach(r => {
         if (r.status !== 'pending' || (my !== 0 && Number(r.branch) !== my)) return;
@@ -18965,7 +19496,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const badge = document.getElementById('hbNotif'), tip = document.getElementById('hbNotifTip'), btn = document.getElementById('btnProfileAvatar');
       const baseTitle = btn ? (btn.dataset.baseTitle || (btn.dataset.baseTitle = btn.title || 'Thông tin cá nhân')) : '';
       if (badge) {
-        badge.innerHTML = ['birth', 'wedding', 'death'].filter(k => st[k] > 0)
+        badge.innerHTML = ['birth', 'wedding', 'death', 'merit'].filter(k => st[k] > 0)
           .map(k => `<span class="hb-n ${k}" title="${CT_NOTIF[k][1]}: ${st[k]}">${st[k] > 99 ? '99+' : st[k]}</span>`).join('');
         badge.hidden = st.total === 0;
         badge.title = st.total ? 'Bấm để mở trang duyệt tin' : '';
@@ -18974,7 +19505,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (tip) {
         let h = '';
         if (st.total) {
-          h = `<b>${msg}</b>` + ['birth', 'wedding', 'death'].filter(k => st[k] > 0).map(k => `<div class="hb-tl"><span class="hb-dot ${k}"></span>${st[k]} ${CT_NOTIF[k][2]}</div>`).join('');
+          h = `<b>${msg}</b>` + ['birth', 'wedding', 'death', 'merit'].filter(k => st[k] > 0).map(k => `<div class="hb-tl"><span class="hb-dot ${k}"></span>${st[k]} ${CT_NOTIF[k][2]}</div>`).join('');
           const ns = Object.keys(bs).map(Number);
           if (ns.length) {
             h += `<div class="hb-sep"></div><div class="hb-bt">${my === 0 ? 'Theo từng Trưởng cành' : 'Cành của bạn'}</div>` + ns.map(n => {
@@ -19019,6 +19550,9 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && canEditTree() && ctMyBranch() >= 0) ctLoadReports(false, true); });
 
     function ctVisibleReports() {
+      if (!canEditTree() && canManageMeritReports()) {
+        return ctReports.filter(r => r.type === 'merit' && (ctFilter === 'all' || r.status === ctFilter));
+      }
       const my = ctMyBranch();
       const sel = my === 0 ? ctBranchSel : my;
       return ctReports.filter(r => (sel === 0 || (Number(r.branch) || 0) === sel) && (ctFilter === 'all' || r.status === ctFilter));
@@ -19028,6 +19562,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const rows = [];
       if (r.type === 'birth') rows.push(['Cha', mem(d.parentId)?.name || r.memberName], ['Mẹ', d.motherName], ['Tên cháu', d.name], ['Giới tính', d.gender], ['Ngày sinh', ctFmtDate(d.birthDate)], ['Thứ tự', d.birthOrder], ['Nơi ở', d.address]);
       else if (r.type === 'wedding') rows.push(['Người kết hôn', mem(d.memberId)?.name || r.memberName], ['Vợ / chồng', d.spouseName], ['Vai trò', d.spouseRole], ['Quê quán', d.spouseAddress], ['Nơi sinh', d.spouseBirthPlace], ['Ngày sinh', ctFmtDate(d.spouseBirthDate)], ['Điện thoại', d.spousePhone], ['Ngày cưới', ctFmtDate(d.weddingDate)]);
+      else if (r.type === 'merit') rows.push(['Cháu', mem(d.memberId)?.name || r.memberName], ['Tuổi', d.age != null ? d.age + ' tuổi' : ''], ['Bậc học', d.levelLabel], ['Thành tích', d.achievement], ['Căn cứ', d.legalBasis], ['Thư mục Drive', d.drivePath]);
       else rows.push(
         ['Người mất', mem(d.memberId)?.name || r.memberName],
         ['Ngày mất DL', d.deathDateSolarFmt || ctFmtDate(d.deathDateSolar)],
@@ -19046,19 +19581,23 @@ document.addEventListener('DOMContentLoaded', function () {
       let title = '';
       if (r.type === 'birth') title = d.name || 'Chưa rõ tên';
       else if (r.type === 'wedding') title = (mem(d.memberId)?.name || r.memberName || '') + (d.spouseName ? ' & ' + d.spouseName : '');
+      else if (r.type === 'merit') title = mem(d.memberId)?.name || r.memberName || '';
       else title = mem(d.memberId)?.name || r.memberName || '';
       const st = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' };
-      const k = ctEsc(r.key), cls = ['birth', 'wedding', 'death'].includes(r.type) ? r.type : '';
+      const k = ctEsc(r.key), cls = ['birth', 'wedding', 'death', 'merit'].includes(r.type) ? r.type : '';
       return `<div class="ct-person ct-rv ${cls}">
-        <div class="ct-top">${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar) ? `<img class="ct-av" src="${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar)}" alt="">` : `<div class="ct-av ct-av-i">${info[0]}</div>`}<div class="ct-info">
+        <div class="ct-top">${(r.type === 'merit' && ctDriveThumb(d.portraitId)) ? `<img class="ct-av" src="${ctDriveThumb(d.portraitId)}" alt="">` : ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar) ? `<img class="ct-av" src="${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar)}" alt="">` : `<div class="ct-av ct-av-i">${info[0]}</div>`}<div class="ct-info">
           <div class="ct-role">${ctEsc(info[1])}${r.branch ? ' · Cành ' + ctEsc(r.branch) : ''}</div>
           <div class="ct-name">${ctEsc(title)}</div>
           <div class="ct-rv-time"><span class="ct-badge ${ctEsc(r.status)}">${st[r.status] || ctEsc(r.status)}</span><span class="ct-meta">🕒 ${new Date(r.createdAt).toLocaleString('vi-VN')}</span></div>
         </div></div>
         <dl class="ct-rv-dl">${ctDetail(r)}</dl>
+        ${r.type === 'merit' ? ctMeritImgsHtml(d) : ''}
         ${r.type === 'death' ? `<div class="ct-act"><button type="button" class="ct-btn" onclick="openTombstoneFromReport('${k}')">🪦 Xem &amp; xuất bia mộ</button></div>` : ''}
         ${r.status === 'pending' ? `<div class="ct-act"><button type="button" class="ct-btn ok" onclick="ctApprove('${k}')">✅ Duyệt &amp; nhập phả đồ</button><button type="button" class="ct-btn no" onclick="ctToggleReject('${k}')">✖ Từ chối</button></div>
         <div id="ctRej_${k}" style="display:none;margin-top:.5rem" class="ct-f"><input id="ctRejTxt_${k}" placeholder="Lý do từ chối (không bắt buộc)"><button type="button" class="ct-btn no" onclick="ctReject('${k}')">Xác nhận từ chối</button></div>` : ''}
+        ${(r.type === 'merit' && r.status === 'approved' && canManageMeritReports()) ? `<div class="ct-act"><button type="button" class="ct-btn no" onclick="ctToggleReject('${k}')">🚫 Không hợp lệ</button></div>
+        <div id="ctRej_${k}" style="display:none;margin-top:.5rem" class="ct-f"><input id="ctRejTxt_${k}" placeholder="Lý do không hợp lệ (không bắt buộc)"><button type="button" class="ct-btn no" onclick="ctMarkMeritInvalid('${k}')">Xác nhận không hợp lệ</button></div>` : ''}
       </div>`;
     }
     function ctRenderReports() {
@@ -19066,7 +19605,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const box = document.getElementById('ctReports'); if (!box) return;
       const list = ctVisibleReports();
       if (!list.length) { box.innerHTML = '<div class="ct-empty" style="margin-top:.6rem">Không có tin báo nào.</div>'; return; }
-      const groups = [['birth', hbIcon('baby', 18) + ' Báo sinh'], ['wedding', hbIcon('ring', 18) + ' Báo hỷ (kết hôn)'], ['death', '🕯️ Báo tử']];
+      const groups = [['birth', hbIcon('baby', 18) + ' Báo sinh'], ['wedding', hbIcon('ring', 18) + ' Báo hỷ (kết hôn)'], ['death', '🕯️ Báo tử'], ['merit', '🏅 Báo khen thưởng']];
       const known = groups.map(g => g[0]);
       const other = list.filter(r => !known.includes(r.type));
       let html = groups.map(([t, label]) => {
@@ -19089,6 +19628,23 @@ document.addEventListener('DOMContentLoaded', function () {
         await ctPatch(key, upd); Object.assign(r, upd); ctRenderReports();
       } catch (e) { alert('Không cập nhật được trạng thái tin báo. Vui lòng đăng nhập lại rồi thử lại!'); }
     }
+    async function ctMarkMeritInvalid(key, customReason) {
+      const r = ctReports.find(x => x.key === key);
+      if (!r || r.type !== 'merit' || !canManageMeritReports()) {
+        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền đánh dấu tin khen thưởng không hợp lệ!');
+      }
+      const reasonInput = document.getElementById('ctRejTxt_' + key);
+      const reason = customReason !== undefined ? customReason : (reasonInput ? reasonInput.value.trim() : '');
+      try {
+        const upd = { status: 'rejected', reviewNote: reason || 'Không hợp lệ', reviewedBy: getCurrentAuthorLabel(), reviewedAt: Date.now() };
+        await ctPatch(key, upd);
+        Object.assign(r, upd);
+        ctRenderReports();
+        if (typeof renderMeritStatsTable === 'function') renderMeritStatsTable(false);
+      } catch (e) {
+        alert('Không cập nhật được trạng thái tin khen thưởng. Vui lòng đăng nhập lại rồi thử lại!');
+      }
+    }
     async function ctApprove(key) {
       const r = ctReports.find(x => x.key === key);
       if (!r || !canEditTree()) return alert('Chỉ Trưởng họ và Trưởng các cành mới có quyền duyệt tin báo!');
@@ -19097,6 +19653,14 @@ document.addEventListener('DOMContentLoaded', function () {
       await loadDatabaseSection('members');
       if (!dbLazyLoaded.members) return alert('Chưa tải được phả đồ từ máy chủ nên chưa thể nhập. Vui lòng tải lại trang rồi thử lại!');
       const d = r.data || {}, find = id => state.members.find(m => String(m.id) === String(id));
+      if (r.type === 'merit') {
+        const mm = find(d.memberId);
+        if (!(await appConfirm(`Duyệt tin khen thưởng của "${mm ? mm.name : r.memberName}" — ${d.achievement || ''}?\n(Tin khen thưởng chỉ được ghi nhận để công khai; không thay đổi dữ liệu phả đồ.)`, { title: 'Duyệt tin khen thưởng', okText: 'Duyệt' }))) return;
+        try { const upd = { status: 'approved', reviewedBy: getCurrentAuthorLabel(), reviewedAt: Date.now() }; await ctPatch(key, upd); Object.assign(r, upd); }
+        catch (e) { return alert('Không cập nhật được trạng thái tin báo. Vui lòng đăng nhập lại rồi thử lại!'); }
+        ctRenderReports();
+        return;
+      }
       let apply, summary;
       if (r.type === 'birth') {
         const father = find(d.parentId); if (!father) return alert('Không tìm thấy người cha trong phả đồ (có thể đã bị xóa).');
