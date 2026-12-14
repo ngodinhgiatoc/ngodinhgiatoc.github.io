@@ -2750,7 +2750,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 </style>
 <style id="ui-polish-v6">
-  /* 1. Thẻ Sổ theo dõi thu chi: 3 nút nằm trên 1 hàng, icon ở trên - chữ ở dưới */
+  /* 1. Thẻ Sổ theo dõi thu chi: PC 4 nút 1 hàng | Mobile 2 nút trên - 2 nút dưới */
   #fundLedgerActionsRow {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -2781,25 +2781,30 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   @media (max-width: 639px) {
     #fundLedgerActionsRow {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       width: 100% !important;
-      gap: 0.35rem !important;
+      gap: 0.4rem !important;
     }
     #fundLedgerActionsRow .fund-icon-top-btn:not(.hidden) {
-      flex: 1 1 0 !important;
-      padding: 0.42rem 0.25rem !important;
-      min-height: 46px !important;
+      width: 100% !important;
+      padding: 0.48rem 0.35rem !important;
+      min-height: 48px !important;
+    }
+    #fundLedgerActionsRow .fund-icon-top-btn:not(.hidden):only-of-type {
+      grid-column: 1 / -1 !important;
     }
     #fundLedgerActionsRow .fund-icon-top-btn .fl-ic {
-      font-size: 1rem !important;
+      font-size: 1.05rem !important;
     }
     #fundLedgerActionsRow .fund-icon-top-btn .fl-lb {
-      font-size: 10px !important;
-      letter-spacing: -0.02em !important;
+      font-size: 10.5px !important;
+      letter-spacing: -0.01em !important;
     }
   }
   @media (max-width: 375px) {
     #fundLedgerActionsRow .fund-icon-top-btn .fl-lb {
-      font-size: 9.2px !important;
+      font-size: 9.5px !important;
     }
   }
 
@@ -4607,12 +4612,20 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-serif-vn text-xl font-bold text-[#8B1E1E]">📒 Sổ Theo Dõi Thu Công Đức &amp; Chi Các Quỹ</h3>
-            <p class="text-xs text-stone-500 mt-0.5">Công khai minh bạch toàn bộ các khoản thu chi của 6 nguồn quỹ dòng họ</p>
+            <p class="text-xs text-stone-500 mt-0.5">Công khai minh bạch toàn bộ các khoản thu chi của các nguồn quỹ dòng họ</p>
           </div>
           <div id="fundLedgerActionsRow" class="fund-ledger-actions flex flex-nowrap items-stretch gap-1.5 sm:gap-2 w-full lg:w-auto">
             <button id="btnExportFundExcel" type="button" onclick="exportFundExcel()" class="fund-icon-top-btn flex-1 lg:flex-initial bg-emerald-700 hover:bg-emerald-800 text-white px-2 sm:px-3.5 py-2 rounded-xl text-[10.5px] sm:text-xs font-semibold shadow transition cursor-pointer">
               <span class="fl-ic" aria-hidden="true">📊</span>
               <span class="fl-lb">Xuất Excel Sổ Quỹ</span>
+            </button>
+            <button id="btnChangeFundBank" type="button" onclick="openBankSettingsModal()" class="hidden fund-icon-top-btn flex-1 lg:flex-initial bg-amber-600 hover:bg-amber-700 text-white px-2 sm:px-3 py-2 rounded-xl text-[10.5px] sm:text-xs font-bold border border-amber-200/70 shadow transition cursor-pointer">
+              <span class="fl-ic" aria-hidden="true">🏦</span>
+              <span class="fl-lb">Thay đổi STK</span>
+            </button>
+            <button id="btnManageFundCategories" type="button" onclick="openFundCategoryManager()" class="hidden fund-icon-top-btn flex-1 lg:flex-initial bg-emerald-700 hover:bg-emerald-800 text-white px-2 sm:px-3 py-2 rounded-xl text-[10.5px] sm:text-xs font-bold border border-amber-200/70 shadow transition cursor-pointer">
+              <span class="fl-ic" aria-hidden="true">🗂️</span>
+              <span class="fl-lb">Loại quỹ</span>
             </button>
             <button id="btnCreateCollectionCampaign" type="button" onclick="openCreateCampaignModal()" class="hidden fund-icon-top-btn flex-1 lg:flex-initial bg-blue-700 hover:bg-blue-800 text-white px-2 sm:px-3 py-2 rounded-xl text-[10.5px] sm:text-xs font-bold border border-amber-300/60 shadow transition cursor-pointer">
               <span class="fl-ic" aria-hidden="true">📲</span>
@@ -4630,13 +4643,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <div>
             <label for="filterFundCategory" class="block font-semibold text-stone-700 mb-1">Lọc theo Loại Quỹ</label>
             <select id="filterFundCategory" onchange="renderFund()" class="w-full px-2.5 py-1.5 font-medium text-stone-800">
-              <option value="all">Tất cả 6 loại quỹ</option>
-              <option value="tong_khoan">1. Quỹ Tông khoản</option>
-              <option value="khuyen_hoc">2. Quỹ Khuyến học</option>
-              <option value="xay_dung">3. Quỹ Xây dựng</option>
-              <option value="tham_hoi">4. Quỹ Thăm hỏi</option>
-              <option value="tin_dung">5. Quỹ Tín dụng</option>
-              <option value="cong_duc">6. Quỹ Công đức</option>
+              <option value="all">Tất cả các loại quỹ</option>
             </select>
           </div>
           <div>
@@ -4697,8 +4704,8 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="fund-section-card p-5 md:p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 class="font-serif-vn text-xl font-bold text-[#8B1E1E]">✅ Thống Kê Đã Nộp &amp; Chưa Nộp (6 Quỹ Dòng Họ)</h3>
-            <p class="text-xs text-stone-500 mt-0.5">5 quỹ định kỳ tính theo nam đinh còn sống trong phả đồ; Quỹ Công đức thống kê số người đã công đức theo từng năm.</p>
+            <h3 id="fundStatTitle" class="font-serif-vn text-xl font-bold text-[#8B1E1E]">✅ Thống Kê Đã Nộp &amp; Chưa Nộp</h3>
+            <p id="fundStatSubtitle" class="text-xs text-stone-500 mt-0.5">Quỹ định kỳ tính theo nam đinh còn sống trong phả đồ; quỹ tự nguyện thống kê số người đã đóng góp theo từng năm.</p>
           </div>
           <div class="act-row flex flex-wrap items-center gap-2">
             <select id="fundStatYear" onchange="renderFundPayStats()" aria-label="Năm thống kê" class="border border-[#C59B27] rounded-xl px-3 py-2 bg-white text-xs font-bold text-[#8B1E1E] shadow-xs focus:outline-none"></select>
@@ -5751,12 +5758,6 @@ document.addEventListener('DOMContentLoaded', function () {
         <div>
           <label for="fCategory" class="font-semibold block mb-1 text-stone-700">Nguồn quỹ áp dụng</label>
           <select id="fCategory" class="w-full border border-amber-300 rounded-xl p-2.5 bg-white font-medium focus:outline-none focus:border-[#8B1E1E]">
-            <option value="tong_khoan">1. Quỹ Tông khoản (Giỗ Tổ, lễ tiết, việc họ)</option>
-            <option value="khuyen_hoc">2. Quỹ Khuyến học (Thưởng học sinh, sinh viên)</option>
-            <option value="xay_dung">3. Quỹ Xây dựng (Tu bổ từ đường, lăng mộ)</option>
-            <option value="tham_hoi">4. Quỹ Thăm hỏi (Mừng thọ, ốm đau, hiếu hỉ)</option>
-            <option value="tin_dung">5. Quỹ Tín dụng (Tương trợ vốn xoay vòng)</option>
-            <option value="cong_duc">6. Quỹ Công đức (Công đức tự nguyện của con cháu)</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -6273,6 +6274,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const printWrap = document.getElementById('printTreeDropdownWrap');
       if (printWrap) printWrap.classList.remove('hidden');
 
+      const btnChangeBank = document.getElementById('btnChangeFundBank');
+      if (btnChangeBank) btnChangeBank.classList.toggle('hidden', !isAdmin);
+      const btnManageCats = document.getElementById('btnManageFundCategories');
+      if (btnManageCats) btnManageCats.classList.toggle('hidden', !isAdmin);
       const btnCreateCampaign = document.getElementById('btnCreateCollectionCampaign');
       if (btnCreateCampaign) btnCreateCampaign.classList.toggle('hidden', !isAdmin);
       document.getElementById('btnAddFund').classList.toggle('hidden', !allowFundEdit);
@@ -7068,7 +7073,26 @@ document.addEventListener('DOMContentLoaded', function () {
       return Number.isFinite(num) ? num : 0;
     }
 
+    function fundCatsSafe() { try { return Array.isArray(FUND_CATEGORIES) ? FUND_CATEGORIES : []; } catch (e) { return []; } }
     function normalizeFundCategoryKey(rawCat, descText = '') {
+      const cats = fundCatsSafe();
+      if (!cats.length) return '';   // chưa có quỹ nào trong database
+      const raw = String(rawCat || '').trim().toLowerCase();
+      if (raw) {
+        const hit = cats.find(x => [x.key, x.name, x.shortName, x.code, x.tag, x.legacyCode].some(v => v && String(v).toLowerCase() === raw));
+        if (hit) return hit.key;
+      }
+      // Nhận diện qua mã quỹ hoặc [mã_quỹ] trong nội dung
+      const dl = String(descText || '').toLowerCase();
+      if (dl) {
+        const word = v => v && new RegExp('(^|[^a-z0-9])' + String(v).toLowerCase().replace(/[^a-z0-9]/g, '') + '([^a-z0-9]|$)').test(dl);
+        const byCode = cats.find(x => word(x.tag) || word(x.legacyCode) || dl.includes('[' + x.key.toLowerCase() + ']'));
+        if (byCode) return byCode.key;
+      }
+      const k = normalizeFundCategoryKeyLegacy(rawCat, descText);
+      return cats.some(x => x.key === k) ? k : '';   // không khớp quỹ nào → chưa phân loại
+    }
+    function normalizeFundCategoryKeyLegacy(rawCat, descText = '') {
       const c = String(rawCat || '').trim().toLowerCase();
       if (c === 'tong_khoan' || c === 'tongkhoan' || c.includes('tông khoản') || c.includes('tong khoan') || c.includes('tong_khoan')) return 'tong_khoan';
       if (c === 'khuyen_hoc' || c === 'khuyenhoc' || c.includes('khuyến học') || c.includes('khuyen hoc') || c.includes('khuyen_hoc')) return 'khuyen_hoc';
@@ -7099,6 +7123,7 @@ document.addEventListener('DOMContentLoaded', function () {
         id: f.id ?? (Date.now() + idx),
         date,
         category,
+        rawCategory: String(rawCat || ''),
         type,
         desc: desc || '(Không có nội dung)',
         amount
@@ -7295,12 +7320,13 @@ document.addEventListener('DOMContentLoaded', function () {
               updateFirebaseStatusUI(false, 'Vui lòng kết nối với internet');
               return;
             }
+            const catsOk = await loadFundCategoriesFromFirebase();
             const [portalFundRes, rootFundRes, campRes] = await Promise.all([
               fetchFirebaseNode('ngodinh_portal/funds'),
               fetchFirebaseNode('funds'),
               fetchFirebaseNode('ngodinh_portal/collectionCampaigns')
             ]);
-            if (portalFundRes.ok || rootFundRes.ok || campRes.ok) {
+            if (catsOk && (portalFundRes.ok || rootFundRes.ok || campRes.ok)) {
               const portalFundsRaw = toArrayRecords(portalFundRes.data);
               const rootFundsRaw = toArrayRecords(rootFundRes.data);
               const fundMap = new Map();
@@ -7318,6 +7344,7 @@ document.addEventListener('DOMContentLoaded', function () {
               if (campRes.ok) {
                 state.collectionCampaigns = toArrayRecords(campRes.data);
               }
+              loadBankConfigFromFirebase();
               fundDbOnline = true;
               persistPortalCache();
               renderFund();
@@ -12141,16 +12168,150 @@ document.addEventListener('DOMContentLoaded', function () {
     
     /* ---------- Nộp quỹ / Nộp quỹ hộ: tự sinh VietQR theo đợt thu ---------- */
     /* Mã quỹ đính kèm nội dung chuyển khoản để Termux phân loại & đẩy lên Firebase */
-    const FUND_TRANSFER_CODES = {
-      tong_khoan: 'QAOEHL4040',
-      khuyen_hoc: 'QAOEHP9334',
-      xay_dung: 'QAOEHO2560',
-      tin_dung: 'QAOEHQ4818',
-      tham_hoi: 'QAOEHR1668',
-      cong_duc: 'QAOEHS5127'
+    const FUND_TRANSFER_CODES = {};   // do Admin tạo ở mục Loại quỹ (lưu trong database)
+    let FUND_BANK_CONFIG = {
+      bankCode: 'MB',
+      bankName: 'MBBank',
+      bankApp: 'mbbank',
+      account: '',
+      owner: '',
+      ownerDisplay: ''
     };
-    const PROXY_BANK_ACC = '0002050716866';
-    const PROXY_BANK_OWNER = 'NGO DONG DUONG';
+    let PROXY_BANK_ACC = FUND_BANK_CONFIG.account;
+    let PROXY_BANK_OWNER = FUND_BANK_CONFIG.owner;
+
+    function applyBankConfigToUI(cfg) {
+      if (cfg && typeof cfg === 'object') {
+        FUND_BANK_CONFIG = {
+          bankCode: 'MB',          // Ngân hàng nhận quỹ cố định: MB Bank
+          bankName: 'MBBank',
+          bankApp: 'mbbank',
+          account: String(cfg.account || '').trim(),
+          owner: noAccentUpper(cfg.owner || cfg.ownerDisplay || ''),
+          ownerDisplay: String(cfg.ownerDisplay || cfg.owner || '').trim()
+        };
+      }
+      PROXY_BANK_ACC = FUND_BANK_CONFIG.account;
+      PROXY_BANK_OWNER = FUND_BANK_CONFIG.owner;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const noAcc = 'Chưa cập nhật';
+      setTxt('cdBankName', FUND_BANK_CONFIG.bankName);
+      setTxt('cdBankAcc', FUND_BANK_CONFIG.account || noAcc);
+      setTxt('cdBankOwner', FUND_BANK_CONFIG.ownerDisplay || noAcc);
+      setTxt('pfBankName', `${FUND_BANK_CONFIG.bankName}:`);
+      setTxt('pfBankAcc', FUND_BANK_CONFIG.account || noAcc);
+      setTxt('pfBankOwner', FUND_BANK_CONFIG.ownerDisplay || '');
+    }
+
+    async function loadBankConfigFromFirebase() {
+      if (!fbConfig || !fbConfig.dbUrl) return;
+      try {
+        const res = await fetchFirebaseNode('ngodinh_portal/bankConfig');
+        if (res && res.ok && res.data && res.data.account) {
+          applyBankConfigToUI(res.data);
+          if (typeof state !== 'undefined' && state) {
+            state.bankConfig = FUND_BANK_CONFIG;
+            persistPortalCache();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function openBankSettingsModal() {
+      if (!isAdminUser()) {
+        alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền thay đổi số tài khoản!');
+        return;
+      }
+      await loadBankConfigFromFirebase();
+      document.getElementById('bsBankCode').value = FUND_BANK_CONFIG.bankCode || 'MB';
+      document.getElementById('bsAccount').value = FUND_BANK_CONFIG.account || '';
+      document.getElementById('bsOwnerDisplay').value = FUND_BANK_CONFIG.ownerDisplay || FUND_BANK_CONFIG.owner || '';
+      document.getElementById('bankSettingsModal').classList.replace('hidden', 'flex');
+    }
+
+    async function saveBankSettings() {
+      if (!isAdminUser()) {
+        alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền thay đổi số tài khoản!');
+        return;
+      }
+      // Ngân hàng cố định MB Bank; Admin nhập STK và tên chủ tài khoản
+      const account = String(document.getElementById('bsAccount').value || '').replace(/\s+/g, '').trim();
+      if (!/^[0-9]{6,20}$/.test(account)) {
+        alert('Số tài khoản MB Bank chỉ gồm chữ số (6–20 số). Vui lòng kiểm tra lại!');
+        document.getElementById('bsAccount')?.focus();
+        return;
+      }
+      const ownerDisplay = String(document.getElementById('bsOwnerDisplay').value || '').replace(/\s+/g, ' ').trim();
+      const owner = noAccentUpper(ownerDisplay);   // bản không dấu, IN HOA dùng cho VietQR
+      if (!owner) {
+        alert('Vui lòng nhập Tên chủ tài khoản (STK)!');
+        document.getElementById('bsOwnerDisplay')?.focus();
+        return;
+      }
+      const payload = {
+        bankCode: 'MB',
+        bankName: 'MBBank',
+        bankApp: 'mbbank',
+        account,
+        owner,
+        ownerDisplay,
+        updatedAt: new Date().toLocaleString('vi-VN'),
+        updatedBy: authSession?.username || 'truongho'
+      };
+
+      const btn = document.getElementById('btnSaveBankSettings');
+      if (btn) {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang lưu...';
+      }
+      const bankStreamsWere = fundRealtimeStarted;
+      if (bankStreamsWere) { try { stopFundRealtimeSync(); } catch (e) {} }
+      try {
+        if (!fbConfig || !fbConfig.dbUrl) throw new Error('Chưa cấu hình Firebase URL');
+        if (!authSession || !authSession.idToken) throw new Error('Phiên đăng nhập đã hết, vui lòng đăng nhập lại');
+        const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
+        // Có giới hạn 15 giây: mạng treo thì báo lỗi thay vì quay mãi ở "Đang lưu..."
+        const sendReq = () => {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          return fetch(`${baseUrl}/ngodinh_portal/bankConfig.json?auth=${encodeURIComponent(authSession.idToken)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal
+          }).finally(() => clearTimeout(timer));
+        };
+        let res = await fbSendWithRetry(sendReq);
+        if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await fbSendWithRetry(sendReq);
+        if (!res.ok) {
+          let detail = '';
+          try { detail = (await res.json()).error || ''; } catch (e) {}
+          if (res.status === 401 || res.status === 403 || /permission/i.test(detail)) {
+            throw new Error('Firebase từ chối ghi (Permission denied). Hãy đăng xuất rồi đăng nhập lại bằng tài khoản Trưởng họ, và kiểm tra Rules đã Publish node ngodinh_portal/bankConfig.');
+          }
+          throw new Error('HTTP ' + res.status + (detail ? ' — ' + detail : ''));
+        }
+
+        applyBankConfigToUI(payload);
+        if (typeof state !== 'undefined' && state) state.bankConfig = FUND_BANK_CONFIG;
+        closeModal('bankSettingsModal');
+        showNotice(`Đã lưu STK nhận quỹ (${payload.bankName} — ${payload.account}) lên Firebase thành công!`, { type: 'success' });
+        setTimeout(() => { try { persistPortalCache(); } catch (e) {} }, 0);
+      } catch (err) {
+        const msg = (err && err.name === 'AbortError')
+          ? 'Lệnh ghi không được Firebase phản hồi (đã thử 2 lần, mỗi lần 10 giây). ' + await fbDiagProbe() + ' • Trình duyệt: ' + (navigator.onLine ? 'đang online' : 'đang offline')
+          : (err?.message || err);
+        alert('Không thể lưu số tài khoản lên Firebase: ' + msg);
+      } finally {
+        if (bankStreamsWere) { try { startFundRealtimeSync(); } catch (e) {} }
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '💾 Lưu lên Firebase';
+        }
+      }
+    }
 
     function noAccentUpper(t) {
       return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -12161,29 +12322,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return state.collectionCampaigns;
     }
 
-    function buildCampaignTransferBase(catKey, year) {
-      const meta = getFundCategoryMeta(catKey);
-      const code = FUND_TRANSFER_CODES[catKey] || '';
-      const fundLabel = noAccentUpper(meta ? meta.name : catKey);
-      const y = String(year || '').trim();
-      return `${fundLabel}${y ? ' ' + y : ''} ${code}`.replace(/\s+/g, ' ').trim();
-    }
-
-    function buildCampaignQrUrl(campaign, extraText = '') {
-      const amount = Math.max(0, Number(campaign?.amount) || 0);
-      const baseText = String(campaign?.transferContent || buildCampaignTransferBase(campaign?.category, campaign?.year)).trim();
-      const fullText = extraText ? `${baseText} ${extraText}`.trim().slice(0, 50) : baseText.slice(0, 50);
-      const amountParam = amount > 0 ? `&amount=${amount}` : '';
-      return `https://img.vietqr.io/image/MB-${PROXY_BANK_ACC}-compact2.png?addInfo=${encodeURIComponent(fullText)}&accountName=${encodeURIComponent(PROXY_BANK_OWNER)}${amountParam}`;
-    }
-
     function resetCreateCampaignForm() {
       const editIdEl = document.getElementById('ccEditId');
       if (editIdEl) editIdEl.value = '';
       const banner = document.getElementById('ccEditBanner');
       if (banner) banner.classList.add('hidden');
       const titleEl = document.getElementById('ccModalTitle');
-      if (titleEl) titleEl.textContent = '📲 Tạo & QL Đợt Thu (VietQR)';
+      if (titleEl) titleEl.textContent = '📲 Tạo & QL Đợt Thu';
 
       const yearSel = document.getElementById('ccYear');
       const curYear = new Date().getFullYear();
@@ -12192,18 +12337,24 @@ document.addEventListener('DOMContentLoaded', function () {
         for (let y = curYear + 1; y >= curYear - 3; y--) years.push(y);
         yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === curYear ? 'selected' : ''}>Năm ${y}</option>`).join('');
       }
+      const hasCats = FUND_CATEGORIES.length > 0;
       const fundSel = document.getElementById('ccFund');
       if (fundSel) {
-        fundSel.innerHTML = FUND_CATEGORIES.map(c => `<option value="${c.key}">${c.icon} ${c.name} (${FUND_TRANSFER_CODES[c.key] || ''})</option>`).join('');
+        fundSel.innerHTML = hasCats
+          ? FUND_CATEGORIES.map(c => `<option value="${fundEsc(c.key)}">${fundEsc(c.icon)} ${fundEsc(c.name)} (${fundEsc(c.code || '')})</option>`).join('')
+          : '<option value="">-- Chưa có quỹ nào --</option>';
+        fundSel.disabled = !hasCats;
       }
+      const noFund = document.getElementById('ccNoFund');
+      if (noFund) noFund.classList.toggle('hidden', hasCats);
       const amountEl = document.getElementById('ccAmount');
-      if (amountEl) amountEl.value = '';
+      if (amountEl) { amountEl.value = ''; amountEl.disabled = !hasCats; }
 
       const submitBtn = document.getElementById('btnSubmitCreateCampaign');
       if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.className = 'px-3 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-[11px] font-bold border border-[#C59B27] shadow transition cursor-pointer';
-        submitBtn.innerHTML = '📲 Tạo mã VietQR';
+        submitBtn.disabled = !hasCats;
+        submitBtn.className = 'px-3 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-[11px] font-bold border border-[#C59B27] shadow transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+        submitBtn.innerHTML = '➕ Tạo đợt thu';
       }
       updateCreateCampaignPreview();
       renderManagedCampaignsList();
@@ -12220,7 +12371,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const banner = document.getElementById('ccEditBanner');
       if (banner) banner.classList.remove('hidden');
       const titleEl = document.getElementById('ccModalTitle');
-      if (titleEl) titleEl.textContent = '✏️ Sửa Đợt Thu (VietQR)';
+      if (titleEl) titleEl.textContent = '✏️ Sửa Đợt Thu';
 
       const yearSel = document.getElementById('ccYear');
       if (yearSel) {
@@ -12268,12 +12419,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${isEditing ? 'border-blue-500 bg-blue-50/80' : 'border-amber-200 bg-white'}">
             <div class="min-w-0 flex-1 leading-tight">
               <div class="text-[11px] font-bold text-stone-800 truncate flex items-center gap-1">
-                <span>${meta.icon} ${meta.shortName} (${c.year})</span>
-                <span class="font-mono text-[9px] px-1 rounded bg-emerald-100 text-emerald-800">${c.code || ''}</span>
+                <span>${fundEsc(meta.icon)} ${fundEsc(c.fundName || meta.shortName)} (${fundEsc(c.year)})</span>
+                <span class="font-mono text-[9px] px-1 rounded bg-emerald-100 text-emerald-800">${fundEsc(meta.code || c.code || '')}</span>
                 ${idx === 0 ? '<span class="text-[9px] px-1 rounded bg-amber-100 text-[#8B1E1E] font-bold">Mới nhất</span>' : ''}
               </div>
               <div class="text-[10px] text-stone-600 truncate">
-                <span class="font-bold text-emerald-700">${Number(c.amount || 0).toLocaleString('vi-VN')}đ</span> • <span class="font-mono">${c.transferContent || ''}</span>
+                <span class="font-bold text-emerald-700">${Number(c.amount || 0).toLocaleString('vi-VN')}đ</span>${meta.key ? '' : ' • <span class="text-red-700 font-semibold">Quỹ đã bị xóa</span>'}
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -12310,23 +12461,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateCreateCampaignPreview() {
-      const year = document.getElementById('ccYear')?.value || String(new Date().getFullYear());
-      const catKey = document.getElementById('ccFund')?.value || 'tong_khoan';
+      const catKey = document.getElementById('ccFund')?.value || '';
       const amount = Math.max(0, Number(document.getElementById('ccAmount')?.value) || 0);
-      const code = FUND_TRANSFER_CODES[catKey] || '';
-      const content = buildCampaignTransferBase(catKey, year);
-
-      const codeEl = document.getElementById('ccPreviewCode');
-      const contentEl = document.getElementById('ccPreviewContent');
-      const amountEl = document.getElementById('ccPreviewAmount');
-      const qrImg = document.getElementById('ccPreviewQrImg');
-
-      if (codeEl) codeEl.textContent = code;
-      if (contentEl) contentEl.textContent = content;
-      if (amountEl) amountEl.textContent = amount > 0 ? `${amount.toLocaleString('vi-VN')} VNĐ` : 'Chưa nhập số tiền';
-      if (qrImg) {
-        qrImg.src = buildCampaignQrUrl({ category: catKey, year, amount, transferContent: content });
-      }
+      const meta = getFundCategoryMeta(catKey);
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set('ccPreviewFund', meta.key ? `${meta.icon} ${meta.name}` : '—');
+      set('ccPreviewCode', meta.code || '—');
+      set('ccPreviewAmount', amount > 0 ? `${amount.toLocaleString('vi-VN')} VNĐ` : 'Chưa nhập số tiền');
     }
 
     async function pushCollectionCampaignsToFirebase(campaigns) {
@@ -12361,10 +12502,19 @@ document.addEventListener('DOMContentLoaded', function () {
         alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền tạo / sửa đợt thu!');
         return;
       }
+      if (!FUND_CATEGORIES.length) {
+        alert('Vui lòng tạo các quỹ của họ (nút "Loại quỹ") trước khi tạo đợt thu!');
+        return;
+      }
       const editId = String(document.getElementById('ccEditId')?.value || '').trim();
       const year = String(document.getElementById('ccYear')?.value || '').trim();
-      const catKey = document.getElementById('ccFund')?.value || 'tong_khoan';
-      const amount = Math.max(0, Number(document.getElementById('ccAmount')?.value) || 0);
+      const catKey = document.getElementById('ccFund')?.value || '';
+      const amount = Math.max(0, Math.floor(Number(document.getElementById('ccAmount')?.value) || 0));
+      const meta = FUND_CATEGORIES.find(c => c.key === catKey);
+      if (!meta) {
+        alert('Vui lòng chọn Quỹ muốn thu!');
+        return;
+      }
       if (!year) {
         alert('Vui lòng chọn Năm thu!');
         return;
@@ -12381,25 +12531,25 @@ document.addEventListener('DOMContentLoaded', function () {
         submitBtn.innerHTML = '⏳ Đang lưu...';
       }
 
-      const meta = getFundCategoryMeta(catKey);
-      const code = FUND_TRANSFER_CODES[catKey] || '';
-      const transferContent = buildCampaignTransferBase(catKey, year);
       const prevCampaigns = [...getCollectionCampaigns()];
+      const who = authSession?.username || 'truongho';
       let updatedCampaigns = [];
 
+      // Chỉ lưu thông tin cần thiết của đợt thu (không lưu VietQR / STK / nội dung chuyển khoản)
       if (editId) {
         updatedCampaigns = prevCampaigns.map(c => {
           if (String(c.id) !== editId) return c;
           return {
-            ...c,
+            id: c.id,
             year,
             category: catKey,
             fundName: meta.name,
-            code,
+            code: meta.code || '',
             amount,
-            transferContent,
+            createdAt: c.createdAt || '',
+            createdBy: c.createdBy || '',
             updatedAt: new Date().toLocaleDateString('vi-VN'),
-            updatedBy: authSession?.username || 'truongho'
+            updatedBy: who
           };
         });
       } else {
@@ -12408,14 +12558,10 @@ document.addEventListener('DOMContentLoaded', function () {
           year,
           category: catKey,
           fundName: meta.name,
-          code,
+          code: meta.code || '',
           amount,
-          transferContent,
-          bank: 'MBBank',
-          account: PROXY_BANK_ACC,
-          owner: PROXY_BANK_OWNER,
           createdAt: new Date().toLocaleDateString('vi-VN'),
-          createdBy: authSession?.username || 'truongho'
+          createdBy: who
         };
         updatedCampaigns = [newCampaign, ...prevCampaigns];
       }
@@ -12429,7 +12575,7 @@ document.addEventListener('DOMContentLoaded', function () {
         persistPortalCache();
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = editId ? '💾 Lưu cập nhật' : '📲 Tạo mã VietQR';
+          submitBtn.innerHTML = editId ? '💾 Lưu cập nhật' : '➕ Tạo đợt thu';
         }
         alert(`Không thể ghi đợt thu lên Firebase (${syncRes.reason || 'Từ chối ghi dữ liệu'}). Vui lòng kiểm tra kết nối hoặc đăng nhập lại!`);
         return;
@@ -12446,8 +12592,8 @@ document.addEventListener('DOMContentLoaded', function () {
         resetCreateCampaignForm();
         showNotice(
           editId
-            ? `Đã cập nhật đợt thu "${meta.name} — Năm ${year}" (${amount.toLocaleString('vi-VN')} VNĐ) lên Firebase thành công!`
-            : `Đã tạo mã VietQR đợt thu "${meta.name} — Năm ${year}" (${amount.toLocaleString('vi-VN')} VNĐ) và ghi lên Firebase thành công!`,
+            ? `Đã cập nhật đợt thu "${meta.name} — Năm ${year}" (${amount.toLocaleString('vi-VN')} VNĐ).`
+            : `Đã tạo đợt thu "${meta.name} — Năm ${year}" (${amount.toLocaleString('vi-VN')} VNĐ).`,
           { type: 'success' }
         );
       }, 650);
@@ -12455,7 +12601,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function deleteCollectionCampaign(campaignId) {
       if (!isAdminUser()) return;
-      const ok = await appConfirm('Bạn có chắc chắn muốn xóa đợt thu VietQR này không?', { danger: true, okText: 'Xóa đợt thu' });
+      const ok = await appConfirm('Bạn có chắc chắn muốn xóa đợt thu này không?', { danger: true, okText: 'Xóa đợt thu' });
       if (!ok) return;
       const prevCampaigns = [...getCollectionCampaigns()];
       const updatedCampaigns = prevCampaigns.filter(c => String(c.id) !== String(campaignId));
@@ -12474,7 +12620,7 @@ document.addEventListener('DOMContentLoaded', function () {
         renderManagedCampaignsList();
       }
       renderFund();
-      showNotice('Đã xóa đợt thu VietQR khỏi Firebase thành công!', { type: 'success' });
+      showNotice('Đã xóa đợt thu thành công!', { type: 'success' });
     }
 
     function openCongDucModal() {
@@ -12496,8 +12642,8 @@ document.addEventListener('DOMContentLoaded', function () {
       note.classList.toggle('font-bold', tooLow);
       note.classList.toggle('text-stone-500', !tooLow);
       const img = document.getElementById('cdQrImg'), ph = document.getElementById('cdQrPlaceholder'), btn = document.getElementById('cdSaveBtn');
-      if (name && amount >= CONG_DUC_MIN) {
-        cdLastQrUrl = `https://img.vietqr.io/image/MB-${PROXY_BANK_ACC}-compact2.png?addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(PROXY_BANK_OWNER)}&amount=${amount}`;
+      if (name && amount >= CONG_DUC_MIN && FUND_BANK_CONFIG.account) {
+        cdLastQrUrl = `https://img.vietqr.io/image/${FUND_BANK_CONFIG.bankCode}-${PROXY_BANK_ACC}-compact2.png?addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(PROXY_BANK_OWNER)}&amount=${amount}`;
         cdLastContent = content; cdLastAmount = amount;
         img.src = cdLastQrUrl;
         img.classList.remove('hidden'); ph.classList.add('hidden'); btn.disabled = false;
@@ -12505,7 +12651,7 @@ document.addEventListener('DOMContentLoaded', function () {
         cdLastQrUrl = '';
         img.removeAttribute('src');
         img.classList.add('hidden'); ph.classList.remove('hidden'); btn.disabled = true;
-        ph.textContent = tooLow ? 'Số tiền công đức tối thiểu là 50.000 đ' : 'Nhập họ và tên và số tiền (từ 50.000 đ) để tạo mã VietQR';
+        ph.textContent = !FUND_BANK_CONFIG.account ? 'Admin chưa cập nhật số tài khoản nhận quỹ' : (tooLow ? 'Số tiền công đức tối thiểu là 50.000 đ' : 'Nhập họ và tên và số tiền (từ 50.000 đ) để tạo mã VietQR');
       }
     }
     async function saveCongDucQr() {
@@ -12528,13 +12674,13 @@ document.addEventListener('DOMContentLoaded', function () {
       return parts.slice(0, -1).map(p => p[0]).join('') + ' ' + last;
     }
 
-    let pfCatKey = 'tong_khoan';
+    let pfCatKey = '';
     let pfCampaigns = [];
 
     async function openPayFundModal(mode, catKey) {
       if (pfTxn) cancelPayTxn();
       pfMode = mode === 'proxy' ? 'proxy' : 'self';
-      pfCatKey = catKey || 'tong_khoan';
+      pfCatKey = catKey || '';
       try { if (!state.members || !state.members.length || !dbLazyLoaded.members) await loadDatabaseSection('members', true); } catch (e) {}
       // Đợt thu: chỉ lấy từ Firebase (dự phòng bằng bản đã tải nếu mất kết nối)
       let fromDb = null;
@@ -12545,7 +12691,11 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (e) {}
       }
       if (fromDb) state.collectionCampaigns = fromDb;
-      pfCampaigns = getCollectionCampaigns().filter(c => c && c.category === pfCatKey && String(c.year) === String(new Date().getFullYear()));
+      // Danh sách đợt thu do Admin tạo: năm mới nhất trước; đợt của quỹ đang bấm nộp được ưu tiên chọn sẵn
+      pfCampaigns = getCollectionCampaigns()
+        .filter(c => c && c.id && getFundCategoryMeta(c.category).key)
+        .slice()
+        .sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
 
       const byId = new Map((state.members || []).map(m => [String(m.id), m]));
       const alive = (state.members || []).filter(m => m && m.name && !isMemberDeceased(m));
@@ -12557,15 +12707,15 @@ document.addEventListener('DOMContentLoaded', function () {
       pfMembersMale = alive.filter(m => m.gender === 'Nam').map(toOpt).sort(byName);
       pfMembersAll = alive.map(toOpt).sort(byName);
 
-      const meta = getFundCategoryMeta(pfCatKey);
-      document.getElementById('pfTitle').textContent = (pfMode === 'proxy' ? '🤲 Nộp quỹ hộ' : '💰 Nộp quỹ') + ' — ' + meta.name;
       document.getElementById('pfProxyWrap').classList.toggle('hidden', pfMode !== 'proxy');
 
       const campSel = document.getElementById('pfCampaignSelect');
       campSel.innerHTML = pfCampaigns.length
-        ? pfCampaigns.map(c => `<option value="${c.id}">${meta.icon} Đợt thu ${c.year} — ${meta.name} (${Number(c.amount || 0).toLocaleString('vi-VN')}đ)</option>`).join('')
-        : `<option value="">-- ${meta.name} chưa có đợt thu --</option>`;
+        ? pfCampaigns.map(c => { const m = getFundCategoryMeta(c.category); return `<option value="${fundEsc(c.id)}">${fundEsc(m.icon)} ${fundEsc(m.name)} — Đợt thu ${fundEsc(c.year)} (${Number(c.amount || 0).toLocaleString('vi-VN')}đ)</option>`; }).join('')
+        : '<option value="">-- Admin chưa tạo đợt thu nào --</option>';
       campSel.disabled = !pfCampaigns.length;
+      const preferred = pfCampaigns.find(c => c.category === pfCatKey) || pfCampaigns[0];
+      if (preferred) campSel.value = String(preferred.id);
       ['pfPayer', 'pfProxy'].forEach(id => {
         document.getElementById(id).value = '';
         document.getElementById(id + 'Text').value = '';
@@ -12581,7 +12731,16 @@ document.addEventListener('DOMContentLoaded', function () {
       return pfCampaigns.find(c => String(c.id) === String(v)) || null;
     }
 
+    function updatePayTitle() {
+      const camp = getSelectedPayCampaign();
+      const base = pfMode === 'proxy' ? '🤲 Nộp quỹ hộ' : '💰 Nộp quỹ';
+      const meta = camp ? getFundCategoryMeta(camp.category) : null;
+      const t = document.getElementById('pfTitle');
+      if (t) t.textContent = base + (meta && meta.key ? ' — ' + meta.name + ' ' + camp.year : '');
+    }
+
     function onPayCampaignChange() {
+      updatePayTitle();
       const box = document.getElementById('pfCampaignSummaryBox');
       if (box) box.classList.add('hidden');
       updatePayFund();
@@ -12618,7 +12777,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return camp ? Math.max(0, Number(camp.amount) || 0) : 0;
     }
     /* Tên quỹ viết tắt trong nội dung chuyển khoản */
-    const FUND_SHORT_NAMES = { tong_khoan: 'TK', khuyen_hoc: 'KH', xay_dung: 'XD', tham_hoi: 'TH', tin_dung: 'TD', cong_duc: 'CONGDUC' };
+    const FUND_SHORT_NAMES = {};   // mã viết tắt do Admin tạo ở mục Loại quỹ
 
     /* ===== Giao dịch nộp quỹ lưu trên Firebase =====
        fund_payments/{mã 6 số}  -> bản ghi giao dịch (status: pending | paid | cancelled)
@@ -12649,12 +12808,12 @@ document.addEventListener('DOMContentLoaded', function () {
       const amount = payFundAmount();
       const payerOk = !!document.getElementById('pfPayer').value;
       const proxyOk = pfMode !== 'proxy' || !!document.getElementById('pfProxy').value;
-      return payerOk && proxyOk && amount > 0;
+      return payerOk && proxyOk && amount > 0 && !!FUND_BANK_CONFIG.account;
     }
     function payFundQrUrl() {
       const amount = payFundAmount();
       const enc = encodeURIComponent(payFundContentText(pfTxn && pfTxn.code));
-      return `https://img.vietqr.io/image/MB-${PROXY_BANK_ACC}-compact2.png?addInfo=${enc}&accountName=${encodeURIComponent(PROXY_BANK_OWNER)}&amount=${amount}`;
+      return `https://img.vietqr.io/image/${FUND_BANK_CONFIG.bankCode}-${PROXY_BANK_ACC}-compact2.png?addInfo=${enc}&accountName=${encodeURIComponent(PROXY_BANK_OWNER)}&amount=${amount}`;
     }
 
     /* Cấp mã ngẫu nhiên 6 số: ghi token vào fund_pay_tokens/{mã} (Rules chỉ cho ghi khi mã chưa tồn tại),
@@ -12708,7 +12867,7 @@ document.addEventListener('DOMContentLoaded', function () {
           campaignId: camp.id, year: camp.year, amount: payFundAmount(),
           payer: payerName, payerAbbr: abbrevPayerName(payerName), proxy: proxyName,
           content: payFundContentText(code),
-          bank: 'MBBank', account: PROXY_BANK_ACC,
+          bank: FUND_BANK_CONFIG.bankName, account: PROXY_BANK_ACC,
           createdAt: Date.now(), createdAtText: new Date().toLocaleString('vi-VN'),
           createdBy: authSession?.username || 'guest'
         }));
@@ -12817,7 +12976,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!r.ok) return alert('Không ghi được xác nhận (HTTP ' + r.status + '). Kiểm tra Firebase Rules cho fund_payments.');
       if (!state.funds.some(f => String(f.payCode) === String(code))) {
         const who = rec.proxy ? `${rec.payer} (nộp hộ: ${rec.proxy})` : (rec.payer || '');
-        state.funds.unshift({ id: Date.now(), date: new Date().toLocaleDateString('vi-VN'), category: rec.fundKey || 'tong_khoan', type: 'thu', desc: `${rec.fundName || 'Nộp quỹ'} — ${who} — mã ${code} (Ban quản lý xác nhận)`, amount: amt, payCode: code });
+        state.funds.unshift({ id: Date.now(), date: new Date().toLocaleDateString('vi-VN'), category: rec.fundKey || '', type: 'thu', desc: `${rec.fundName || 'Nộp quỹ'} — ${who} — mã ${code} (Ban quản lý xác nhận)`, amount: amt, payCode: code });
         saveState(); renderFund();
       }
       loadFundClaims(true);
@@ -12878,6 +13037,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const prevSig = getFundSnapshotSig(state.funds);
       try {
+        await loadFundCategoriesFromFirebase();
         const [portalFundRes, rootFundRes, campRes] = await Promise.all([
           fetchFirebaseNode('ngodinh_portal/funds'),
           fetchFirebaseNode('funds'),
@@ -12902,6 +13062,7 @@ document.addEventListener('DOMContentLoaded', function () {
             state.collectionCampaigns = toArrayRecords(campRes.data);
           }
           fundDbOnline = true;
+          try { await loadBankConfigFromFirebase(); } catch (e) {}
           const newSig = getFundSnapshotSig(state.funds);
           persistPortalCache();
           dbLazyLoaded.funds = true;
@@ -12985,12 +13146,13 @@ document.addEventListener('DOMContentLoaded', function () {
       };
 
       // Mở kết nối SSE (EventSource) tới các node quỹ và fundPaymentSeq để nhận sự kiện ngay tức thì khi Termux ghi xong
+      // Trình duyệt chỉ cho tối đa ~6 kết nối cùng lúc tới 1 máy chủ (HTTP/1.1). Trước đây mở 6–7 luồng SSE
+      // nên MỌI yêu cầu ghi (đổi STK, thêm/xóa loại quỹ...) bị xếp hàng chờ mãi rồi báo "quá chậm".
+      // Chỉ giữ 3 luồng; STK, loại quỹ, bản sao 'funds'/'fundPaymentSeq' gốc được cập nhật bằng nạp định kỳ bên dưới.
       const watchPaths = [
         'ngodinh_portal/fundPaymentSeq',
-        'fundPaymentSeq',
         'ngodinh_portal/funds',
-        'funds',
-        'ngodinh_portal/collectionCampaigns'   // đợt thu đổi cũng cập nhật ngay
+        'ngodinh_portal/collectionCampaigns'
       ];
       if (typeof EventSource !== 'undefined') {
         watchPaths.forEach(p => {
@@ -13028,10 +13190,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
       // Dự phòng polling nhẹ kiểm tra fundPaymentSeq mỗi 4 giây khi đang mở tab Quỹ hoặc khi tab đang hiển thị
       checkFundPaymentSeqUpdate();
+      let fundPollTick = 0;
       fundRealtimeTimer = setInterval(() => {
         if (document.visibilityState !== 'visible') return;
         if (currentActiveTab === 'fund' || pfTxn) {
           checkFundPaymentSeqUpdate();
+          // ~30 giây nạp lại 1 lần: STK, danh mục quỹ, đợt thu do máy khác thay đổi
+          if (currentActiveTab === 'fund' && ++fundPollTick % 8 === 0 && navigator.onLine && fundDbOnline) refreshFundsRealtimeNow(false);
           // Luồng realtime chưa thông hoặc đang chưa có dữ liệu → tải đầy đủ lại từ database ngay, không dùng bản lưu cũ
           if (navigator.onLine && (!fundDbOnline || fundOpenStreams < 1)) refreshFundsRealtimeNow(false);
         }
@@ -13221,7 +13386,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (paid) ph.classList.add('hidden'); else ph.classList.remove('hidden');
         ph.textContent = amount <= 0
           ? 'Chưa có đợt thu để tạo mã VietQR'
-          : (!ready
+          : (!FUND_BANK_CONFIG.account ? 'Admin chưa cập nhật số tài khoản nhận quỹ'
+          : !ready
               ? (pfMode === 'proxy' ? 'Chọn người nộp và người nộp hộ để tạo mã' : 'Chọn người nộp để tạo mã')
               : (pfCreating ? '⏳ Đang cấp mã giao dịch...' : 'Không tạo được mã, hãy thử lại'));
       }
@@ -13295,7 +13461,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function pfBankLinkHtml(a, am, tn, commit) {
       // mở bằng liên kết dl.vietqr.io (Android: intent / iPhone: universal link) → bật đúng app ngân hàng đã chọn, kèm số tiền + nội dung
       const logo = `<img src="https://api.vietqr.io/img/${a[0].toUpperCase()}.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" style="width:16px;height:16px;object-fit:contain;flex:none;border-radius:3px;background:#fff">`;
-      return `<a rel="noopener" ${commit ? 'onclick="pfCommit()" ' : ''}href="https://dl.vietqr.io/pay?app=${a[0]}&ba=${PROXY_BANK_ACC}@mbbank${am}&tn=${tn}" class="flex items-center justify-center gap-1 text-[11px] font-semibold rounded-lg border border-[#C59B27] bg-amber-50 hover:bg-amber-200 py-1 px-1 text-[#8B1E1E] min-w-0">${logo}<span class="truncate">${a[1]}</span></a>`;
+      return `<a rel="noopener" ${commit ? 'onclick="pfCommit()" ' : ''}href="https://dl.vietqr.io/pay?app=${a[0]}&ba=${PROXY_BANK_ACC}@${FUND_BANK_CONFIG.bankApp}${am}&tn=${tn}" class="flex items-center justify-center gap-1 text-[11px] font-semibold rounded-lg border border-[#C59B27] bg-amber-50 hover:bg-amber-200 py-1 px-1 text-[#8B1E1E] min-w-0">${logo}<span class="truncate">${a[1]}</span></a>`;
     }
     /* Khung thông tin giao dịch hiển thị trong hộp thoại chọn ngân hàng */
     function pfInfoHtml(rows) {
@@ -13386,76 +13552,392 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function copyFundAccount(acc) {
+      const target = acc || PROXY_BANK_ACC;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(acc).then(() => {
-          alert('Đã sao chép số tài khoản quỹ: ' + acc);
+        navigator.clipboard.writeText(target).then(() => {
+          alert('Đã sao chép số tài khoản quỹ: ' + target);
         }).catch(() => {
-          alert('Số tài khoản quỹ: ' + acc);
+          alert('Số tài khoản quỹ: ' + target);
         });
       } else {
-        alert('Số tài khoản quỹ: ' + acc);
+        alert('Số tài khoản quỹ: ' + target);
       }
     }
 
-    const FUND_CATEGORIES = [
-      {
-        key: 'tong_khoan',
-        name: 'Quỹ Tông khoản',
-        shortName: 'Tông khoản',
-        icon: '🏛️',
-        purpose: 'Giỗ Tổ, lễ tiết, hương khói, họp họ & việc chung',
-        badgeClass: 'bg-red-100 text-red-900 border-red-200',
-        accentBorder: 'border-l-4 border-l-[#8B1E1E]'
-      },
-      {
-        key: 'khuyen_hoc',
-        name: 'Quỹ Khuyến học',
-        shortName: 'Khuyến học',
-        icon: '🎓',
-        purpose: 'Thưởng học sinh giỏi, đỗ đại học & hỗ trợ hiếu học',
-        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-200',
-        accentBorder: 'border-l-4 border-l-emerald-600'
-      },
-      {
-        key: 'xay_dung',
-        name: 'Quỹ Xây dựng',
-        shortName: 'Xây dựng',
-        icon: '🏗️',
-        purpose: 'Tu bổ từ đường, lăng mộ tổ tiên & sắm đồ thờ tự',
-        badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-        accentBorder: 'border-l-4 border-l-amber-600'
-      },
-      {
-        key: 'tham_hoi',
-        name: 'Quỹ Thăm hỏi',
-        shortName: 'Thăm hỏi',
-        icon: '🤝',
-        purpose: 'Mừng thọ các cụ cao tuổi, thăm ốm đau & hiếu hỉ',
-        badgeClass: 'bg-sky-100 text-sky-900 border-sky-200',
-        accentBorder: 'border-l-4 border-l-sky-600'
-      },
-      {
-        key: 'tin_dung',
-        name: 'Quỹ Tín dụng',
-        shortName: 'Tín dụng',
-        icon: '💰',
-        purpose: 'Quỹ tương trợ xoay vòng vốn phát triển kinh tế hộ gia đình',
-        badgeClass: 'bg-purple-100 text-purple-900 border-purple-200',
-        accentBorder: 'border-l-4 border-l-purple-600'
-      },
-      {
-        key: 'cong_duc',
-        name: 'Quỹ Công đức',
-        shortName: 'Công đức',
-        icon: '🙏',
-        purpose: 'Công đức tự nguyện của con cháu gần xa hướng về tổ tiên & dòng họ',
-        badgeClass: 'bg-rose-100 text-rose-900 border-rose-200',
-        accentBorder: 'border-l-4 border-l-rose-600'
+    /* ---- Danh mục quỹ: có thể Thêm / Sửa / Xóa, lưu tại ngodinh_portal/fundCategories ---- */
+    const FUND_COLOR_PALETTE = {
+      red:     { label: 'Đỏ',        badge: 'bg-red-100 text-red-900 border-red-200',             accent: 'border-l-4 border-l-[#8B1E1E]' },
+      emerald: { label: 'Xanh lá',   badge: 'bg-emerald-100 text-emerald-900 border-emerald-200', accent: 'border-l-4 border-l-emerald-600' },
+      amber:   { label: 'Vàng',      badge: 'bg-amber-100 text-amber-900 border-amber-300',       accent: 'border-l-4 border-l-amber-600' },
+      sky:     { label: 'Xanh dương', badge: 'bg-sky-100 text-sky-900 border-sky-200',            accent: 'border-l-4 border-l-sky-600' },
+      purple:  { label: 'Tím',       badge: 'bg-purple-100 text-purple-900 border-purple-200',    accent: 'border-l-4 border-l-purple-600' },
+      rose:    { label: 'Hồng',      badge: 'bg-rose-100 text-rose-900 border-rose-200',          accent: 'border-l-4 border-l-rose-600' }
+    };
+    const FUND_CATEGORY_DEFAULT_META = {};   // không còn quỹ mặc định: chỉ dùng quỹ Admin tạo trong database
+    function hydrateFundCategory(raw, idx) {
+      const key = String(raw.key || '').trim();
+      const def = FUND_CATEGORY_DEFAULT_META[key] || {};
+      const colorId = FUND_COLOR_PALETTE[raw.color] ? raw.color : (def.color || 'amber');
+      const pal = FUND_COLOR_PALETTE[colorId];
+      const name = String(raw.name || '').trim() || key;
+      return {
+        key, name,
+        shortName: String(raw.shortName || '').trim() || name.replace(/^Quỹ\s+/i, ''),
+        icon: String(raw.icon || '').trim() || '💠',
+        purpose: String(raw.purpose || '').trim(),
+        color: colorId, badgeClass: pal.badge, accentBorder: pal.accent,
+        code: String(raw.tag || raw.code || '').trim().toUpperCase(),   // Mã quỹ = mã viết tắt
+        legacyCode: String(raw.legacyCode || ((raw.tag && raw.code && String(raw.code).toUpperCase() !== String(raw.tag).toUpperCase()) ? raw.code : '')).trim().toUpperCase(),
+        tag: String(raw.tag || raw.code || '').trim().toUpperCase(),
+        mode: (raw.mode === 'voluntary' || raw.mode === 'periodic') ? raw.mode : (def.mode || 'periodic'),
+        builtin: Boolean(FUND_CATEGORY_DEFAULT_META[key]),
+        order: Number(raw.order) || (idx + 1)
+      };
+    }
+    const FUND_CATEGORY_DEFAULTS = [];   // không có quỹ mặc định
+    let FUND_CATEGORIES = FUND_CATEGORY_DEFAULTS.map((c, i) => hydrateFundCategory(c, i));
+
+    function syncFundCategoryMaps() {
+      try {
+        Object.keys(FUND_TRANSFER_CODES).forEach(k => delete FUND_TRANSFER_CODES[k]);
+        FUND_CATEGORIES.forEach(c => { if (c.code) FUND_TRANSFER_CODES[c.key] = c.code; });
+        Object.keys(FUND_SHORT_NAMES).forEach(k => delete FUND_SHORT_NAMES[k]);
+        FUND_CATEGORIES.forEach(c => { if (c.tag) FUND_SHORT_NAMES[c.key] = c.tag; });
+      } catch (e) { /* FUND_SHORT_NAMES chưa khởi tạo lúc tải trang: bỏ qua */ }
+    }
+    function setFundCategories(list) {
+      const cats = (list || []).filter(c => c && c.key).map((c, i) => hydrateFundCategory(c, i));
+      cats.sort((a, b) => a.order - b.order);
+      FUND_CATEGORIES = cats;
+      syncFundCategoryMaps();
+      try { reclassifyFundRecords(); } catch (e) {}
+    }
+    /* Gán lại quỹ cho các khoản thu/chi khi danh mục quỹ thay đổi */
+    function reclassifyFundRecords() {
+      (state.funds || []).forEach(f => {
+        if (!f) return;
+        const raw = f.rawCategory !== undefined ? f.rawCategory : f.category;
+        f.category = normalizeFundCategoryKey(raw, f.desc);
+      });
+    }
+    async function loadFundCategoriesFromFirebase() {
+      if (!fbConfig || !fbConfig.dbUrl) return false;
+      try {
+        const res = await fetchFirebaseNode('ngodinh_portal/fundCategories');
+        if (!res || !res.ok) return false;
+        const list = (res.data && typeof res.data === 'object') ? Object.values(res.data).filter(v => v && typeof v === 'object' && v.key) : [];
+        setFundCategories(list);   // không có dữ liệu → danh sách rỗng (hiện "Vui lòng tạo các quỹ của họ")
+        return true;
+      } catch (e) { return false; }
+    }
+    const isVoluntaryFund = c => Boolean(c && c.mode === 'voluntary');
+
+    function renderFundCategoryOptions() {
+      const f = document.getElementById('filterFundCategory');
+      if (f) {
+        const v = f.value || 'all';
+        f.innerHTML = `<option value="all">Tất cả ${FUND_CATEGORIES.length} loại quỹ</option>` +
+          FUND_CATEGORIES.map((c, i) => `<option value="${fundEsc(c.key)}">${i + 1}. ${fundEsc(c.name)}</option>`).join('');
+        f.value = (v === 'all' || FUND_CATEGORIES.some(c => c.key === v)) ? v : 'all';
       }
-    ];
+      const m = document.getElementById('fCategory');
+      if (m) {
+        const v = m.value || '';
+        m.innerHTML = FUND_CATEGORIES.map((c, i) => `<option value="${fundEsc(c.key)}">${i + 1}. ${fundEsc(c.name)}${c.purpose ? ' (' + fundEsc(c.purpose) + ')' : ''}</option>`).join('');
+        m.value = FUND_CATEGORIES.some(c => c.key === v) ? v : (FUND_CATEGORIES[0] ? FUND_CATEGORIES[0].key : '');
+      }
+    }
+
+    /* ---- Quản lý loại quỹ (Thêm - Sửa - Xóa) — chỉ Admin ---- */
+    const FUND_ICON_CHOICES = ['🏛️', '🎓', '🏗️', '🤝', '💰', '🙏', '🌾', '📚', '🏮', '🚑', '🎗️', '🌳'];
+    const fundCatIsSystem = key => false;   // không còn quỹ hệ thống: Admin tự tạo / sửa / xóa tất cả
+    function fundCatUsage(key) {
+      const txs = (state.funds || []).filter(f => normalizeFundCategory(f) === key).length;
+      const camps = getCollectionCampaigns().filter(x => x && x.category === key).length;
+      return { txs, camps };
+    }
+    async function fbSendWithRetry(sendReq) {
+      try { return await sendReq(); }
+      catch (e) { if (e && e.name === 'AbortError') return await sendReq(); throw e; } // thử lại 1 lần khi quá hạn
+    }
+    /* Đọc thử 1 giá trị nhỏ để biết mạng tới Firebase có thông không (kèm thời gian phản hồi) */
+    async function fbDiagProbe() {
+      try {
+        const base = fbConfig.dbUrl.replace(/\/$/, '');
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 8000);
+        const t0 = Date.now();
+        const r = await fetch(`${base}/ngodinh_portal/bankConfig/bankCode.json`, { signal: ctrl.signal, cache: 'no-store' });
+        clearTimeout(tm);
+        return `Đọc thử Firebase: HTTP ${r.status}, ${Date.now() - t0}ms`;
+      } catch (e) {
+        return 'Đọc thử Firebase: ' + ((e && e.name === 'AbortError') ? 'cũng không phản hồi sau 8 giây' : 'lỗi kết nối');
+      }
+    }
+    /* Tạm đóng các luồng realtime khi ghi để chắc chắn còn kết nối trống tới Firebase, ghi xong mở lại */
+    async function withFundStreamsPaused(fn) {
+      const was = fundRealtimeStarted;
+      if (was) { try { stopFundRealtimeSync(); } catch (e) {} }
+      try { return await fn(); }
+      finally { if (was) { try { startFundRealtimeSync(); } catch (e) {} } }
+    }
+    function pushFundCategoriesToFirebase(list) { return withFundStreamsPaused(() => pushFundCategoriesToFirebaseRaw(list)); }
+    async function pushFundCategoriesToFirebaseRaw(list) {
+      if (!fbConfig || !fbConfig.dbUrl) return { ok: false, reason: 'Chưa cấu hình Firebase URL' };
+      if (!authSession || !authSession.idToken) return { ok: false, reason: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại' };
+      const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
+      const body = {};
+      list.forEach((c, i) => {
+        body[c.key] = { key: c.key, name: c.name, shortName: c.shortName, icon: c.icon, purpose: c.purpose, color: c.color, code: c.tag, legacyCode: c.legacyCode || '', tag: c.tag, mode: c.mode, order: i + 1 };
+      });
+      const sendReq = () => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 10000);
+        return fetch(`${baseUrl}/ngodinh_portal/fundCategories.json?auth=${encodeURIComponent(authSession.idToken)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal
+        }).finally(() => clearTimeout(timer));
+      };
+      try {
+        let res = await fbSendWithRetry(sendReq);
+        if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await fbSendWithRetry(sendReq);
+        if (res.ok) return { ok: true };
+        return { ok: false, reason: (res.status === 401 || res.status === 403) ? 'Firebase từ chối ghi (Permission denied) — kiểm tra Rules node ngodinh_portal/fundCategories' : 'HTTP ' + res.status };
+      } catch (err) {
+        return { ok: false, reason: (err && err.name === 'AbortError') ? 'Lệnh ghi không được Firebase phản hồi (đã thử 2 lần, mỗi lần 10 giây). ' + await fbDiagProbe() + ' • Trình duyệt: ' + (navigator.onLine ? 'đang online' : 'đang offline') : (err?.message || 'Lỗi mạng') };
+      }
+    }
+    function renderFundCategoryManager() {
+      const box = document.getElementById('fcList');
+      if (!box) return;
+      if (!FUND_CATEGORIES.length) {
+        box.innerHTML = '<div class="text-center text-xs font-semibold text-[#8B1E1E] py-3 bg-amber-50 rounded-xl border border-dashed border-amber-300">Vui lòng tạo các quỹ của họ</div>';
+      } else box.innerHTML = FUND_CATEGORIES.map((c, i) => {
+        const u = fundCatUsage(c.key);
+        const sys = fundCatIsSystem(c.key);
+        return `<div class="flex items-center gap-2 border border-amber-200 rounded-xl px-2.5 py-2 bg-white">
+          <div class="text-xl leading-none">${fundEsc(c.icon)}</div>
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-stone-800 text-xs sm:text-sm truncate">${i + 1}. ${fundEsc(c.name)} ${isVoluntaryFund(c) ? '<span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full">Tự nguyện</span>' : ''}</div>
+            <div class="text-[11px] text-stone-500 truncate">Mã quỹ: <b>${fundEsc(c.tag || '—')}</b> • ${u.txs} giao dịch • ${u.camps} đợt thu${sys ? ' • Quỹ hệ thống' : ''}</div>
+          </div>
+          <button type="button" onclick="editFundCategory('${fundEsc(c.key)}')" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer">Sửa</button>
+          <button type="button" onclick="deleteFundCategory('${fundEsc(c.key)}')" class="px-2 py-1 rounded border text-[11px] font-bold bg-red-100 hover:bg-red-200 text-red-800 border-red-200 cursor-pointer">Xóa</button>
+          ${(u.txs > 0 || u.camps > 0) ? `<button type="button" onclick="deleteFundCategoryCascade('${fundEsc(c.key)}')" title="Xóa quỹ cùng toàn bộ giao dịch và đợt thu của quỹ" class="px-2 py-1 rounded border text-[11px] font-bold bg-red-700 hover:bg-red-800 text-white border-red-900 cursor-pointer whitespace-nowrap">Xóa cả dữ liệu</button>` : ''}
+        </div>`;
+      }).join('');
+      const pick = document.getElementById('fcIconPick');
+      if (pick) pick.innerHTML = FUND_ICON_CHOICES.map(ic => `<button type="button" onclick="document.getElementById('fcIcon').value='${ic}'" class="text-lg px-1.5 py-0.5 rounded hover:bg-amber-100 cursor-pointer">${ic}</button>`).join('');
+      const colorSel = document.getElementById('fcColor');
+      if (colorSel && !colorSel.options.length) colorSel.innerHTML = Object.entries(FUND_COLOR_PALETTE).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+    }
+    /* Mã viết tắt = chữ cái đầu mỗi từ của tên quỹ (bỏ chữ "Quỹ"): Tông khoản → TK, Khuyến học → KH */
+    function genFundCategoryTag(name, ignoreKey) {
+      const words = noAccentUpper(String(name || '').replace(/^\s*Quỹ\s+/i, '')).split(' ').filter(Boolean);
+      if (!words.length) return '';
+      let base = words.length === 1 ? words[0].slice(0, 2) : words.map(w => w[0]).join('');
+      base = base.replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      let tag = base, n = 2;
+      while (FUND_CATEGORIES.some(c => c.key !== ignoreKey && String(c.tag).toUpperCase() === tag)) tag = base + (n++);
+      return tag;
+    }
+    function onFundNameInput() {
+      const tagEl = document.getElementById('fcTag');
+      if (!tagEl || tagEl.dataset.manual === '1') return;
+      const editKey = document.getElementById('fcEditKey')?.value || '';
+      tagEl.value = genFundCategoryTag(document.getElementById('fcName').value, editKey);
+    }
+    function genFundCategoryCode() {
+      const used = new Set(FUND_CATEGORIES.map(c => c.code));
+      for (let i = 0; i < 50; i++) {
+        const code = 'QAOEH' + String.fromCharCode(65 + Math.floor(Math.random() * 26)) + String(Math.floor(1000 + Math.random() * 9000));
+        if (!used.has(code)) return code;
+      }
+      return 'QAOEH' + Date.now().toString(36).toUpperCase().slice(-5);
+    }
+    function resetFundCategoryForm() {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      set('fcEditKey', ''); set('fcName', ''); set('fcIcon', '💠'); set('fcPurpose', ''); set('fcColor', 'amber'); set('fcMode', 'periodic');
+      set('fcCode', ''); set('fcTag', '');
+      const tg = document.getElementById('fcTag'); if (tg) tg.dataset.manual = '';
+      const code = document.getElementById('fcCode'); if (code) code.readOnly = false;
+      const mode = document.getElementById('fcMode'); if (mode) mode.disabled = false;
+      const t = document.getElementById('fcFormTitle'); if (t) t.textContent = '➕ Thêm loại quỹ mới';
+      const b = document.getElementById('btnSaveFundCategory'); if (b) b.textContent = '💾 Thêm loại quỹ';
+      const c = document.getElementById('btnCancelEditFundCategory'); if (c) c.classList.add('hidden');
+    }
+    function openFundCategoryManager() {
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền thêm / sửa / xóa loại quỹ!');
+      const modal = document.getElementById('fundCategoryModal');
+      if (!modal) return;
+      renderFundCategoryManager();
+      resetFundCategoryForm();
+      modal.classList.replace('hidden', 'flex');
+    }
+    function editFundCategory(key) {
+      const c = FUND_CATEGORIES.find(x => x.key === key);
+      if (!c) return;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      set('fcEditKey', c.key); set('fcName', c.name); set('fcIcon', c.icon); set('fcPurpose', c.purpose); set('fcColor', c.color); set('fcMode', c.mode); set('fcCode', c.code); set('fcTag', c.tag);
+      const tg = document.getElementById('fcTag'); if (tg) tg.dataset.manual = '1';
+      const code = document.getElementById('fcCode'); if (code) code.readOnly = true; // mã chuyển khoản không đổi để vẫn khớp các khoản đã thu
+      const mode = document.getElementById('fcMode'); if (mode) mode.disabled = fundCatIsSystem(c.key);
+      const t = document.getElementById('fcFormTitle'); if (t) t.textContent = '✏️ Sửa: ' + c.name;
+      const b = document.getElementById('btnSaveFundCategory'); if (b) b.textContent = '💾 Lưu thay đổi';
+      const x = document.getElementById('btnCancelEditFundCategory'); if (x) x.classList.remove('hidden');
+      document.getElementById('fcName')?.focus();
+    }
+    async function saveFundCategoryForm() {
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền thêm / sửa / xóa loại quỹ!');
+      const val = id => String(document.getElementById(id)?.value || '').trim();
+      const editKey = val('fcEditKey');
+      const name = val('fcName').replace(/\s+/g, ' ');
+      if (!name) { alert('Vui lòng nhập Tên loại quỹ!'); document.getElementById('fcName')?.focus(); return; }
+      if (name.length > 60) { alert('Tên loại quỹ tối đa 60 ký tự.'); return; }
+      if (FUND_CATEGORIES.some(c => c.key !== editKey && noAccentUpper(c.name) === noAccentUpper(name))) { alert('Đã có loại quỹ trùng tên này. Vui lòng đặt tên khác!'); return; }
+      const icon = Array.from(val('fcIcon')).slice(0, 4).join('') || '💠';
+      const purpose = val('fcPurpose').slice(0, 160);
+      const color = FUND_COLOR_PALETTE[val('fcColor')] ? val('fcColor') : 'amber';
+      const mode = val('fcMode') === 'voluntary' ? 'voluntary' : 'periodic';
+      const shortName = name.replace(/^Quỹ\s+/i, '') || name;
+      let tagIn = val('fcTag').toUpperCase().replace(/[^A-Z0-9]/g, '') || genFundCategoryTag(name, editKey);
+      if (!tagIn || tagIn.length > 10) { alert('Vui lòng nhập tên quỹ để tự sinh Mã quỹ (1–10 chữ hoặc số, không dấu). VD: TK, KH, XD'); document.getElementById('fcTag')?.focus(); return; }
+      if (FUND_CATEGORIES.some(c => c.key !== editKey && String(c.tag).toUpperCase() === tagIn)) { alert('Mã quỹ này đã được dùng cho quỹ khác. Vui lòng đổi mã!'); return; }
+
+      let next;
+      if (editKey) {
+        const old = FUND_CATEGORIES.find(c => c.key === editKey);
+        if (!old) return;
+        next = FUND_CATEGORIES.map(c => c.key === editKey ? { ...c, name, shortName, icon, purpose, color, tag: tagIn, code: tagIn, mode } : c);
+      } else {
+        const code = tagIn;   // Mã quỹ = mã viết tắt
+        let slug = noAccentUpper(shortName).toLowerCase().replace(/\s+/g, '_').slice(0, 24) || 'quy';
+        let key = slug, n = 2;
+        while (FUND_CATEGORIES.some(c => c.key === key)) key = slug + '_' + (n++);
+        next = [...FUND_CATEGORIES, { key, name, shortName, icon, purpose, color, code, tag: tagIn, mode, order: FUND_CATEGORIES.length + 1 }];
+      }
+
+      const btn = document.getElementById('btnSaveFundCategory');
+      const label = btn ? btn.textContent : '';
+      if (btn) { if (btn.disabled) return; btn.disabled = true; btn.textContent = '⏳ Đang lưu...'; }
+      try {
+        const r = await pushFundCategoriesToFirebase(next);
+        if (!r.ok) { alert('Không thể lưu loại quỹ lên Firebase: ' + r.reason); return; }
+        setFundCategories(next);
+        renderFundCategoryManager();
+        resetFundCategoryForm();
+        renderFund();
+        showNotice(editKey ? 'Đã cập nhật loại quỹ.' : `Đã thêm loại quỹ "${name}".`, { type: 'success' });
+      } finally {
+        if (btn) { btn.disabled = false; if (btn.textContent.includes('Đang lưu')) btn.textContent = label; }
+      }
+    }
+    async function deleteFundCategory(key) {
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền thêm / sửa / xóa loại quỹ!');
+      const c = FUND_CATEGORIES.find(x => x.key === key);
+      if (!c) return;
+      if (fundCatIsSystem(key)) return alert(`"${c.name}" là quỹ hệ thống nên không thể xóa (chỉ có thể sửa tên, biểu tượng, mục đích).`);
+      const u = fundCatUsage(key);
+      if (u.txs > 0 || u.camps > 0) {
+        return alert(`Không thể xóa "${c.name}" vì đang có ${u.txs} giao dịch thu/chi và ${u.camps} đợt thu thuộc quỹ này. Hãy chuyển các khoản đó sang quỹ khác, hoặc bấm nút đỏ “Xóa cả dữ liệu” để xóa quỹ cùng toàn bộ giao dịch và đợt thu của quỹ.`);
+      }
+      if (!(await appConfirm(`Bạn có chắc muốn xóa loại quỹ "${c.name}"?`, { okText: 'Xóa', danger: true }))) return;
+      const next = FUND_CATEGORIES.filter(x => x.key !== key);
+      const r = await pushFundCategoriesToFirebase(next);
+      if (!r.ok) return alert('Không thể xóa loại quỹ trên Firebase: ' + r.reason);
+      setFundCategories(next);
+      const filter = document.getElementById('filterFundCategory');
+      if (filter && filter.value === key) filter.value = 'all';
+      renderFundCategoryManager();
+      resetFundCategoryForm();
+      renderFund();
+      showNotice(`Đã xóa loại quỹ "${c.name}".`, { type: 'success' });
+    }
+
+    /* Ghi JSON lên 1 đường dẫn Firebase (có làm mới token + giới hạn thời gian) */
+    async function fbPutAdmin(path, body) {
+      if (!fbConfig || !fbConfig.dbUrl) return { ok: false, reason: 'Chưa cấu hình Firebase URL' };
+      if (!authSession || !authSession.idToken) return { ok: false, reason: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại' };
+      const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
+      const sendReq = () => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 15000);
+        return fetch(`${baseUrl}/${path}.json?auth=${encodeURIComponent(authSession.idToken)}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal
+        }).finally(() => clearTimeout(timer));
+      };
+      try {
+        let res = await fbSendWithRetry(sendReq);
+        if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await fbSendWithRetry(sendReq);
+        if (res.ok) return { ok: true };
+        return { ok: false, reason: (res.status === 401 || res.status === 403) ? 'Permission denied tại ' + path : 'HTTP ' + res.status + ' tại ' + path };
+      } catch (err) {
+        return { ok: false, reason: (err && err.name === 'AbortError') ? 'Firebase không phản hồi (' + path + ')' : (err?.message || 'Lỗi mạng') };
+      }
+    }
+
+    /* Xóa 1 quỹ cùng TOÀN BỘ giao dịch thu/chi và đợt thu thuộc quỹ đó — chỉ Admin, xác nhận 2 lần */
+    async function deleteFundCategoryCascade(key) {
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền xóa quỹ!');
+      const c = FUND_CATEGORIES.find(x => x.key === key);
+      if (!c) return;
+      const u = fundCatUsage(key);
+      const ok1 = await appConfirm(`Xóa quỹ "${c.name}" cùng ${u.txs} giao dịch thu/chi và ${u.camps} đợt thu của quỹ này?\n\nDữ liệu bị xóa khỏi database và KHÔNG thể khôi phục.`, { okText: 'Tiếp tục', danger: true });
+      if (!ok1) return;
+      const ok2 = await appConfirm(`XÁC NHẬN LẦN CUỐI: xóa vĩnh viễn "${c.name}" và toàn bộ dữ liệu thu/chi của quỹ này?`, { okText: 'Xóa vĩnh viễn', danger: true });
+      if (!ok2) return;
+
+      await withFundStreamsPaused(async () => {
+        try {
+          // 1) Giao dịch thu/chi trong sổ quỹ (ngodinh_portal/funds)
+          const keepFunds = (state.funds || []).filter(f => normalizeFundCategory(f) !== key);
+          let r = await fbPutAdmin('ngodinh_portal/funds', keepFunds);
+          if (!r.ok) return alert('Không xóa được giao dịch của quỹ: ' + r.reason + '\nQuỹ chưa bị xóa.');
+
+          // 2) Bản sao gốc /funds (do Termux ghi) — nếu còn thì xóa luôn, nếu không sẽ bị nạp lại
+          let rootWarn = '';
+          try {
+            const rootRes = await fetchFirebaseNode('funds');
+            if (rootRes && rootRes.ok && rootRes.data) {
+              const rootAll = toArrayRecords(rootRes.data);
+              const rootKeep = rootAll.filter((f, i) => normalizeFundRecord(f, i).category !== key);
+              if (rootKeep.length !== rootAll.length) {
+                const rr = await fbPutAdmin('funds', rootKeep);
+                if (!rr.ok) rootWarn = '\nLưu ý: chưa xóa được bản sao /funds (' + rr.reason + '), một số khoản cũ có thể xuất hiện lại.';
+              }
+            }
+          } catch (e) {}
+
+          // 3) Đợt thu của quỹ
+          const prevCamps = [...getCollectionCampaigns()];
+          const keepCamps = prevCamps.filter(x => !(x && x.category === key));
+          if (keepCamps.length !== prevCamps.length) {
+            const cr = await pushCollectionCampaignsToFirebase(keepCamps);
+            if (!cr.ok) return alert('Không xóa được đợt thu của quỹ: ' + (cr.reason || '') + '\nQuỹ chưa bị xóa.');
+          }
+
+          // 4) Cuối cùng mới xóa loại quỹ
+          const nextCats = FUND_CATEGORIES.filter(x => x.key !== key);
+          const kr = await pushFundCategoriesToFirebaseRaw(nextCats);
+          if (!kr.ok) return alert('Đã xóa giao dịch và đợt thu nhưng chưa xóa được loại quỹ: ' + kr.reason + '\nHãy bấm Xóa lần nữa.');
+
+          state.funds = keepFunds;
+          state.collectionCampaigns = keepCamps;
+          setFundCategories(nextCats);
+          try { persistPortalCache(); } catch (e) {}
+          const filter = document.getElementById('filterFundCategory');
+          if (filter && filter.value === key) filter.value = 'all';
+          renderFundCategoryManager();
+          resetFundCategoryForm();
+          renderFund();
+          showNotice(`Đã xóa quỹ "${c.name}" cùng ${u.txs} giao dịch và ${u.camps} đợt thu.` + rootWarn, { type: 'success' });
+        } catch (err) {
+          alert('Có lỗi khi xóa quỹ: ' + (err?.message || err));
+        }
+      });
+    }
 
     function normalizeFundCategory(f) {
-      if (!f) return 'tong_khoan';
+      if (!f) return '';
       return normalizeFundCategoryKey(
         f.category ?? f.fundCategory ?? f.fund_type ?? f.fundType ?? f.fund ?? f.quy ?? f.loai_quy ?? f.loaiQuy ?? f.ma_quy ?? f.maQuy ?? f.accountCode ?? '',
         f.desc ?? f.description ?? f.content ?? f.noi_dung ?? f.title ?? f.memo ?? ''
@@ -13463,7 +13945,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getFundCategoryMeta(catKey) {
-      return FUND_CATEGORIES.find(c => c.key === catKey) || FUND_CATEGORIES[0];
+      return FUND_CATEGORIES.find(c => c.key === catKey) || {
+        key: '', name: 'Chưa phân loại', shortName: 'Chưa phân loại', icon: '❔', purpose: '', color: 'amber',
+        badgeClass: 'bg-stone-100 text-stone-700 border-stone-300', accentBorder: 'border-l-4 border-l-stone-400',
+        code: '', tag: '', mode: 'periodic', order: 0
+      };
     }
 
     function extractFundYear(dateStr) {
@@ -13688,6 +14174,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const ySel = document.getElementById('fundStatYear');
       const ovEl = document.getElementById('fundStatOverview'), dtEl = document.getElementById('fundStatDetail');
       if (!ySel || !ovEl || !dtEl) return;
+      if (!FUND_CATEGORIES.length) { ovEl.innerHTML = ''; dtEl.innerHTML = ''; return; }
       const curYear = String(new Date().getFullYear());
       const years = getFundYears();
       const prev = ySel.value;
@@ -13698,36 +14185,41 @@ document.addEventListener('DOMContentLoaded', function () {
       const yearLabel = year === 'all' ? 'Tất cả các năm' : `Năm ${year}`;
       const fmtN = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
 
-      // 5 quỹ thu định kỳ + Quỹ Công đức tự nguyện (mục 6)
-      const FIVE_FUNDS = FUND_CATEGORIES.filter(c => c.key !== 'cong_duc');
-      const congDucMeta = FUND_CATEGORIES.find(c => c.key === 'cong_duc');
+      // Quỹ định kỳ (tính theo nam đinh) và quỹ tự nguyện (đếm số người) — lấy theo danh mục quỹ hiện có
+      const PERIODIC = FUND_CATEGORIES.filter(c => !isVoluntaryFund(c));
+      const VOLUNTARY = FUND_CATEGORIES.filter(isVoluntaryFund);
+      const emptyStat = () => ({ paid: new Map(), paidEligible: [], paidOthers: [], unmatched: [], ambiguous: [], totalThu: 0, records: 0 });
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt('fundStatTitle', `✅ Thống Kê Đã Nộp & Chưa Nộp (${FUND_CATEGORIES.length} Quỹ Dòng Họ)`);
+      setTxt('fundStatSubtitle', `${PERIODIC.length} quỹ định kỳ tính theo nam đinh còn sống trong phả đồ` + (VOLUNTARY.length ? `; ${VOLUNTARY.map(c => c.name).join(', ')} thống kê số người đã đóng góp theo từng năm.` : '.'));
 
-      // Tính số người đã công đức trong năm được chọn (cả nam đinh trong diện, thành viên khác trong phả đồ, và khách/người ngoài chưa khớp ID)
-      const countCongDucPeople = (statObj) => {
+      const countVolPeople = (statObj) => {
         if (!statObj) return 0;
         const memberCount = statObj.paid ? statObj.paid.size : (statObj.paidEligible.length + statObj.paidOthers.length);
         const extraPeople = (statObj.unmatched ? statObj.unmatched.length : 0) + (statObj.ambiguous ? statObj.ambiguous.length : 0);
         return memberCount + extraPeople;
       };
 
-      const oCongDuc = out['cong_duc'] || { paid: new Map(), paidEligible: [], paidOthers: [], unmatched: [], ambiguous: [], totalThu: 0, records: 0 };
-      const congDucPeopleCount = countCongDucPeople(oCongDuc);
-      const congDucPct = eligible.length ? Math.min(100, Math.round(congDucPeopleCount / eligible.length * 100)) : (congDucPeopleCount > 0 ? 100 : 0);
-
       // Các năm tính từ năm nay trở về trước có dữ liệu hoặc được thiết lập
       const yearsFromCurrent = years.filter(y => /^\d{4}$/.test(y) && Number(y) <= Number(curYear));
       if (!yearsFromCurrent.includes(curYear)) yearsFromCurrent.unshift(curYear);
-      const yearlyCongDucBreakdown = yearsFromCurrent.map(y => {
-        const stY = (y === year) ? oCongDuc : (computeFundPayStats(y).out['cong_duc'] || { paid: new Map(), paidEligible: [], paidOthers: [], unmatched: [], ambiguous: [], totalThu: 0, records: 0 });
-        return {
-          year: y,
-          people: countCongDucPeople(stY),
-          records: stY.records || 0,
-          totalThu: stY.totalThu || 0
-        };
+      const yearOut = {};
+      if (VOLUNTARY.length) yearsFromCurrent.forEach(y => { yearOut[y] = (y === year) ? out : computeFundPayStats(y).out; });
+
+      const volInfo = VOLUNTARY.map(meta => {
+        const o = out[meta.key] || emptyStat();
+        const people = countVolPeople(o);
+        const pct = eligible.length ? Math.min(100, Math.round(people / eligible.length * 100)) : (people > 0 ? 100 : 0);
+        const breakdown = yearsFromCurrent.map(y => {
+          const stY = (yearOut[y] && yearOut[y][meta.key]) || emptyStat();
+          return { year: y, people: countVolPeople(stY), records: stY.records || 0, totalThu: stY.totalThu || 0 };
+        });
+        return { meta, o, people, pct, breakdown };
       });
 
-      // ---- Bảng tổng quan nhanh 6 quỹ ----
+      const totalCollected = FUND_CATEGORIES.reduce((t, c) => t + ((out[c.key] && out[c.key].totalThu) || 0), 0);
+
+      // ---- Bảng tổng quan nhanh các quỹ ----
       ovEl.innerHTML = `
         <div class="overflow-x-auto rounded-xl border border-[#C59B27] shadow-xs">
           <table class="w-full text-left border-collapse text-xs">
@@ -13740,75 +14232,79 @@ document.addEventListener('DOMContentLoaded', function () {
               <th class="px-3 py-2.5 text-right whitespace-nowrap">Tiền đã thu (${yearLabel})</th>
             </tr></thead>
             <tbody class="divide-y divide-amber-200 bg-white">
-              ${FIVE_FUNDS.map((c, idx) => {
+              ${PERIODIC.map((c, idx) => {
                 const o = out[c.key];
                 const pct = eligible.length ? Math.round(o.paidEligible.length / eligible.length * 100) : 0;
                 return `<tr onclick="selectFundStat('${c.key}')" class="cursor-pointer hover:bg-amber-50 transition">
                   <td class="px-3 py-2 text-center font-bold text-stone-500">${idx + 1}</td>
-                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${c.icon} ${c.name}</td>
+                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${fundEsc(c.icon)} ${fundEsc(c.name)}</td>
                   <td class="px-3 py-2 text-center font-bold text-emerald-700">${o.paidEligible.length}</td>
                   <td class="px-3 py-2 text-center font-bold text-red-700">${o.unpaid.length}</td>
                   <td class="px-3 py-2 text-center font-semibold text-stone-700">${pct}%</td>
                   <td class="px-3 py-2 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(o.totalThu)}</td>
                 </tr>`;
               }).join('')}
-              ${congDucMeta ? `
-                <tr onclick="selectFundStat('cong_duc')" class="cursor-pointer hover:bg-amber-50 transition bg-amber-50/40">
-                  <td class="px-3 py-2 text-center font-bold text-stone-500">6</td>
-                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${congDucMeta.icon} ${congDucMeta.name} <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1">Tự nguyện</span></td>
-                  <td class="px-3 py-2 text-center font-bold text-emerald-700">${congDucPeopleCount}</td>
+              ${volInfo.map((v, i) => `
+                <tr onclick="selectFundStat('${v.meta.key}')" class="cursor-pointer hover:bg-amber-50 transition bg-amber-50/40">
+                  <td class="px-3 py-2 text-center font-bold text-stone-500">${PERIODIC.length + i + 1}</td>
+                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${fundEsc(v.meta.icon)} ${fundEsc(v.meta.name)} <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1">Tự nguyện</span></td>
+                  <td class="px-3 py-2 text-center font-bold text-emerald-700">${v.people}</td>
                   <td class="px-3 py-2 text-center font-semibold text-stone-400">—</td>
                   <td class="px-3 py-2 text-center font-semibold text-amber-800">Tự nguyện</td>
-                  <td class="px-3 py-2 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(oCongDuc.totalThu)}</td>
-                </tr>` : ''}
+                  <td class="px-3 py-2 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(v.o.totalThu)}</td>
+                </tr>`).join('')}
             </tbody>
+            <tfoot><tr class="bg-amber-100/80 border-t-2 border-[#C59B27]">
+              <td class="px-3 py-2.5" colspan="5"><span class="font-extrabold text-[#8B1E1E]">Tổng cộng ${FUND_CATEGORIES.length} quỹ (${yearLabel})</span></td>
+              <td class="px-3 py-2.5 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(totalCollected)}</td>
+            </tr></tfoot>
           </table>
         </div>
         <p class="text-[11px] text-stone-500 mt-1.5">Chạm vào từng quỹ để cuộn nhanh tới bảng chi tiết bên dưới. Tổng số nam đinh còn sống diện đóng quỹ định kỳ: <strong>${eligible.length}</strong> người.</p>`;
 
-      // ---- 5 bảng của 5 quỹ + Thẻ 6. 🙏 Quỹ Công đức — Năm ... ----
+      // ---- Thẻ chi tiết từng quỹ ----
       const extraAll = [];
-      FIVE_FUNDS.forEach(c => {
+      PERIODIC.forEach(c => {
         const o = out[c.key];
         o.ambiguous.forEach(x => extraAll.push({ cat: c, f: x.f, note: 'Trùng tên viết tắt: ' + x.mt.members.map(m => m.name).join(' / ') }));
         o.unmatched.forEach(x => extraAll.push({ cat: c, f: x.f, note: 'Không khớp được tên trong phả đồ' }));
         o.paidOthers.forEach(e => extraAll.push({ cat: c, f: { date: e.last, desc: e.m.name, amount: e.total }, note: 'Người nộp không thuộc diện thống kê (nữ / đã mất)' }));
       });
 
-      const congDucCardHtml = congDucMeta ? `
-        <div id="fundStatCard_cong_duc" class="rounded-2xl border border-[#C59B27] bg-gradient-to-r from-[#FFFDF9] via-[#FFF9EC] to-[#FDF4DE] p-4 shadow-sm space-y-2.5 transition hover:shadow-md">
+      const volCardsHtml = volInfo.map((v, i) => `
+        <div id="fundStatCard_${v.meta.key}" class="rounded-2xl border border-[#C59B27] bg-gradient-to-r from-[#FFFDF9] via-[#FFF9EC] to-[#FDF4DE] p-4 shadow-sm space-y-2.5 transition hover:shadow-md">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-[#8B1E1E] text-sm sm:text-base">6. ${congDucMeta.icon} ${congDucMeta.name} — ${yearLabel}</div>
-            <div class="text-xs sm:text-sm text-stone-700">Tiền đã thu: <strong class="text-emerald-700 font-extrabold">${fmtN(oCongDuc.totalThu)}</strong></div>
+            <div class="font-bold text-[#8B1E1E] text-sm sm:text-base">${PERIODIC.length + i + 1}. ${fundEsc(v.meta.icon)} ${fundEsc(v.meta.name)} — ${yearLabel}</div>
+            <div class="text-xs sm:text-sm text-stone-700">Tiền đã thu: <strong class="text-emerald-700 font-extrabold">${fmtN(v.o.totalThu)}</strong></div>
           </div>
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-stone-700 mb-1.5">
-              <span>Đã công đức: <strong class="text-emerald-700">${congDucPeopleCount}</strong> người (${oCongDuc.records || 0} lượt) • Hình thức: <strong class="text-amber-800">Tự nguyện (không tính chưa nộp)</strong></span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[#8B1E1E] font-bold">${congDucPeopleCount} người</span>
+              <span>Đã đóng góp: <strong class="text-emerald-700">${v.people}</strong> người (${v.o.records || 0} lượt) • Hình thức: <strong class="text-amber-800">Tự nguyện (không tính chưa nộp)</strong></span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[#8B1E1E] font-bold">${v.people} người</span>
             </div>
             <div class="h-2.5 rounded-full bg-stone-200/90 overflow-hidden border border-amber-200/70">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600 transition-all duration-300" style="width:${congDucPct}%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600 transition-all duration-300" style="width:${v.pct}%"></div>
             </div>
           </div>
-          ${yearlyCongDucBreakdown.length ? `
+          ${v.breakdown.length ? `
           <div class="pt-2 border-t border-amber-200/80 flex flex-wrap items-center gap-1.5 text-[11px]">
             <span class="font-bold text-stone-600 mr-1">📅 Theo từng năm (tính từ năm ${curYear}):</span>
-            ${yearlyCongDucBreakdown.map(item => `
+            ${v.breakdown.map(item => `
               <button type="button" onclick="document.getElementById('fundStatYear').value='${item.year}'; renderFundPayStats();"
                 class="px-2.5 py-1 rounded-lg border transition cursor-pointer ${String(year) === String(item.year) ? 'bg-[#8B1E1E] text-amber-100 border-[#8B1E1E] font-bold shadow-2xs' : 'bg-white/90 hover:bg-amber-100 text-stone-700 border-amber-300 font-semibold'}">
                 Năm ${item.year}: <strong class="${String(year) === String(item.year) ? 'text-amber-300' : 'text-emerald-700'}">${item.people}</strong> người (${Number(item.totalThu).toLocaleString('vi-VN')} đ)
               </button>
             `).join('')}
           </div>` : ''}
-        </div>` : '';
+        </div>`).join('');
 
-      dtEl.innerHTML = FIVE_FUNDS.map((meta, index) => {
+      dtEl.innerHTML = PERIODIC.map((meta, index) => {
         const o = out[meta.key];
         const pct = eligible.length ? Math.round(o.paidEligible.length / eligible.length * 100) : 0;
         return `
           <div id="fundStatCard_${meta.key}" class="rounded-2xl border border-[#C59B27] bg-gradient-to-r from-[#FFFDF9] via-[#FFF9EC] to-[#FDF4DE] p-4 shadow-sm space-y-2.5 transition hover:shadow-md">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="font-bold text-[#8B1E1E] text-sm sm:text-base">${index + 1}. ${meta.icon} ${meta.name} — ${yearLabel}</div>
+              <div class="font-bold text-[#8B1E1E] text-sm sm:text-base">${index + 1}. ${fundEsc(meta.icon)} ${fundEsc(meta.name)} — ${yearLabel}</div>
               <div class="text-xs sm:text-sm text-stone-700">Tiền đã thu: <strong class="text-emerald-700 font-extrabold">${fmtN(o.totalThu)}</strong></div>
             </div>
             <div>
@@ -13821,7 +14317,7 @@ document.addEventListener('DOMContentLoaded', function () {
               </div>
             </div>
           </div>`;
-      }).join('') + congDucCardHtml + (extraAll.length ? `
+      }).join('') + volCardsHtml + (extraAll.length ? `
         <details class="rounded-xl border border-amber-300 bg-amber-50/80">
           <summary class="px-3.5 py-2.5 text-xs font-bold text-amber-900 cursor-pointer">⚠️ Giao dịch chưa khớp được người nộp (${extraAll.length})</summary>
           <ul class="divide-y divide-amber-200 text-xs max-h-[220px] overflow-y-auto">
@@ -13831,6 +14327,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderFund() {
+      try { renderFundCategoryOptions(); } catch (e) {}
       if (!navigator.onLine || !fundDbOnline) {
         const waitBox = '<div class="p-6 text-center text-sm font-bold text-[#8B1E1E] bg-amber-50/80 border-t border-amber-200">⏳ Chờ kết nối với Database</div>';
         const waitRow = '<tr><td colspan="7" class="p-6 text-center text-sm font-bold text-[#8B1E1E] bg-amber-50/80">⏳ Chờ kết nối với Database</td></tr>';
@@ -13866,6 +14363,19 @@ document.addEventListener('DOMContentLoaded', function () {
         if (breakdownFoot) breakdownFoot.innerHTML = '';
         return;
       }
+      if (!FUND_CATEGORIES.length) {
+        const hint = (typeof isAdminUser === 'function' && isAdminUser()) ? '<div class="text-xs font-medium text-stone-600 mt-1">Bấm nút <b>“Loại quỹ”</b> ở phía trên để tạo quỹ đầu tiên.</div>' : '';
+        const msg = `<div class="p-6 text-center text-sm font-bold text-[#8B1E1E] bg-amber-50/80 border border-amber-200 rounded-2xl">Vui lòng tạo các quỹ của họ${hint}</div>`;
+        const msgRow = `<tr><td colspan="7" class="p-6 text-center text-sm font-bold text-[#8B1E1E] bg-amber-50/80">Vui lòng tạo các quỹ của họ</td></tr>`;
+        const setH = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+        setH('fundMasterKpi', msg); setH('fundSummaryCards', '');
+        setH('fundThuBody', msg); setH('fundChiBody', msg);
+        setH('fundThuSummary', ''); setH('fundChiSummary', '');
+        setH('fundStatOverview', ''); setH('fundStatDetail', '');
+        setH('fundBreakdownTableBody', msgRow); setH('fundBreakdownTableFoot', '');
+        const cnt = document.getElementById('fundLedgerCountBadge'); if (cnt) cnt.textContent = 'Chưa có quỹ nào';
+        return;
+      }
       try { loadFundClaims(); } catch (e) {}
       const fmt = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
       const allFunds = Array.isArray(state.funds) ? state.funds : [];
@@ -13879,10 +14389,12 @@ document.addEventListener('DOMContentLoaded', function () {
       allFunds.forEach(f => {
         const cat = normalizeFundCategory(f);
         const amt = parseFundAmount(f.amount);
+        const sc = statsByCat[cat];
+        if (!sc) return;   // khoản chưa phân loại vào quỹ nào
         if (f.type === 'thu') {
-          statsByCat[cat].thu += amt;
+          sc.thu += amt;
         } else {
-          statsByCat[cat].chi += amt;
+          sc.chi += amt;
         }
       });
 
@@ -13902,7 +14414,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="royal-border bg-gradient-to-r from-[#8B1E1E] via-[#741616] to-[#580E0E] text-amber-100 rounded-2xl p-5 shadow-md">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
               <div>
-                <div class="text-xs uppercase tracking-wider text-amber-200/90 font-semibold">Tổng Tồn Quỹ Toàn Dòng Họ (6 Quỹ)</div>
+                <div class="text-xs uppercase tracking-wider text-amber-200/90 font-semibold">Tổng Tồn Quỹ Toàn Dòng Họ (${FUND_CATEGORIES.length} Quỹ)</div>
                 <div class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${fmt(grandBalance)}</div>
                 <div class="text-[11px] text-amber-200/80 mt-1">Số dư thực tế hiện có tại thủ quỹ dòng họ</div>
               </div>
@@ -13923,8 +14435,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const activeCatFilter = (document.getElementById('filterFundCategory')?.value) || 'all';
       document.getElementById('fundSummaryCards').innerHTML = FUND_CATEGORIES.map(c => {
         const st = statsByCat[c.key];
-        const curYear = new Date().getFullYear();
-        const hasCamp = getCollectionCampaigns().some(x => x && x.category === c.key && String(x.year) === String(curYear));
+        const hasCamp = getCollectionCampaigns().some(x => x && x.category === c.key);
+        const isCongDuc = (c.key === 'cong_duc' || String(c.tag).toUpperCase() === 'CONGDUC');
         const isSelected = activeCatFilter === c.key;
         return `
           <div onclick="quickFilterFundCategory('${c.key}')" title="Nhấn để lọc sổ thu chi theo ${c.name}"
@@ -13943,8 +14455,8 @@ document.addEventListener('DOMContentLoaded', function () {
               </div>
             </div>
 
-            <!-- Nút nộp quỹ: chỉ hiện khi Admin đã tạo đợt thu của năm hiện tại; Quỹ Công đức luôn có nút riêng -->
-            ${c.key === 'cong_duc' ? `
+            <!-- Nút nộp quỹ: chỉ hiện khi Admin đã tạo đợt thu; quỹ có mã viết tắt CONGDUC có nút Công đức riêng -->
+            ${isCongDuc ? `
             <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-dashed border-amber-300">
               <button type="button" onclick="event.stopPropagation(); openCongDucModal()" class="btn-fund btn-fund-gold w-full px-1 py-2 text-[12px]">🙏 Công đức</button>
             </div>` : (hasCamp ? `
@@ -13953,7 +14465,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <button type="button" onclick="event.stopPropagation(); openPayFundModal('proxy','${c.key}')" class="btn-fund btn-fund-red px-1 py-2 text-[11px]">Nộp quỹ hộ</button>
             </div>` : `
             <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-dashed border-amber-300">
-              <div class="rounded-lg bg-stone-50 border border-amber-200/80 px-2 py-2 text-center text-[10.5px] leading-snug font-semibold text-stone-500">Chưa tạo quỹ thu của năm ${curYear}</div>
+              <div class="rounded-lg bg-stone-50 border border-amber-200/80 px-2 py-2 text-center text-[10.5px] leading-snug font-semibold text-stone-500">Chưa có đợt thu nào</div>
             </div>`)}
           </div>
         `;
@@ -14065,6 +14577,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function openFundModal(editId = null) {
       if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền ghi hoặc sửa sổ quỹ!');
+      if (!FUND_CATEGORIES.length) return alert('Vui lòng tạo các quỹ của họ trước (nút "Loại quỹ")!');
       const modalTitle = document.getElementById('fundModalTitle');
       const editInput = document.getElementById('fEditId');
       const catInput = document.getElementById('fCategory');
@@ -14087,7 +14600,7 @@ document.addEventListener('DOMContentLoaded', function () {
         modalTitle.textContent = 'Ghi Phiếu Thu / Chi Quỹ Họ';
         editInput.value = '';
         const currentFilterCat = document.getElementById('filterFundCategory')?.value;
-        catInput.value = (currentFilterCat && currentFilterCat !== 'all') ? currentFilterCat : 'tong_khoan';
+        catInput.value = (currentFilterCat && currentFilterCat !== 'all') ? currentFilterCat : (FUND_CATEGORIES[0] ? FUND_CATEGORIES[0].key : '');
         typeInput.value = 'thu';
         dateInput.value = new Date().toLocaleDateString('vi-VN');
         descInput.value = '';
@@ -14106,6 +14619,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const desc = document.getElementById('fDesc').value.trim();
       const amount = Number(document.getElementById('fAmount').value);
 
+      if (!category) return alert('Vui lòng tạo các quỹ của họ trước (nút "Loại quỹ")!');
       if (!desc || !amount || amount <= 0) return alert('Vui lòng nhập nội dung và số tiền hợp lệ!');
 
       if (editId) {
@@ -14148,6 +14662,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function exportFundExcel() {
+      if (!FUND_CATEGORIES.length) return alert('Vui lòng tạo các quỹ của họ trước khi xuất Excel!');
       if (!hasRegisteredAccountPermission(info => Boolean(info.isAdmin || info.canExportFundExcel))) {
         alert('Bạn không có quyền truy cập chức năng này');
         if (!authSession || !authSession.idToken) {
@@ -14192,7 +14707,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const thu = thuItems.reduce((t, f) => t + parseFundAmount(f.amount), 0);
           const chi = chiItems.reduce((t, f) => t + parseFundAmount(f.amount), 0);
           const thisYear = (statsByYear[curYear] || computeFundPayStats(curYear)).out[c.key];
-          const vol = c.key === 'cong_duc';
+          const vol = isVoluntaryFund(c);
           const camp = getCollectionCampaigns().find(x => x && x.category === c.key && String(x.year) === curYear);
           return {
             'STT': i + 1, 'Nguồn quỹ': c.name, 'Mã quỹ': FUND_TRANSFER_CODES[c.key] || '', 'Mục đích sử dụng': c.purpose,
@@ -14294,7 +14809,7 @@ document.addEventListener('DOMContentLoaded', function () {
               const dad = idx.byId.get(String(e.m.parentId));
               paidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': e.m.name, 'Đời': e.m.gen || '', 'Con ông': dad ? dad.name : '', 'Số lần nộp': e.count, 'Tổng tiền đã nộp (VNĐ)': e.total, 'Ngày nộp gần nhất': fmtDate(e.last) });
             });
-            if (c.key !== 'cong_duc') {
+            if (!isVoluntaryFund(c)) {
               o.unpaid.forEach(m => {
                 const dad = idx.byId.get(String(m.parentId));
                 unpaidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': m.name, 'Đời': m.gen || '', 'Con ông': dad ? dad.name : '', 'Tình trạng': 'Chưa nộp' });
@@ -17431,11 +17946,102 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   </script>
 
+  <!-- MODAL QUẢN LÝ LOẠI QUỸ (Thêm - Sửa - Xóa) — chỉ Admin -->
+  <div id="fundCategoryModal" onclick="if(event.target===this) closeModal('fundCategoryModal')" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-3 z-50">
+    <div class="bg-[#FFFDF9] border-2 border-[#C59B27] rounded-2xl w-full overflow-hidden shadow-2xl" style="max-width:560px;max-height:92vh;display:flex;flex-direction:column">
+      <div class="royal-header-bg text-amber-100 px-3.5 py-2.5 flex items-center justify-between border-b border-[#C59B27]">
+        <h4 class="font-serif-vn font-bold text-sm">🗂️ Quản lý Loại Quỹ</h4>
+        <button type="button" onclick="closeModal('fundCategoryModal')" class="text-amber-200 hover:text-white font-bold text-base leading-none px-1 cursor-pointer">✕</button>
+      </div>
+      <div class="p-3.5 space-y-3 text-xs" style="overflow-y:auto">
+        <div id="fcList" class="space-y-1.5"></div>
+        <div class="border-t border-amber-200 pt-3 space-y-2.5">
+          <div id="fcFormTitle" class="font-bold text-[#8B1E1E] text-sm">➕ Thêm loại quỹ mới</div>
+          <input type="hidden" id="fcEditKey" value="">
+          <div>
+            <label for="fcName" class="block font-bold text-stone-700 mb-1">Tên loại quỹ *</label>
+            <input id="fcName" type="text" maxlength="60" oninput="onFundNameInput()" placeholder="VD: Quỹ Từ thiện" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-900">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="fcIcon" class="block font-bold text-stone-700 mb-1">Biểu tượng</label>
+              <input id="fcIcon" type="text" maxlength="8" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white text-stone-900">
+            </div>
+            <div>
+              <label for="fcColor" class="block font-bold text-stone-700 mb-1">Màu hiển thị</label>
+              <select id="fcColor" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-800"></select>
+            </div>
+          </div>
+          <div id="fcIconPick" class="flex flex-wrap gap-0.5"></div>
+          <div>
+            <label for="fcPurpose" class="block font-bold text-stone-700 mb-1">Mục đích sử dụng</label>
+            <input id="fcPurpose" type="text" maxlength="160" placeholder="VD: Hỗ trợ hoàn cảnh khó khăn trong dòng họ" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white text-stone-900">
+          </div>
+          <div>
+            <label for="fcMode" class="block font-bold text-stone-700 mb-1">Hình thức thu</label>
+            <select id="fcMode" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-800">
+              <option value="periodic">Định kỳ (tính theo nam đinh)</option>
+              <option value="voluntary">Tự nguyện (đếm số người)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fcTag" class="block font-bold text-stone-700 mb-1">Mã quỹ <span class="font-normal text-stone-400">(viết tắt, tự sinh từ tên)</span></label>
+            <input id="fcTag" type="text" maxlength="10" oninput="this.dataset.manual='1'" placeholder="VD: TK" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-mono font-bold uppercase text-stone-900">
+          </div>
+          <input type="hidden" id="fcCode" value="">
+          <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            Lưu tại <code class="font-mono font-bold">ngodinh_portal/fundCategories</code>. Quỹ đã có giao dịch hoặc đợt thu thì không thể xóa. Mã quỹ chính là chữ cái đầu của tên quỹ (VD Tông khoản → TK), tự sinh khi bạn gõ tên; Admin vẫn sửa được. Mã này được gắn vào nội dung chuyển khoản để nhận diện khoản thu.
+          </p>
+          <div class="flex justify-end gap-2">
+            <button id="btnCancelEditFundCategory" type="button" onclick="resetFundCategoryForm()" class="hidden px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 font-semibold cursor-pointer">Hủy sửa</button>
+            <button id="btnSaveFundCategory" type="button" onclick="saveFundCategoryForm()" class="px-3.5 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 font-bold border border-[#C59B27] shadow cursor-pointer">💾 Thêm loại quỹ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH SỐ TÀI KHOẢN NGÂN HÀNG QUỸ (Dành riêng cho Admin Trưởng họ) -->
+  <div id="bankSettingsModal" onclick="if(event.target===this) closeModal('bankSettingsModal')" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-3 z-50">
+    <div class="bg-[#FFFDF9] border-2 border-[#C59B27] rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+      <div class="royal-header-bg text-amber-100 px-3.5 py-2.5 flex items-center justify-between border-b border-[#C59B27]">
+        <h4 class="font-serif-vn font-bold text-sm">🏦 Cấu hình Số Tài Khoản Quỹ</h4>
+        <button type="button" onclick="closeModal('bankSettingsModal')" class="text-amber-200 hover:text-white font-bold text-base leading-none px-1 cursor-pointer">✕</button>
+      </div>
+      <div class="p-3.5 space-y-2.5 text-xs">
+        <div>
+          <label class="block font-bold text-stone-700 mb-1">Ngân hàng nhận quỹ</label>
+          <input type="hidden" id="bsBankCode" value="MB">
+          <div class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 font-semibold text-stone-800 flex items-center justify-between gap-2" style="background:#f5f5f4">
+            <span>MBBank (Ngân hàng Quân Đội)</span>
+            <span class="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-full px-2 py-0.5 whitespace-nowrap">🔒 Cố định</span>
+          </div>
+        </div>
+        <div>
+          <label for="bsAccount" class="block font-bold text-stone-700 mb-1">Số tài khoản MB Bank (STK) *</label>
+          <input id="bsAccount" type="text" inputmode="numeric" maxlength="20" placeholder="VD: 0002050716866" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-mono font-bold text-stone-900">
+        </div>
+        <div>
+          <label for="bsOwnerDisplay" class="block font-bold text-stone-700 mb-1">Tên chủ tài khoản (STK) *</label>
+          <input id="bsOwnerDisplay" type="text" maxlength="80" placeholder="VD: Ngô Đông Dương" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-900">
+          <div class="text-[10.5px] text-stone-500 mt-0.5">Hệ thống tự tạo bản không dấu IN HOA để gắn vào mã VietQR.</div>
+        </div>
+        <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+          Ngân hàng nhận quỹ cố định là <b>MB Bank</b>; Admin nhập số tài khoản và tên chủ tài khoản (chưa nhập thì người dùng chưa nộp quỹ được). Lưu tại <code class="font-mono font-bold">ngodinh_portal/bankConfig</code> trên Firebase và áp dụng cho toàn bộ VietQR, Nộp quỹ, Công đức.
+        </p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-amber-200">
+          <button type="button" onclick="closeModal('bankSettingsModal')" class="px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 font-semibold cursor-pointer">Hủy</button>
+          <button id="btnSaveBankSettings" type="button" onclick="saveBankSettings()" class="px-3.5 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 font-bold border border-[#C59B27] shadow cursor-pointer">💾 Lưu lên Firebase</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TẠO & QUẢN LÝ ĐỢT THU (Dành riêng cho Admin Trưởng họ — Tạo, Sửa, Xóa mã VietQR Code) -->
   <div id="createCampaignModal" onclick="if(event.target===this) closeModal('createCampaignModal')" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-2 sm:p-4 z-50">
     <div class="bg-[#FFFDF9] border-2 border-[#C59B27] rounded-2xl max-w-sm w-full max-h-[88vh] overflow-y-auto shadow-2xl">
       <div class="royal-header-bg text-amber-100 px-3 py-2 flex items-center justify-between border-b border-[#C59B27] sticky top-0 z-10">
-        <h4 id="ccModalTitle" class="font-serif-vn font-bold text-sm">📲 Tạo Đợt Thu Mới (VietQR)</h4>
+        <h4 id="ccModalTitle" class="font-serif-vn font-bold text-sm">📲 Tạo & QL Đợt Thu</h4>
         <button type="button" onclick="closeModal('createCampaignModal')" class="text-amber-200 hover:text-white font-bold text-base leading-none px-1 cursor-pointer">✕</button>
       </div>
       <div class="p-3 space-y-2.5 text-xs">
@@ -17445,6 +18051,7 @@ document.addEventListener('DOMContentLoaded', function () {
           <button type="button" onclick="resetCreateCampaignForm()" class="underline font-bold text-[#8B1E1E] cursor-pointer">Hủy sửa</button>
         </div>
 
+        <div id="ccNoFund" class="hidden text-center text-xs font-bold text-[#8B1E1E] bg-amber-50 border border-dashed border-amber-300 rounded-lg px-2 py-2">Vui lòng tạo các quỹ của họ (nút “Loại quỹ”) trước khi tạo đợt thu.</div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label for="ccYear" class="block text-[11px] font-bold text-stone-700 mb-0.5">1. Năm thu *</label>
@@ -17460,21 +18067,17 @@ document.addEventListener('DOMContentLoaded', function () {
           <select id="ccFund" onchange="updateCreateCampaignPreview()" class="w-full border border-amber-300 rounded-lg px-2 py-1.5 text-xs bg-white font-semibold text-stone-800"></select>
         </div>
 
-        <div class="rounded-xl border border-amber-300 bg-amber-50/90 p-2.5 flex items-center gap-2.5">
-          <img id="ccPreviewQrImg" alt="Xem trước VietQR" class="w-20 h-20 sm:w-24 sm:h-24 rounded-lg border border-amber-300 bg-white object-contain shrink-0 shadow-xs">
-          <div class="min-w-0 flex-1 space-y-0.5 text-[11px] leading-snug">
-            <div class="font-bold text-[#8B1E1E] uppercase tracking-wide text-[10px]">Xem trước mã VietQR</div>
-            <p class="truncate"><strong>Mã quỹ:</strong> <span id="ccPreviewCode" class="font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.2 rounded"></span></p>
-            <p class="break-words"><strong>Nội dung:</strong> <span id="ccPreviewContent" class="font-mono font-bold text-stone-900"></span></p>
-            <p><strong>Số tiền:</strong> <span id="ccPreviewAmount" class="font-bold text-emerald-700"></span></p>
-            <p class="text-[10px] text-stone-500 truncate">MBBank • 0002050716866</p>
-          </div>
+        <div class="rounded-xl border border-amber-300 bg-amber-50/90 p-2.5 text-[11px] leading-snug space-y-0.5">
+          <div class="font-bold text-[#8B1E1E] uppercase tracking-wide text-[10px]">Thông tin đợt thu</div>
+          <p><strong>Quỹ:</strong> <span id="ccPreviewFund" class="font-bold text-stone-900"></span></p>
+          <p><strong>Mã quỹ:</strong> <span id="ccPreviewCode" class="font-mono font-bold text-emerald-800 bg-emerald-100 px-1.5 rounded"></span></p>
+          <p><strong>Số tiền mỗi lần nộp:</strong> <span id="ccPreviewAmount" class="font-bold text-emerald-700"></span></p>
         </div>
 
         <div class="flex justify-end gap-1.5 pt-1.5 border-t border-amber-200">
           <button type="button" onclick="closeModal('createCampaignModal')" class="px-3 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-[11px] font-semibold cursor-pointer">Đóng</button>
           <button id="btnSubmitCreateCampaign" type="button" onclick="saveCollectionCampaign()" class="px-3 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-[11px] font-bold border border-[#C59B27] shadow transition cursor-pointer">
-            📲 Tạo mã VietQR
+            ➕ Tạo đợt thu
           </button>
         </div>
 
@@ -17509,10 +18112,10 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
         <div class="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-1 text-xs">
           <div class="font-bold text-[#8B1E1E] uppercase tracking-wide">Thông tin chuyển khoản</div>
-          <p><strong>Ngân hàng:</strong> MBBank</p>
-          <p><strong>Số tài khoản:</strong> <span class="font-mono font-bold text-base text-stone-900">0002050716866</span>
-            <button type="button" onclick="copyFundAccount('0002050716866')" class="ml-1 px-2 py-0.5 rounded border border-[#C59B27] bg-white text-[11px] font-semibold cursor-pointer">Sao chép</button></p>
-          <p><strong>Người nhận:</strong> Ngô Đông Dương</p>
+          <p><strong>Ngân hàng:</strong> <span id="cdBankName">MBBank</span></p>
+          <p><strong>Số tài khoản:</strong> <span id="cdBankAcc" class="font-mono font-bold text-base text-stone-900">Chưa cập nhật</span>
+            <button type="button" onclick="copyFundAccount()" class="ml-1 px-2 py-0.5 rounded border border-[#C59B27] bg-white text-[11px] font-semibold cursor-pointer">Sao chép</button></p>
+          <p><strong>Người nhận:</strong> <span id="cdBankOwner"></span></p>
           <p><strong>Nội dung CK:</strong> <span id="cdContent" class="font-semibold text-stone-900">CONGDUC</span></p>
         </div>
         <div class="text-center">
@@ -17595,7 +18198,7 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="pf-body space-y-1.5 text-[11px]">
         <div>
-          <label for="pfCampaignSelect" class="block text-[10px] font-bold text-[#8B1E1E] mb-0.5 leading-tight">Đợt thu</label>
+          <label for="pfCampaignSelect" class="block text-[10px] font-bold text-[#8B1E1E] mb-0.5 leading-tight">Chọn đợt thu <span class="font-normal text-stone-500">(do Ban quản lý tạo)</span></label>
           <select id="pfCampaignSelect" onchange="onPayCampaignChange()" class="pf-ctrl w-full border border-[#C59B27] rounded-lg bg-amber-50/60 font-semibold text-stone-900"></select>
         </div>
         <div>
@@ -17616,8 +18219,8 @@ document.addEventListener('DOMContentLoaded', function () {
         </div>
         <div class="rounded-lg border border-amber-300 bg-amber-50/90 px-2 py-1 space-y-1 text-[10.5px] leading-snug">
           <div class="flex items-start justify-between gap-1.5">
-            <span class="text-stone-700 min-w-0 flex-1 break-words"><strong>MBBank:</strong> <span class="font-mono font-bold text-stone-900">0002050716866</span> • Ngô Đông Dương</span>
-            <button type="button" onclick="copyFundAccount('0002050716866')" class="pf-mini-btn shrink-0 rounded border border-[#C59B27] bg-white font-semibold text-[#8B1E1E] cursor-pointer">Sao chép STK</button>
+            <span class="text-stone-700 min-w-0 flex-1 break-words"><strong id="pfBankName">MBBank:</strong> <span id="pfBankAcc" class="font-mono font-bold text-stone-900">Chưa cập nhật</span> • <span id="pfBankOwner"></span></span>
+            <button type="button" onclick="copyFundAccount()" class="pf-mini-btn shrink-0 rounded border border-[#C59B27] bg-white font-semibold text-[#8B1E1E] cursor-pointer">Sao chép STK</button>
           </div>
           <div id="pfAmountRow" class="hidden flex items-center justify-between gap-1.5">
             <span class="text-stone-700 break-words"><strong>Số tiền:</strong> <span id="pfAmountVal" class="font-bold text-emerald-700"></span></span>
