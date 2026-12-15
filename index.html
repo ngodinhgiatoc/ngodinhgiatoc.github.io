@@ -4129,6 +4129,38 @@ document.addEventListener('DOMContentLoaded', function () {
       #memberDetailPanel.dp-slide { animation-delay: .22s !important; }
     }
   </style>
+  <style id="nd-busy-pause">
+    /* Đang chuyển cảnh (chạm thẻ -> mờ -> trượt -> rõ): TẠM DỪNG mọi hiệu ứng LED/đường nối để máy rảnh tay, chuyển cảnh mượt */
+    html.nd-busy svg.tree-lines .rg,
+    html.nd-busy svg.tree-lines path.rt,
+    html.nd-busy .led-ring, html.nd-busy .led-ring::before, html.nd-busy .led-glow,
+    html.nd-busy #familyTreeContainer .member-node-card,
+    html.nd-busy #familyTreeContainer .member-node-card::before,
+    html.nd-busy #familyTreeContainer .member-node-card::after { animation-play-state: paused !important; }
+  </style>
+  <style id="header-tagline-mobile">
+    /* === ĐIỆN THOẠI: khẩu hiệu nằm hàng riêng ở TRÊN CÙNG header (phía trên nút Đăng nhập), chữ to hơn một chút === */
+    @media (max-width: 639px) {
+      header.royal-header-bg { padding-top: 23px !important; }
+      /* bỏ các "hộp định vị" trung gian để khẩu hiệu căn theo cả bề ngang header */
+      header.royal-header-bg #headerMainRow,
+      header.royal-header-bg #headerBrandWrap,
+      header.royal-header-bg #headerBrandWrap > div:last-child { position: static !important; }
+      header.royal-header-bg #headerBrandWrap { overflow: visible !important; }
+      header.royal-header-bg #headerTaglineText {
+        position: absolute !important;
+        top: 5px !important; left: 76px !important; right: 12px !important;   /* dự phòng; JS đo lại theo chữ "DÒNG HỌ NGÔ ĐÌNH" và nút Đăng nhập */
+        width: auto !important; max-width: none !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+        font-size: min(3.3vw, 13px) !important;   /* dự phòng; JS tự co dãn cho vừa khít */
+        line-height: 1.25 !important;
+        letter-spacing: 0 !important;
+        z-index: 60 !important;
+        pointer-events: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
@@ -14471,7 +14503,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (refreshDebounce) clearTimeout(refreshDebounce);
         refreshDebounce = setTimeout(() => {
           refreshFundsRealtimeNow(true);
-        }, 220);
+        }, 500);
       };
 
       // Mở kết nối SSE (EventSource) tới các node quỹ và fundPaymentSeq để nhận sự kiện ngay tức thì khi Termux ghi xong
@@ -21853,13 +21885,15 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       return veil;
     }
-    function lift() { if (veil) { veil.style.transition = 'opacity .65s cubic-bezier(.4,0,.2,1)'; veil.style.opacity = '0'; } }
+    function busy(on) { document.documentElement.classList.toggle('nd-busy', !!on); }
+    function lift() { busy(false); if (veil) { veil.style.transition = 'opacity .5s cubic-bezier(.4,0,.2,1)'; veil.style.opacity = '0'; } }
     function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     window.scrollToMemberDetail = function () {
       if (!mobile()) return _origScrollDetail && _origScrollDetail.apply(this, arguments);
       var box = document.getElementById('memberDetailBox'); if (!box) return;
       var my = ++seqToken; token++;
-      var v = getVeil(); v.style.transition = 'opacity .22s ease-out'; v.style.opacity = '.88';   // 1) mờ nhanh gọn
+      busy(true);                                                    // dừng mọi hiệu ứng đang chạy
+      var v = getVeil(); v.style.transition = 'opacity .5s ease-out'; v.style.opacity = '.88';   // 1) mờ dần trong 0.5s
       setTimeout(function () {
         if (my !== seqToken) return;
         var y0 = window.pageYOffset;
@@ -21871,7 +21905,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // 2) trượt từ từ xuống, ĐỒNG THỜI rõ dần; tới đích thì sáng hoàn toàn (cùng thời lượng)
         var DURS = 800;
         v.style.transition = 'opacity ' + DURS + 'ms cubic-bezier(.3,0,.2,1)'; v.style.opacity = '0';
-        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, DURS, function () { v.style.transition = 'none'; v.style.opacity = '0'; }, easeIO);
+        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, DURS, function () { busy(false); v.style.transition = 'none'; v.style.opacity = '0'; }, easeIO);
       }, 250);
     };
   })();
@@ -21887,6 +21921,50 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
   })();
+})();
+</script>
+<script id="tagline-fit-js">
+(function () {
+  // Điện thoại: khẩu hiệu có mép trái = mép trái chữ "DÒNG HỌ NGÔ ĐÌNH", mép phải = mép phải nút Đăng nhập;
+  // cỡ chữ tự co dãn theo bề rộng thật của máy để luôn vừa MỘT dòng.
+  var raf = 0;
+  function fit() {
+    var t = document.getElementById('headerTaglineText');
+    var hdr = document.querySelector('header.royal-header-bg');
+    var h1 = hdr && hdr.querySelector('h1.red-gold-metallic-title');
+    var ctrl = document.getElementById('headerControlsWrap');
+    if (!t || !hdr || !h1 || !ctrl) return;
+    var props = ['left', 'right', 'font-size', 'width'];
+    if (window.innerWidth >= 640) { props.forEach(function (p) { t.style.removeProperty(p); }); return; }
+    var hb = hdr.getBoundingClientRect();
+    var left = h1.getBoundingClientRect().left - hb.left;
+    var right = hb.right - ctrl.getBoundingClientRect().right;
+    var avail = hb.width - left - right;
+    if (!(avail > 40)) return;
+    t.style.setProperty('left', left.toFixed(1) + 'px', 'important');
+    t.style.setProperty('right', right.toFixed(1) + 'px', 'important');
+    // đo bề rộng tự nhiên ở cỡ chữ mẫu rồi tính cỡ chữ vừa khít
+    t.style.setProperty('font-size', '20px', 'important');
+    t.style.setProperty('width', 'max-content', 'important');
+    var natural = t.getBoundingClientRect().width;
+    t.style.removeProperty('width');
+    if (!(natural > 0)) return;
+    var fs = Math.max(8, Math.min(17, 20 * avail / natural * 0.995));
+    t.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');
+  }
+  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
+  window.addEventListener('resize', schedule);
+  window.addEventListener('orientationchange', schedule);
+  window.addEventListener('load', schedule);
+  document.addEventListener('DOMContentLoaded', schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  if (window.ResizeObserver) {
+    var hdr = document.querySelector('header.royal-header-bg');
+    if (hdr) new ResizeObserver(schedule).observe(hdr);
+    var c = document.getElementById('headerControlsWrap');
+    if (c) new ResizeObserver(schedule).observe(c);
+  }
+  schedule();
 })();
 </script>
 </body>
