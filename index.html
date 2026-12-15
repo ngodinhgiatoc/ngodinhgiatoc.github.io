@@ -4103,18 +4103,20 @@ document.addEventListener('DOMContentLoaded', function () {
     .led-ring.now, .led-glow.now { transition: none; opacity: 1; }
     .led-ring.off, .led-glow.off { opacity: 0; transition: opacity .35s ease; }
 
-    /* --- LED RGB quay chậm (6s/vòng), chỉ transform --- */
-    .led-ring.main::before { animation: ledSpin 6s linear infinite; will-change: transform; }
-    .led-ring.sib::before  { animation: ledSpin 5s linear infinite; }
-
-    /* --- Bố / con (đỏ): nhấp nháy ở ::before / ::after để vòng chính chỉ làm nhiệm vụ hiện dần --- */
-    .led-ring.red { animation: none; box-shadow: none; }
-    .led-ring.red::before { display: block; content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-      width: auto; height: auto; margin: 0; border-radius: inherit; background: none; transform: none;
-      box-shadow: 0 0 0 3.5px #ff1f1f; animation: ledBlink 3.4s ease-in-out infinite; }
-    .led-glow.red { animation: none; box-shadow: none; }
-    .led-glow.red::after { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: inherit;
-      box-shadow: 0 0 14px 3px rgba(255,31,31,.7); animation: ledBlink 3.4s ease-in-out infinite; }
+    /* --- VIỀN LED ĐỨT ĐOẠN (to, dễ thấy): chung một kiểu cho người được chọn, cha, con, anh chị em ---
+       Chỉ khác màu: RGB (người được chọn) / đỏ (cha, con) / xanh lá (anh chị em).
+       Các đoạn chạy chậm ~10 khung hình/giây (steps) nên nhẹ máy. */
+    @keyframes ledDash { to { stroke-dashoffset: -9; } }
+    .led-ring.main, .led-ring.red, .led-ring.sib {
+      inset: -7px; border-radius: 21px; padding: 0; overflow: visible; background: none !important;
+      -webkit-mask: none; mask: none; box-shadow: none !important; animation: none !important; }
+    .led-ring.main::before, .led-ring.red::before, .led-ring.sib::before { display: none !important; }
+    .led-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none; }
+    .led-svg rect { fill: none; stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 5 4;
+      animation: ledDash 3.6s steps(36) infinite; }
+    .led-ring.red .led-svg rect { stroke: #ff1f1f; }
+    .led-ring.sib .led-svg rect { stroke: #39ff14; }
+    .led-glow.red { animation: none; box-shadow: 0 0 12px 2px rgba(255,31,31,.55); }
 
     /* --- Đường nối: hiện dần, màu RGB cố định theo từng đoạn (không đổi màu liên tục), chạy chậm theo bước --- */
     svg.tree-lines path.rt { opacity: 0; transition: opacity 1.2s ease; }
@@ -4122,8 +4124,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* --- Đang trượt trang: đứng yên mọi hiệu ứng lặp để trình duyệt chỉ còn việc cuộn --- */
     html.is-gliding { overflow-anchor: none; }
-    html.is-gliding .led-ring::before,
-    html.is-gliding .led-glow::after,
+    html.is-gliding .led-svg rect,
     html.is-gliding svg.tree-lines path.rt { animation-play-state: paused !important; }
 
     /* --- Khung thông tin chi tiết: trượt xuống chậm dần (transform + opacity, GPU) --- */
@@ -4143,14 +4144,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
       .tree-layout .tree-node { transition: transform 1.1s cubic-bezier(.16,1,.3,1) !important; }
-      /* Anh chị em trên điện thoại: viền xanh huỳnh quang, nhấp nháy ở ::before */
-      .led-ring.sib { animation: none; box-shadow: none; }
-      .led-ring.sib::before { display: block; content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-        width: auto; height: auto; margin: 0; border-radius: inherit; background: none; transform: none;
-        box-shadow: 0 0 0 3px #39ff14, 0 0 10px 2px rgba(57,255,20,.75); animation: ledBlink 3.6s ease-in-out infinite; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .led-ring::before, .led-glow::after, svg.tree-lines path.rt.rt-on,
+      .led-svg rect, svg.tree-lines path.rt.rt-on,
       #memberDetailPanel.md-slide, #memberDetailBox.flash-detail::after { animation: none !important; }
       .led-ring, .led-glow, svg.tree-lines path.rt { transition: none; }
     }
@@ -21759,11 +21755,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     lit(all, 380, animate);
   }
+  var NS = 'http://www.w3.org/2000/svg', gid = 0;
+  function dashSvg(kind) {                                    // viền đứt đoạn: 1 hình chữ nhật SVG, chạy bằng stroke-dashoffset
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'led-svg');
+    var rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', '0'); rect.setAttribute('y', '0'); rect.setAttribute('width', '100%'); rect.setAttribute('height', '100%');
+    rect.setAttribute('rx', '21'); rect.setAttribute('ry', '21'); rect.setAttribute('pathLength', '100');
+    if (kind === 'main') {                                    // người được chọn: dải màu RGB
+      var id = 'ledGrad' + (++gid), defs = document.createElementNS(NS, 'defs'), g = document.createElementNS(NS, 'linearGradient');
+      g.setAttribute('id', id); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
+      ['#ff0040', '#ff9500', '#ffee00', '#00ff6a', '#00d5ff', '#3d5afe', '#d500f9', '#ff0040'].forEach(function (c, i, a) {
+        var st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', (i / (a.length - 1)).toFixed(3)); st.setAttribute('stop-color', c); g.appendChild(st);
+      });
+      defs.appendChild(g); svg.appendChild(defs); rect.setAttribute('stroke', 'url(#' + id + ')');
+    }
+    svg.appendChild(rect); return svg;
+  }
   function add(node, kind, glow, animate) {
     if (!node) return;
     var card = node.querySelector('.member-node-card'), els = [];
     if (glow && card) { var g = document.createElement('div'); g.className = 'led-glow ' + kind; node.insertBefore(g, card); els.push(g); }
-    var r = document.createElement('div'); r.className = 'led-ring ' + kind; node.appendChild(r); els.push(r);
+    var r = document.createElement('div'); r.className = 'led-ring ' + kind; r.appendChild(dashSvg(kind)); node.appendChild(r); els.push(r);
     if (animate) {
       // đợi trình duyệt tính xong kiểu ban đầu (trong suốt) rồi mới bật => hiện dần thật sự, không "bật cái đùng"
       requestAnimationFrame(function () { requestAnimationFrame(function () { els.forEach(function (e) { e.classList.add('on'); }); }); });
