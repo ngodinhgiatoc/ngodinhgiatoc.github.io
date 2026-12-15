@@ -345,7 +345,7 @@
       position: absolute;
       top: 0;
       right: 50%;
-      border-top: 3.5px solid #8B1E1E;
+      border-top: 5px solid #8B1E1E;
       width: calc(50% + 2px);
       height: 28px;
       box-sizing: border-box;
@@ -353,7 +353,7 @@
     .tree li::after {
       right: auto;
       left: 50%;
-      border-left: 3.5px solid #8B1E1E;
+      border-left: 5px solid #8B1E1E;
       transform: translateX(-1.75px);
     }
     .tree li:only-child {
@@ -366,7 +366,7 @@
       border: 0 none;
     }
     .tree li:last-child::before {
-      border-right: 3.5px solid #8B1E1E;
+      border-right: 5px solid #8B1E1E;
       border-radius: 0 8px 0 0;
     }
     .tree li:first-child::after {
@@ -377,7 +377,7 @@
       position: absolute;
       top: 0;
       left: 50%;
-      border-left: 3.5px solid #8B1E1E;
+      border-left: 5px solid #8B1E1E;
       transform: translateX(-1.75px);
       width: 0;
       height: 28px;
@@ -9453,69 +9453,112 @@ document.addEventListener('DOMContentLoaded', function () {
       const shift = PAD - minX;
       levels.forEach(lv => lv.forEach(g => { g.nodes.forEach(n => { n.cx += shift; }); g.first += shift; g.last += shift; }));
 
-      // Chiều cao từng hàng + đường nối phân màu theo từng Cành
-      const metaMapForPaths = buildGenealogyMetaMap();
-      const getBranchForLine = (memberObj) => {
-        if (!memberObj) return 0;
-        const mt = metaMapForPaths.get(String(memberObj.id));
-        if (!mt || mt.isMainTrunk) return 0;
-        return (mt.branch >= 1 && mt.branch <= 4) ? mt.branch : 0;
-      };
+      // Bảng 10 màu tương phản cao (tối thiểu 7 màu cơ bản: Đỏ son, Xanh coban, Xanh lá đậm, Tím đậm, Cam cháy, Xanh cổ vịt, Nâu đỏ, Đen than, Xanh chàm, Hồng cánh sen đậm)
+      const HIGH_CONTRAST_LINE_PALETTE = [
+        '#DC2626', // 0: Đỏ tươi đậm (Red)
+        '#1D4ED8', // 1: Xanh dương đậm (Cobalt Blue)
+        '#15803D', // 2: Xanh lá đậm (Forest Green)
+        '#7E22CE', // 3: Tím đậm (Royal Purple)
+        '#EA580C', // 4: Cam đậm (Burnt Orange)
+        '#0F766E', // 5: Xanh cổ vịt đậm (Deep Teal)
+        '#BE123C', // 6: Đỏ hồng đậm (Crimson Rose)
+        '#3730A3', // 7: Xanh chàm đậm (Indigo)
+        '#854D0E', // 8: Nâu vàng đất đậm (Ochre Brown)
+        '#1E293B'  // 9: Xanh đen than (Slate Black)
+      ];
+
       // Chiều cao mỗi hàng = thẻ cao nhất của hàng đó (mọi thẻ cùng hàng cao bằng nhau)
       const rowH = levels.map(lv => Math.max(H, ...lv.flatMap(g => g.nodes.map(n => heightOf(n.m)))));
       const rowTop = [PAD];
       const paths = [];
-      const branchPaths = { 0: [], 1: [], 2: [], 3: [], 4: [] };
+      const coloredPaths = HIGH_CONTRAST_LINE_PALETTE.map(() => []);
       const placed = [];
       levels[0][0].nodes.forEach(n => placed.push({ m: n.m, cx: n.cx, top: rowTop[0], level: 0, h: rowH[0] }));
 
       for (let r = 1; r < levels.length; r++) {
+        // Sắp xếp các nhóm (cha -> đàn con) từ trái sang phải để tô màu tuần tự không bao giờ trùng màu liền kề
         const groups = levels[r].map(g => {
           const bc = (g.first + g.last) / 2;
           const d = bc - g.parent.cx;
-          return { g, bc, dir: Math.abs(d) < 1 ? 0 : (d > 0 ? 1 : -1) };
-        });
+          return { g, bc, dir: Math.abs(d) < 1 ? 0 : (d > 0 ? 1 : -1), colorIdx: 0 };
+        }).sort((a, b) => a.g.parent.cx - b.g.parent.cx || a.bc - b.bc);
+
         const right = groups.filter(x => x.dir === 1);
         const left = groups.filter(x => x.dir === -1);
         const tracks = Math.max(right.length, left.length);
         const y0 = rowTop[r - 1] + rowH[r - 1];
-        const gapH = 46 + tracks * TREE_TRACK_STEP;
+        const TRACK_GAP = Math.max(TREE_TRACK_STEP, 9);
+        const gapH = 50 + tracks * TRACK_GAP;
         const y1 = y0 + gapH;
-        const busY = y1 - 20;
-        const base = y0 + 14;
+        const busY = y1 - 22;
+        const base = y0 + 15;
         rowTop[r] = y1;
 
-        right.forEach((x, j) => { x.ty = base + (right.length - 1 - j) * TREE_TRACK_STEP; });
-        left.forEach((x, j) => { x.ty = base + j * TREE_TRACK_STEP; });
+        right.forEach((x, j) => { x.ty = base + (right.length - 1 - j) * TRACK_GAP; });
+        left.forEach((x, j) => { x.ty = base + j * TRACK_GAP; });
+
+        // Thuật toán tô màu đồ thị (Greedy Graph Coloring) đảm bảo các đường dẫn gần nhau / cắt nhau / kề nhau khác màu hoàn toàn
+        const paletteLen = HIGH_CONTRAST_LINE_PALETTE.length;
+        const segOverlap = (a1, a2, b1, b2) => {
+          const loA = Math.min(a1, a2), hiA = Math.max(a1, a2);
+          const loB = Math.min(b1, b2), hiB = Math.max(b1, b2);
+          return loA <= hiB + 16 && loB <= hiA + 16;
+        };
+
+        groups.forEach((x, idx) => {
+          const forbidden = new Set();
+          // 1. Tránh trùng màu với màu đường dẫn của chính đời cha nối xuống
+          if (typeof x.g.parent._incomingColorIdx === 'number') {
+            forbidden.add(x.g.parent._incomingColorIdx);
+          }
+          // 2. Tránh trùng màu với 3 nhóm liền kề ngay trước đó trên cùng hàng (cửa sổ trượt 4 màu liền kề luôn khác nhau)
+          for (let k = Math.max(0, idx - 3); k < idx; k++) {
+            forbidden.add(groups[k].colorIdx);
+          }
+          // 3. Kiểm tra xung đột hình học (giao cắt ngang/dọc hoặc song song sát nhau trong phạm vi 95px)
+          for (let k = 0; k < idx; k++) {
+            const other = groups[k];
+            const nearParent = Math.abs(x.g.parent.cx - other.g.parent.cx) < 95;
+            const nearKids = segOverlap(x.g.first, x.g.last, other.g.first, other.g.last);
+            const horizOverlap = segOverlap(x.g.parent.cx, x.bc, other.g.parent.cx, other.bc);
+            const vertCross = (x.g.parent.cx - other.g.parent.cx) * (x.bc - other.bc) <= 0;
+            if (nearParent || nearKids || horizOverlap || vertCross) {
+              forbidden.add(other.colorIdx);
+            }
+          }
+          // Chọn màu tương phản cao tiếp theo không nằm trong danh sách cấm
+          let chosen = (r * 3 + idx) % paletteLen;
+          for (let step = 0; step < paletteLen; step++) {
+            const cand = (r * 3 + idx + step) % paletteLen;
+            if (!forbidden.has(cand)) {
+              chosen = cand;
+              break;
+            }
+          }
+          x.colorIdx = chosen;
+          x.g.nodes.forEach(k => { k._incomingColorIdx = chosen; });
+        });
 
         groups.forEach(x => {
           const p = x.g.parent.cx;
           const kids = x.g.nodes;
-          const pBranch = getBranchForLine(x.g.parent.m);
-          const addSeg = (bKey, seg) => {
+          const cIdx = x.colorIdx;
+          const addSeg = (seg) => {
             paths.push(seg);
-            (branchPaths[bKey] || branchPaths[0]).push(seg);
+            coloredPaths[cIdx].push(seg);
           };
 
           if (x.dir === 0 && kids.length === 1) {
-            const kBranch = getBranchForLine(kids[0].m) || pBranch;
-            addSeg(kBranch, `M${p} ${y0}V${y1}`);
+            addSeg(`M${p} ${y0}V${y1}`);
           } else {
-            addSeg(pBranch, x.dir === 0
+            addSeg(x.dir === 0
               ? `M${p} ${y0}V${busY}`
               : `M${p} ${y0}V${x.ty}H${x.bc}V${busY}`);
             if (kids.length > 1) {
-              // Vẽ các đoạn ngang từ tâm bus (x.bc) đến từng con theo đúng màu Cành của người con đó
-              kids.forEach(k => {
-                const kBranch = getBranchForLine(k.m) || pBranch;
-                if (Math.abs(k.cx - x.bc) > 0.1) {
-                  addSeg(kBranch, `M${x.bc} ${busY}H${k.cx}`);
-                }
-              });
+              addSeg(`M${x.g.first} ${busY}H${x.g.last}`);
             }
             kids.forEach(k => {
-              const kBranch = getBranchForLine(k.m) || pBranch;
-              addSeg(kBranch, `M${k.cx} ${busY}V${y1}`);
+              addSeg(`M${k.cx} ${busY}V${y1}`);
             });
           }
           kids.forEach(k => placed.push({ m: k.m, cx: k.cx, top: y1, level: r, h: rowH[r] }));
@@ -9524,15 +9567,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const width = maxX - minX + PAD * 2;
       const height = rowTop[rowTop.length - 1] + rowH[rowH.length - 1] + PAD;
-      return { nodes: placed, paths, branchPaths, width, height };
+      return { nodes: placed, paths, coloredPaths, palette: HIGH_CONTRAST_LINE_PALETTE, width, height };
     }
 
-    function buildBranchColoredPathsSvg(branchPaths, strokeWidth = 3.2) {
-      return [0, 1, 2, 3, 4].map(bKey => {
-        const segs = (branchPaths && branchPaths[bKey]) || [];
-        if (!segs.length) return '';
-        const color = (BRANCH_PALETTE[bKey] && BRANCH_PALETTE[bKey].lineColor) || '#8B1E1E';
-        return `<path d="${segs.join('')}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    function buildBranchColoredPathsSvg(layoutOrPaths, strokeWidth = 5.2) {
+      const coloredPaths = Array.isArray(layoutOrPaths) ? layoutOrPaths : (layoutOrPaths && layoutOrPaths.coloredPaths);
+      const palette = (layoutOrPaths && layoutOrPaths.palette) || [
+        '#DC2626', '#1D4ED8', '#15803D', '#7E22CE', '#EA580C',
+        '#0F766E', '#BE123C', '#3730A3', '#854D0E', '#1E293B'
+      ];
+      if (!coloredPaths || !Array.isArray(coloredPaths)) return '';
+      return coloredPaths.map((segs, idx) => {
+        if (!segs || !segs.length) return '';
+        const color = palette[idx % palette.length] || '#8B1E1E';
+        // Viền sáng trắng mỏng bên dưới giúp đường dẫn nổi bật rõ nét kể cả khi cắt ngang qua đường khác
+        const halo = `<path d="${segs.join('')}" fill="none" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="${(strokeWidth + 2.4).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        const mainLine = `<path d="${segs.join('')}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        return halo + mainLine;
       }).join('');
     }
 
@@ -9567,7 +9618,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }).join('');
 
       const svg = `<svg class="tree-lines" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true">
-        ${buildBranchColoredPathsSvg(layout.branchPaths, 3.2)}
+        ${buildBranchColoredPathsSvg(layout, 5.2)}
       </svg>`;
 
       return { html: svg + cards, width: layout.width, height: layout.height };
@@ -10307,7 +10358,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <text x="${pageW / 2}" y="104" text-anchor="middle" font-family="Times New Roman, serif" font-size="46" font-weight="bold" fill="#8B1E1E">${escapeXml(titleText)}</text>
   <text x="${pageW / 2}" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#44403C">Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh</text>
   <g transform="translate(${offsetX} ${offsetY - HEADER_H + HEADER_H})">
-    <g id="connector-lines">${buildBranchColoredPathsSvg(layout.branchPaths, 4)}</g>
+    <g id="connector-lines">${buildBranchColoredPathsSvg(layout, 6)}</g>
     <g id="member-nodes">${nodesSvg}</g>
   </g>
 </svg>`;
