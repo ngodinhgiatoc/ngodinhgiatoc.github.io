@@ -31,8 +31,60 @@
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="shortcut icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script>
+    /* Nạp thư viện nặng KHI CẦN (không chặn trang lúc mở — để máy yếu / mạng yếu vào trang nhanh):
+       - chart : Chart.js, chỉ cần ở tab Thống kê
+       - xlsx  : xlsx-js-style, chỉ cần khi bấm xuất Excel */
+    (function () {
+      var URLS = {
+        chart: 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
+        xlsx: 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js'
+      };
+      var READY = { chart: function () { return typeof Chart !== 'undefined'; }, xlsx: function () { return typeof XLSX !== 'undefined'; } };
+      var pending = {};
+      window.loadLib = function (name) {
+        if (READY[name]()) return Promise.resolve();
+        if (pending[name]) return pending[name];
+        pending[name] = new Promise(function (resolve, reject) {
+          var tries = 0;
+          (function attempt() {
+            var el = document.createElement('script');
+            el.src = URLS[name]; el.async = true;
+            el.onload = function () { READY[name]() ? resolve() : reject(new Error('Thư viện tải xong nhưng không dùng được: ' + name)); };
+            el.onerror = function () {
+              el.remove();
+              if (++tries < 3) setTimeout(attempt, 1200 * tries);   // mạng yếu: thử lại tối đa 3 lần
+              else { delete pending[name]; reject(new Error('Không tải được thư viện: ' + name)); }
+            };
+            document.head.appendChild(el);
+          })();
+        });
+        return pending[name];
+      };
+      // Thông báo nhỏ "đang tải" nếu thư viện chưa kịp có sau 0,4 giây
+      function toast(msg) {
+        var t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#44403C;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px/1.2 system-ui,sans-serif;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+        document.body.appendChild(t);
+        return function () { t.remove(); };
+      }
+      window.ensureXLSX = async function () {
+        if (READY.xlsx()) return true;
+        var close = null, timer = setTimeout(function () { close = toast('⏳ Đang tải công cụ xuất Excel...'); }, 400);
+        try { await window.loadLib('xlsx'); return true; }
+        catch (e) { alert('Không tải được công cụ xuất Excel. Vui lòng kiểm tra mạng rồi bấm lại!'); return false; }
+        finally { clearTimeout(timer); if (close) close(); }
+      };
+      // Bắt đầu tải sớm ngay khi ngón tay chạm vào nút Excel / xuất file (trước lúc bấm xong ~0,1 giây) → bấm xong là xuất được ngay
+      ['pointerdown', 'touchstart'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
+          var t = e.target && e.target.closest && e.target.closest('[onclick*="xport"],[onclick*="Excel"],[onclick*="excel"]');
+          if (t) window.loadLib('xlsx').catch(function () { });
+        }, { passive: true, capture: true });
+      });
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Charm:wght@400;700&display=swap" rel="stylesheet">
@@ -66,6 +118,16 @@
       background-position: center center, center center, 0 0;
       background-attachment: fixed, fixed, scroll;
       background-repeat: no-repeat, no-repeat, repeat;
+    }
+    /* Điện thoại: không tải ảnh nền rồng phượng (đã bị lớp phủ trắng che gần hết nên xem không rõ, lại tốn dữ liệu & làm giật khi cuộn) */
+    @media (max-width: 768px) {
+      body {
+        background-image: radial-gradient(#C59B2722 1px, transparent 1px);
+        background-size: 24px 24px;
+        background-position: 0 0;
+        background-attachment: scroll;
+        background-repeat: repeat;
+      }
     }
     .font-serif-vn {
       font-family: 'Playfair Display', serif;
@@ -11064,6 +11126,13 @@ document.addEventListener('DOMContentLoaded', function () {
       `;
 
       // 3. VẼ CÁC BIỂU ĐỒ CHART.JS
+      if (typeof Chart === 'undefined') {
+        const stTab = document.getElementById('tab-stats');
+        if (stTab && !stTab.classList.contains('hidden') && !window.__chartLoading) {
+          window.__chartLoading = true;
+          loadLib('chart').then(() => { window.__chartLoading = false; renderStats(); }).catch(() => { window.__chartLoading = false; });
+        }
+      }
       if (typeof Chart !== 'undefined') {
         Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
         Chart.defaults.color = '#44403C';
@@ -11659,15 +11728,12 @@ document.addEventListener('DOMContentLoaded', function () {
       await ctDeleteMeritReport(key);
     }
 
-    function exportMeritStatsExcel() {
+    async function exportMeritStatsExcel() {
       if (typeof canExportMeritExcel !== 'function' || !canExportMeritExcel()) {
         alert('Chỉ Trưởng họ (Admin) và Trưởng ban Giáo dục mới có quyền xuất file Excel thống kê khen thưởng!');
         return;
       }
-      if (typeof XLSX === 'undefined') {
-        alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!');
-        return;
-      }
+      if (!(await ensureXLSX())) return;
       const items = getFilteredMeritRecords();
       const todayVN = new Date().toLocaleDateString('vi-VN');
       const dateStr = new Date().toISOString().slice(0, 10);
@@ -11834,12 +11900,12 @@ document.addEventListener('DOMContentLoaded', function () {
         </tr>`;
       }).join('');
     }
-    function exportVisitStatsExcel() {
+    async function exportVisitStatsExcel() {
       if (typeof canExportVisitExcel !== 'function' || !canExportVisitExcel()) {
         alert('Chỉ Trưởng họ (Admin) và Trưởng ban Đối nội mới có quyền xuất file Excel danh sách thăm hỏi!');
         return;
       }
-      if (typeof XLSX === 'undefined') { alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!'); return; }
+      if (!(await ensureXLSX())) return;
       const items = getFilteredVisitRecords();
       if (!items.length) { alert('Năm này chưa có tin báo thăm hỏi nào để xuất.'); return; }
       const year = document.getElementById('visitYearFilter')?.value || String(new Date().getFullYear());
@@ -12115,14 +12181,11 @@ document.addEventListener('DOMContentLoaded', function () {
       ws['!freeze'] = { xSplit: 0, ySplit: headerRowIdx + 1 };
     }
 
-    function exportFullColoredStatsWorkbook() {
+    async function exportFullColoredStatsWorkbook() {
       const menu = document.getElementById('excelExportMenu');
       if (menu) menu.classList.add('hidden');
       if (!guardStatsExport()) return;
-      if (typeof XLSX === 'undefined') {
-        alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!');
-        return;
-      }
+      if (!(await ensureXLSX())) return;
 
       const { filteredMembers, filterDesc } = getFilteredStatsContext();
       const todayVN = new Date().toLocaleDateString('vi-VN');
@@ -12237,15 +12300,12 @@ document.addEventListener('DOMContentLoaded', function () {
       XLSX.writeFile(wb, `Bao_Cao_Thong_Ke_Toan_Dien_Ho_Ngo_Dinh_${dateStr}.xlsx`);
     }
 
-    function exportSpecificExcel(type) {
+    async function exportSpecificExcel(type) {
       const menu = document.getElementById('excelExportMenu');
       if (menu) menu.classList.add('hidden');
       if (!guardStatsExport()) return;
 
-      if (typeof XLSX === 'undefined') {
-        alert('Thư viện xuất Excel đang tải, vui lòng thử lại sau giây lát!');
-        return;
-      }
+      if (!(await ensureXLSX())) return;
 
       const { filteredMembers, filterDesc } = getFilteredStatsContext();
       const dateStr = new Date().toISOString().slice(0, 10);
@@ -15364,7 +15424,7 @@ document.addEventListener('DOMContentLoaded', function () {
       renderFund();
     }
 
-    function exportFundExcel() {
+    async function exportFundExcel() {
       if (!FUND_CATEGORIES.length) return alert('Vui lòng tạo các quỹ của họ trước khi xuất Excel!');
       if (!hasRegisteredAccountPermission(info => Boolean(info.isAdmin || info.canExportFundExcel))) {
         alert('Bạn không có quyền truy cập chức năng này');
@@ -15373,9 +15433,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         return;
       }
-      if (typeof XLSX === 'undefined') {
-        return alert('Thư viện xuất Excel chưa sẵn sàng. Vui lòng thử lại sau!');
-      }
+      if (!(await ensureXLSX())) return;
       try {
         const wb = XLSX.utils.book_new();
         const funds = Array.isArray(state.funds) ? state.funds : [];
