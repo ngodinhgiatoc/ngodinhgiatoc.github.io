@@ -3888,6 +3888,269 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 </style>
 
+  <style id="smooth-select-fx">
+    /* === GIA PHẢ: chọn đối tượng chậm, êm, đẹp — tối ưu Chrome laptop & điện thoại ===
+       Chỉ animate box-shadow / opacity / transform trên ĐÚNG 1 thẻ được chọn (rất nhẹ). */
+    @keyframes legendSoftSelect {
+      0%   { box-shadow: 0 0 0 0 rgba(220,38,38,0), 0 0 0 0 rgba(220,38,38,0), 0 4px 10px -2px rgba(var(--sh), .28); }
+      40%  { box-shadow: 0 0 0 4px rgba(220,38,38,.95), 0 0 26px 7px rgba(220,38,38,.50), 0 10px 20px -4px rgba(var(--sh), .38); }
+      70%  { box-shadow: 0 0 0 4px rgba(220,38,38,.85), 0 0 16px 4px rgba(220,38,38,.34), 0 8px 16px -4px rgba(var(--sh), .34); }
+      100% { box-shadow: 0 0 0 4px rgba(220,38,38,.80), 0 0 12px 3px rgba(220,38,38,.28), 0 6px 12px -3px rgba(var(--sh), .30); }
+    }
+    #familyTreeContainer .member-node-card.legend-focus-red,
+    #familyTreeContainer .member-node-card.soft-glow-focus {
+      animation-timing-function: cubic-bezier(.33,.0,.2,1) !important;
+      transform: none !important;
+      will-change: box-shadow;
+    }
+    #familyTreeContainer .member-node-card.legend-focus-red {
+      animation: legendSoftSelect 2s cubic-bezier(.33,0,.2,1) 1 both !important;
+    }
+    /* Thêm/Sửa xong: vầng vàng thở chậm hơn */
+    @keyframes softGlowBreath {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(232,185,60,.80), 0 0 12px 3px rgba(232,185,60,.28); }
+      50%      { box-shadow: 0 0 0 4px rgba(245,205,90,.95), 0 0 22px 7px rgba(245,190,60,.48); }
+    }
+    #familyTreeContainer .member-node-card.soft-glow-focus { animation: softGlowBreath 2.4s ease-in-out 2 !important; }
+
+    /* Hộp thông tin chi tiết: nền vàng nhạt mờ dần, không dịch chuyển */
+    @keyframes detailSoftFlash {
+      0%   { background-color: rgba(232,199,102,0); }
+      25%  { background-color: rgba(232,199,102,.38); }
+      100% { background-color: rgba(232,199,102,0); }
+    }
+    #memberDetailBox.flash-detail { animation: detailSoftFlash 2s ease-in-out both !important; transform: none !important; }
+    #memberDetailPanel.news-detail-animate { animation: fadeSlideIn .55s cubic-bezier(.22,1,.36,1) both; }
+
+    /* Rê chuột: phóng to rất nhẹ tại chỗ, chậm & êm (không nhấc lên => hết giật mép) */
+    #familyTreeContainer .member-node-card {
+      transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .5s ease, filter .4s ease !important;
+      backface-visibility: hidden;
+    }
+    #familyTreeContainer .member-node-card:hover { transform: scale(1.025); filter: none; }
+    #familyTreeContainer .member-node-card:active { transform: scale(1.01); }
+
+    /* Vệt ánh kim: chỉ chạy khi rê chuột vào thẻ (trước đây chạy liên tục trên MỌI thẻ => nặng) */
+    .tree-layout .member-node-card::after { animation-play-state: paused; }
+    .tree-layout .member-node-card:hover::after { animation-play-state: running; }
+
+    /* Điện thoại / cảm ứng: bật lại hiệu ứng chọn nhẹ cho 1 thẻ, vẫn tắt hiệu ứng nặng của các thẻ khác */
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+      #familyTreeContainer .member-node-card { transition: box-shadow .6s ease !important; }
+      #familyTreeContainer .member-node-card:hover,
+      #familyTreeContainer .member-node-card:active { transform: none !important; }
+      #familyTreeContainer .member-node-card.legend-focus-red { animation: legendSoftSelect 2.2s cubic-bezier(.33,0,.2,1) 1 both !important; }
+      #familyTreeContainer .member-node-card.soft-glow-focus { animation: softGlowBreath 2.6s ease-in-out 2 !important; }
+      #memberDetailBox.flash-detail { animation: detailSoftFlash 2s ease-in-out both !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #familyTreeContainer .member-node-card.legend-focus-red,
+      #familyTreeContainer .member-node-card.soft-glow-focus,
+      #memberDetailBox.flash-detail { animation: none !important; }
+    }
+  </style>
+  <style id="rel-led-fx">
+    /* === LED chạm vào ai: quay bằng transform (GPU, không vẽ lại), không dùng blur nặng === */
+    @keyframes ledRotate { to { transform: rotate(360deg); } }
+    @keyframes relRedBlink { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+    .tree-layout .tree-node { transition: transform .55s cubic-bezier(.22,1,.36,1); }
+    .tree-layout .tree-node.sel-main { transform: scale(1.09); z-index: 40; }
+    .tree-layout .tree-node.rel-red, .tree-layout .tree-node.rel-green { z-index: 20; }
+
+    .led-ring { position: absolute; inset: -6px; border-radius: 19px; padding: 3.5px; pointer-events: none; z-index: 6; overflow: hidden;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .led-ring::before { content: ""; position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px 0 0 -160px;
+      animation: ledRotate 2.8s linear infinite; }
+    /* vầng sáng tĩnh (box-shadow, không blur động) */
+    .led-glow { position: absolute; inset: -6px; border-radius: 19px; pointer-events: none; z-index: -1; }
+
+    .led-ring.main::before { background: conic-gradient(#ff0040, #ff9500, #ffee00, #00ff6a, #00d5ff, #3d5afe, #d500f9, #ff0040); }
+    .led-glow.main { box-shadow: 0 0 16px 3px rgba(255,255,255,.55), 0 0 28px 6px rgba(255,170,60,.35); }
+
+    .led-ring.red { background: #ff1f1f; animation: relRedBlink 2.2s ease-in-out infinite; }
+    .led-ring.red::before { display: none; }
+    .led-glow.red { box-shadow: 0 0 14px 3px rgba(255,31,31,.7); animation: relRedBlink 2.2s ease-in-out infinite; }
+
+    .led-ring.sib::before { animation-duration: 2.2s;
+      background: conic-gradient(rgba(57,255,20,.28) 0deg, rgba(57,255,20,.28) 170deg, #39ff14 285deg, #e6ffd0 350deg, rgba(57,255,20,.28) 360deg); }
+
+
+    /* Không để hàng trăm thẻ thành lớp GPU riêng (nguyên nhân nháy khi cuộn) */
+    #familyTreeContainer .member-node-card { will-change: auto !important; backface-visibility: visible !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .led-ring::before, .led-ring.red, .led-glow.red { animation: none !important; opacity: 1; }
+    }
+  </style>
+  <style id="gpu-memory-safe">
+    /* === Chống "mất trang / trắng mảng" trên Chrome Android: giảm số lớp GPU & vùng vẽ === */
+    /* Bố / con: khung đỏ chớp bằng box-shadow thường, KHÔNG dùng mask (mọi thiết bị) */
+    .led-ring.red { -webkit-mask: none; mask: none; padding: 0; background: none !important; overflow: visible;
+      inset: -4px; border-radius: 18px; box-shadow: 0 0 0 3.5px #ff1f1f; }
+    .led-glow.red { inset: -4px; border-radius: 18px; }
+
+    /* Khối nội dung hiện dần khi cuộn: bỏ transform 3D vĩnh viễn (mỗi khối là 1 lớp GPU) */
+    .reveal-on-scroll, .reveal-on-scroll.is-revealed { backface-visibility: visible !important; will-change: auto !important; }
+    .reveal-on-scroll.is-revealed { transform: none !important; filter: none !important; }
+
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+      /* Điện thoại: chỉ người được chạm có LED RGB quay; anh chị em là viền xanh huỳnh quang không mask */
+      .led-ring.sib { -webkit-mask: none; mask: none; padding: 0; background: none !important; overflow: visible;
+        inset: -4px; border-radius: 18px; box-shadow: 0 0 0 3px #39ff14, 0 0 10px 2px rgba(57,255,20,.75);
+        animation: relRedBlink 2.4s ease-in-out infinite; }
+      .led-ring.sib::before { display: none; }
+      .led-glow.main { box-shadow: 0 0 12px 2px rgba(255,255,255,.5); }
+      /* Không phóng to cả node trên điện thoại (tránh vẽ lại vùng lớn); giữ phóng nhẹ hơn */
+      .tree-layout .tree-node.sel-main { transform: scale(1.06); }
+      .tree-layout .tree-node { transition: transform .35s ease; }
+      /* Bóng đổ nhiều lớp của thẻ trong phả đồ: rút gọn thêm */
+      #familyTreeContainer .member-node-card { box-shadow: 0 2px 5px rgba(0,0,0,.18) !important; }
+      #familyTreeContainer .member-node-card::before { display: none !important; }
+    }
+  </style>
+  <style id="mobile-lite-raster">
+    /* === ĐIỆN THOẠI: "chế độ nhẹ" cho phả đồ — hết trắng mảng khi lướt ===
+       Mỗi thẻ trước đây: 4 lớp gradient (kể cả vân chéo) + bóng + viền sáng + vệt ánh kim.
+       Hàng trăm thẻ => Chrome vẽ không kịp => mảng trắng / mất trang. Giờ: 1 gradient phẳng, không bóng mờ. */
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+      #familyTreeContainer .tree-node { animation: none !important; opacity: 1 !important; }
+      #familyTreeContainer svg.tree-lines { animation: none !important; filter: none !important; }
+
+      #familyTreeContainer .member-node-card {
+        background: linear-gradient(160deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 100%) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        filter: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+      #familyTreeContainer .member-node-card::before,
+      #familyTreeContainer .member-node-card::after { display: none !important; content: none !important; }
+
+      /* Trưởng họ / Trưởng cành: nền 1 lớp + viền màu cành (giữ nhận diện, bỏ gradient nhiều lớp) */
+      #familyTreeContainer .member-node-card.head-lineage-fx {
+        background: linear-gradient(125deg, #FFFFFF 0%, #FFE27A 38%, #F5B800 62%, #F07070 100%) !important;
+        box-shadow: 0 0 0 3px var(--hb-r, #DC2626) !important;
+        background-size: 100% 100% !important;
+      }
+      #familyTreeContainer .member-node-card.clan-head-platinum { box-shadow: 0 0 0 3px #C98A00 !important; }
+
+      /* Cuộn mượt nhưng không "smooth" toàn trang khi đang nặng */
+      html { scroll-behavior: auto !important; }
+      #memberDetailBox.flash-detail, #memberDetailPanel.news-detail-animate { animation: none !important; }
+      .news-detail-animate { animation: none !important; }
+    }
+
+    /* =====================================================================
+       TRƯỢT MƯỢT TỚI "THÔNG TIN CHI TIẾT" KHI BẤM THẺ TRONG PHẢ ĐỒ
+       Trong lúc trượt (html.is-gliding): tạm dừng mọi hiệu ứng lặp của sơ đồ,
+       tắt hover / transition để trình duyệt chỉ còn việc cuộn -> không giật.
+       ===================================================================== */
+    html.is-gliding #familyTreeContainer .member-node-card,
+    html.is-gliding #familyTreeContainer .member-node-card::before,
+    html.is-gliding #familyTreeContainer .member-node-card::after,
+    html.is-gliding .tree-layout .member-node-card::after,
+    html.is-gliding svg.tree-lines path,
+    html.is-gliding .tree-legend > .tl-chip {
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
+    html.is-gliding #treeViewport,
+    html.is-gliding #familyTreeContainer { pointer-events: none !important; }
+    html.is-gliding #memberDetailBox { animation: none !important; }
+  </style>
+  <style id="route-led-fx">
+    /* Đường nối cha <-> con của người được chạm: LED RGB ngắt đoạn chạy dọc theo đường */
+    @keyframes rtDash { to { stroke-dashoffset: -44; } }
+    @keyframes rtRgb {
+      0%   { stroke: #ff0040; } 17% { stroke: #ff9500; } 33% { stroke: #ffee00; }
+      50%  { stroke: #00ff6a; } 67% { stroke: #00d5ff; } 83% { stroke: #d500f9; } 100% { stroke: #ff0040; }
+    }
+    svg.tree-lines path.rt { fill: none; stroke: none; pointer-events: none; }
+    svg.tree-lines path.rt.rt-on { stroke: #ff0040; stroke-width: 6.5; stroke-linecap: butt; stroke-linejoin: round;
+      stroke-dasharray: 14 8; animation: rtDash .9s linear infinite, rtRgb 3.2s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { svg.tree-lines path.rt.rt-on { animation: none; } }
+    /* Thu phóng thẻ được chọn lớn hơn một chút */
+    .tree-layout .tree-node.sel-main { transform: scale(1.15); }
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+      .tree-layout .tree-node.sel-main { transform: scale(1.11); }
+    }
+  </style>
+  <style id="slowmo-fx">
+    /* =====================================================================
+       HIỆU ỨNG SLOW-MOTION MƯỢT: mỗi thứ chỉ vẽ MỘT LẦN, chỉ dùng opacity/transform
+       - LED: hiện dần (transition opacity), quay chậm bằng transform (GPU)
+       - Nhấp nháy: chuyển sang lớp ::before / ::after riêng (chỉ đổi opacity, không vẽ lại)
+       - Đường nối: hiện dần + chạy chậm kiểu "bước" (~10 khung/giây) nên nhẹ máy
+       ===================================================================== */
+    @keyframes ledSpin   { to { transform: rotate(360deg); } }
+    @keyframes ledBlink  { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    @keyframes rtDashSlow { to { stroke-dashoffset: -22; } }
+    @keyframes mdSlideDown {
+      0%   { opacity: 0; transform: translate3d(0, -26px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes mdGlowFade { 0% { opacity: 0; } 28% { opacity: .42; } 100% { opacity: 0; } }
+
+    /* --- Thẻ được chọn phóng to từ từ --- */
+    .tree-layout .tree-node { transition: transform 1.1s cubic-bezier(.16,1,.3,1) !important; }
+
+    /* --- Vòng LED + vầng sáng: ẩn sẵn, hiện dần khi có class .on --- */
+    .led-ring, .led-glow { opacity: 0; transition: opacity 1.4s cubic-bezier(.22,1,.36,1); }
+    .led-ring.on, .led-glow.on { opacity: 1; }
+    .led-ring.now, .led-glow.now { transition: none; opacity: 1; }
+    .led-ring.off, .led-glow.off { opacity: 0; transition: opacity .35s ease; }
+
+    /* --- VIỀN LED ĐỨT ĐOẠN (to, dễ thấy): chung một kiểu cho người được chọn, cha, con, anh chị em ---
+       Chỉ khác màu: RGB (người được chọn) / đỏ (cha, con) / xanh lá (anh chị em).
+       Các đoạn chạy chậm ~10 khung hình/giây (steps) nên nhẹ máy. */
+    @keyframes ledDash { to { stroke-dashoffset: -9; } }
+    .led-ring.main, .led-ring.red, .led-ring.sib {
+      inset: -7px; border-radius: 21px; padding: 0; overflow: visible; background: none !important;
+      -webkit-mask: none; mask: none; box-shadow: none !important; animation: none !important; }
+    .led-ring.main::before, .led-ring.red::before, .led-ring.sib::before { display: none !important; }
+    .led-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none; }
+    .led-svg rect { fill: none; stroke-width: 6; stroke-linecap: butt; stroke-dasharray: 5 4;
+      animation: ledDash 3.6s steps(36) infinite; }
+    .led-ring.red .led-svg rect { stroke: #ff1f1f; }
+    .led-ring.sib .led-svg rect { stroke: #39ff14; }
+    .led-glow.red { animation: none; box-shadow: 0 0 12px 2px rgba(255,31,31,.55); }
+
+    /* --- Đường nối: hiện dần, màu RGB cố định theo từng đoạn (không đổi màu liên tục), chạy chậm theo bước --- */
+    svg.tree-lines path.rt { opacity: 0; transition: opacity 1.2s ease; }
+    svg.tree-lines path.rt.rt-on { opacity: 1; animation: rtDashSlow 2.4s steps(22) infinite; }
+
+    /* --- Đang trượt trang: đứng yên mọi hiệu ứng lặp để trình duyệt chỉ còn việc cuộn --- */
+    html.is-gliding { overflow-anchor: none; }
+    html.is-gliding .led-svg rect,
+    html.is-gliding svg.tree-lines path.rt { animation-play-state: paused !important; }
+
+    /* --- Khung thông tin chi tiết: trượt xuống chậm dần (transform + opacity, GPU) --- */
+    #memberDetailPanel.md-slide { animation: mdSlideDown 1.6s cubic-bezier(.16,1,.3,1) both !important; }
+    #memberDetailBox { position: relative; }
+    /* Nháy nền vàng bằng lớp phủ chỉ đổi opacity (trước đây đổi background-color => vẽ lại cả khung mỗi khung hình) */
+    #memberDetailBox.flash-detail { animation: none !important; transform: none !important; }
+    #memberDetailBox.flash-detail::after { content: ""; position: absolute; left: -6px; top: -6px; right: -6px; bottom: -6px;
+      border-radius: 14px; background: rgba(232,199,102,.55); pointer-events: none; z-index: 0;
+      animation: mdGlowFade 2.6s ease-out 1 both; }
+
+    /* --- Nút "↑ Về sơ đồ" và nút lên đầu trang: nhấn xuống êm, nhả ra êm --- */
+    .back-to-tree-btn { transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s ease, filter .5s ease; }
+    .back-to-tree-btn:active { transform: scale(.94); filter: brightness(1.12); transition-duration: .15s; }
+    #backToTop { transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1), filter .5s ease, box-shadow .5s ease; }
+    #backToTop:active { transform: scale(.92); filter: brightness(1.12); transition-duration: .15s; }
+
+    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+      .tree-layout .tree-node { transition: transform 1.1s cubic-bezier(.16,1,.3,1) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .led-svg rect, svg.tree-lines path.rt.rt-on,
+      #memberDetailPanel.md-slide, #memberDetailBox.flash-detail::after { animation: none !important; }
+      .led-ring, .led-glow, svg.tree-lines path.rt { transition: none; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
@@ -9471,6 +9734,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const rowH = levels.map(lv => Math.max(H, ...lv.flatMap(g => g.nodes.map(n => heightOf(n.m)))));
       const rowTop = [PAD];
       const paths = [];
+      const routes = []; // từng đoạn đường nối kèm id cha/con để làm hiệu ứng LED khi chọn
       const coloredPaths = HIGH_CONTRAST_LINE_PALETTE.map(() => []);
       const placed = [];
       levels[0][0].nodes.forEach(n => placed.push({ m: n.m, cx: n.cx, top: rowTop[0], level: 0, h: rowH[0] }));
@@ -9543,13 +9807,14 @@ document.addEventListener('DOMContentLoaded', function () {
           const p = x.g.parent.cx;
           const kids = x.g.nodes;
           const cIdx = x.colorIdx;
-          const addSeg = (seg) => {
+          const addSeg = (seg, kidId) => {
             paths.push(seg);
             coloredPaths[cIdx].push(seg);
+            routes.push({ p: String(x.g.parent.m.id), k: kidId === undefined ? undefined : String(kidId), d: seg });
           };
 
           if (x.dir === 0 && kids.length === 1) {
-            addSeg(`M${p} ${y0}V${y1}`);
+            addSeg(`M${p} ${y0}V${y1}`, kids[0].m.id);
           } else {
             addSeg(x.dir === 0
               ? `M${p} ${y0}V${busY}`
@@ -9558,7 +9823,7 @@ document.addEventListener('DOMContentLoaded', function () {
               addSeg(`M${x.g.first} ${busY}H${x.g.last}`);
             }
             kids.forEach(k => {
-              addSeg(`M${k.cx} ${busY}V${y1}`);
+              addSeg(`M${k.cx} ${busY}V${y1}`, k.m.id);
             });
           }
           kids.forEach(k => placed.push({ m: k.m, cx: k.cx, top: y1, level: r, h: rowH[r] }));
@@ -9567,7 +9832,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const width = maxX - minX + PAD * 2;
       const height = rowTop[rowTop.length - 1] + rowH[rowH.length - 1] + PAD;
-      return { nodes: placed, paths, coloredPaths, palette: HIGH_CONTRAST_LINE_PALETTE, width, height };
+      return { nodes: placed, paths, routes, coloredPaths, palette: HIGH_CONTRAST_LINE_PALETTE, width, height };
     }
 
     function buildBranchColoredPathsSvg(layoutOrPaths, strokeWidth = 5.2) {
@@ -9619,6 +9884,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const svg = `<svg class="tree-lines" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}" aria-hidden="true">
         ${buildBranchColoredPathsSvg(layout, 5.2)}
+        ${(layout.routes || []).map(r => `<path class="rt" data-p="${String(r.p).replace(/"/g, '')}"${r.k !== undefined ? ` data-k="${String(r.k).replace(/"/g, '')}"` : ''} d="${r.d}"/>`).join('')}
       </svg>`;
 
       return { html: svg + cards, width: layout.width, height: layout.height };
@@ -9839,7 +10105,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (card) {
           void card.offsetWidth;
           card.classList.add('legend-focus-red');
-          setTimeout(() => card.classList.remove('legend-focus-red'), 3400);
+          setTimeout(() => card.classList.remove('legend-focus-red'), 4200);
         }
       }
 
@@ -19367,7 +19633,7 @@ document.addEventListener('DOMContentLoaded', function () {
       // Thanh tiến trình + nút lên đầu trang
       var bar = document.createElement('div'); bar.id = 'scrollProgress'; document.body.appendChild(bar);
       var up = document.createElement('button'); up.id = 'backToTop'; up.type = 'button'; up.title = 'Lên đầu trang'; up.textContent = '▲';
-      up.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }; document.body.appendChild(up);
+      up.onclick = function () { if (window.glideToY) window.glideToY(0); else window.scrollTo({ top: 0, behavior: 'smooth' }); }; document.body.appendChild(up);
       var tick = false;
       window.addEventListener('scroll', function () {
         if (tick) return; tick = true;
@@ -21440,6 +21706,253 @@ document.addEventListener('DOMContentLoaded', function () {
     var ld = parseLunarDayMonth(dd.lunarDate) || {};
     open({ name: m.name, gender: m.gender, birthYear: m.birth, deathYear: dd.deathYear, lunarDay: ld.day, lunarMonth: ld.month, hometown: m.location || '', photo: ctSafeImg(dd.deathAvatar) || m.gravePhoto || m.avatar || '' });
   };
+})();
+</script>
+<script id="rel-led-js">
+(function () {
+  var cur = null;
+  function q(sel) { return document.querySelectorAll('#familyTreeContainer ' + sel); }
+  function nodeOf(id) { return document.querySelector('#familyTreeContainer .tree-node[data-mid="' + String(id) + '"]'); }
+  // ===== Lịch dựng LED theo từng bước (slow-motion): mỗi bước chỉ chạm vài phần tử, không dựng cùng lúc =====
+  var timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function cancelAll() { timers.forEach(clearTimeout); timers = []; }
+  function alive(n) { return !!(n && n.isConnected); }
+  function clear() {
+    cancelAll();
+    q('.led-ring, .led-glow').forEach(function (e) {           // tắt dần rồi mới gỡ khỏi trang
+      if (e.classList.contains('off')) return;
+      e.classList.remove('on', 'now'); e.classList.add('off');
+      setTimeout(function () { if (e.parentNode) e.remove(); }, 420);
+    });
+    q('.tree-node.sel-main, .tree-node.rel-red, .tree-node.rel-green').forEach(function (n) {
+      n.classList.remove('sel-main', 'rel-red', 'rel-green');
+    });
+    q('path.rt.rt-on').forEach(function (e) { e.classList.remove('rt-on'); e.style.animationDelay = ''; e.style.stroke = ''; e.style.transition = ''; });
+  }
+  function lit(list, base, animate) {
+    var gap = animate ? Math.min(120, 1400 / Math.max(list.length, 1)) : 0;
+    list.forEach(function (e, i) {
+      function go() {
+        if (!alive(e)) return;
+        e.style.stroke = 'hsl(' + ((i * 47) % 360) + ',100%,55%)';           // mỗi đoạn một màu RGB cố định => không phải đổi màu liên tục
+        e.style.animationDelay = (-(i % 6) * 0.4).toFixed(1) + 's';
+        if (!animate) e.style.transition = 'none';
+        e.classList.add('rt-on');
+      }
+      if (animate) later(go, base + i * gap); else go();
+    });
+  }
+  function esc(v) { return String(v).replace(/"/g, ''); }
+  function lightRoutes(m, hasP, pid, animate) {
+    var all = [];
+    var kids = document.querySelectorAll('#familyTreeContainer svg.tree-lines path.rt[data-p="' + esc(m.id) + '"]');
+    kids.forEach(function (e) { all.push(e); });
+    if (hasP) {
+      document.querySelectorAll('#familyTreeContainer svg.tree-lines path.rt[data-p="' + esc(pid) + '"]').forEach(function (e) {
+        if (!e.hasAttribute('data-k') || e.getAttribute('data-k') === esc(m.id)) all.push(e);
+      });
+    }
+    lit(all, 380, animate);
+  }
+  var NS = 'http://www.w3.org/2000/svg', gid = 0;
+  function dashSvg(kind) {                                    // viền đứt đoạn: 1 hình chữ nhật SVG, chạy bằng stroke-dashoffset
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'led-svg');
+    var rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', '0'); rect.setAttribute('y', '0'); rect.setAttribute('width', '100%'); rect.setAttribute('height', '100%');
+    rect.setAttribute('rx', '21'); rect.setAttribute('ry', '21'); rect.setAttribute('pathLength', '100');
+    if (kind === 'main') {                                    // người được chọn: dải màu RGB
+      var id = 'ledGrad' + (++gid), defs = document.createElementNS(NS, 'defs'), g = document.createElementNS(NS, 'linearGradient');
+      g.setAttribute('id', id); g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '1'); g.setAttribute('y2', '1');
+      ['#ff0040', '#ff9500', '#ffee00', '#00ff6a', '#00d5ff', '#3d5afe', '#d500f9', '#ff0040'].forEach(function (c, i, a) {
+        var st = document.createElementNS(NS, 'stop'); st.setAttribute('offset', (i / (a.length - 1)).toFixed(3)); st.setAttribute('stop-color', c); g.appendChild(st);
+      });
+      defs.appendChild(g); svg.appendChild(defs); rect.setAttribute('stroke', 'url(#' + id + ')');
+    }
+    svg.appendChild(rect); return svg;
+  }
+  function add(node, kind, glow, animate) {
+    if (!node) return;
+    var card = node.querySelector('.member-node-card'), els = [];
+    if (glow && card) { var g = document.createElement('div'); g.className = 'led-glow ' + kind; node.insertBefore(g, card); els.push(g); }
+    var r = document.createElement('div'); r.className = 'led-ring ' + kind; r.appendChild(dashSvg(kind)); node.appendChild(r); els.push(r);
+    if (animate) {
+      // đợi trình duyệt tính xong kiểu ban đầu (trong suốt) rồi mới bật => hiện dần thật sự, không "bật cái đùng"
+      requestAnimationFrame(function () { requestAnimationFrame(function () { els.forEach(function (e) { e.classList.add('on'); }); }); });
+    } else els.forEach(function (e) { e.classList.add('now'); });
+  }
+  function schedule(nodes, kind, glow, base, animate, cls) {
+    var gap = animate ? Math.min(130, 1500 / Math.max(nodes.length, 1)) : 0;
+    nodes.forEach(function (n, i) {
+      function go() { if (!alive(n)) return; n.classList.add(cls); add(n, kind, glow, animate); }
+      if (animate) later(go, base + i * gap); else go();
+    });
+  }
+  function apply(id, animate) {
+    clear(); cur = id;
+    if (id === null || id === undefined) return;
+    var ms; try { ms = state.members; } catch (e) { return; }
+    var m = ms.find(function (x) { return String(x.id) === String(id); });
+    if (!m) return;
+    var pid = m.parentId, hasP = pid !== null && pid !== undefined && pid !== '';
+    var main = nodeOf(m.id);
+    if (main) { main.classList.add('sel-main'); add(main, 'main', true, animate); }     // bước 1: thẻ phóng to + LED RGB hiện dần
+    lightRoutes(m, hasP, pid, animate);                                                  // bước 2: đường nối sáng lần lượt
+    var reds = [], sibs = [];
+    if (hasP) { var pn = nodeOf(pid); if (pn) reds.push(pn); }
+    ms.forEach(function (x) {
+      if (String(x.id) === String(m.id)) return;
+      var xp = x.parentId, xHas = xp !== null && xp !== undefined && xp !== '';
+      if (!xHas) return;
+      if (String(xp) === String(m.id)) { var cn = nodeOf(x.id); if (cn) reds.push(cn); }                         // con
+      else if (hasP && String(xp) === String(pid)) { var sn = nodeOf(x.id); if (sn) sibs.push(sn); }          // anh chị em
+    });
+    schedule(reds, 'red', true, 520, animate, 'rel-red');                                // bước 3: cha / con
+    schedule(sibs, 'sib', false, 900, animate, 'rel-green');                             // bước 4: anh chị em
+  }
+  // Khung chi tiết trượt xuống chậm dần (transform + opacity, chỉ dựng 1 lần)
+  function slideDetail() {
+    var p = document.getElementById('memberDetailPanel'); if (!p) return;
+    p.classList.remove('md-slide'); void p.offsetWidth; p.classList.add('md-slide');
+  }
+  var _show = window.showMemberDetail;
+  if (typeof _show === 'function') {
+    window.showMemberDetail = function (id) {
+      var r = _show.apply(this, arguments);
+      try { apply(id, true); slideDetail(); } catch (e) {}
+      return r;
+    };
+  }
+  var _render = window.renderTree;
+  if (typeof _render === 'function') {
+    window.renderTree = function () {
+      var r = _render.apply(this, arguments);
+      try { if (cur !== null) apply(cur, false); } catch (e) {}
+      return r;
+    };
+  }
+  var vp = document.getElementById('treeViewport');
+  if (vp) vp.addEventListener('click', function (e) {
+    if (window.__treeWasDragged) return;
+    if (!e.target.closest('.tree-node')) { clear(); cur = null; }
+  });
+  // ===== Bộ trượt mượt riêng (thay cho cuộn "smooth" của trình duyệt vốn hay khựng) =====
+  // - Dựa trên thời gian thực + easing nên luôn đều tay, không phụ thuộc tốc độ khung hình
+  // - Trong lúc trượt: tạm dừng hiệu ứng nặng của sơ đồ (CSS html.is-gliding)
+  // - Người dùng chạm / lăn chuột / bấm phím giữa chừng -> dừng ngay, nhường quyền cho họ
+  (function () {
+    var root = document.documentElement, raf = 0, cur = null;
+    var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    // Đường cong cubic-bezier(.42, 0, .12, 1): khởi động rất nhẹ, chạy giữa nhanh vừa, rồi CHẬM DẦN thật dài ở cuối => không khựng, không "đùng" một cái
+    function makeBezier(x1, y1, x2, y2) {
+      var cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      function sx(t) { return ((ax * t + bx) * t + cx) * t; }
+      function sy(t) { return ((ay * t + by) * t + cy) * t; }
+      function dx(t) { return (3 * ax * t + 2 * bx) * t + cx; }
+      return function (x) {
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        var t = x, i, e, d;
+        for (i = 0; i < 8; i++) { e = sx(t) - x; if (Math.abs(e) < 1e-5) return sy(t); d = dx(t); if (Math.abs(d) < 1e-6) break; t -= e / d; }
+        var lo = 0, hi = 1; t = x;
+        while (lo < hi && hi - lo > 1e-5) { e = sx(t); if (Math.abs(e - x) < 1e-5) break; if (x > e) lo = t; else hi = t; t = (lo + hi) / 2; }
+        return sy(t);
+      };
+    }
+    var ease = makeBezier(.42, 0, .12, 1);
+    function maxY() { return Math.max(0, root.scrollHeight - window.innerHeight); }
+    function clamp(y) { return Math.max(0, Math.min(maxY(), y)); }
+    function finish(completed) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (!cur) return;
+      var c = cur; cur = null;
+      root.classList.remove('is-gliding');
+      root.style.removeProperty('scroll-behavior');
+      if (completed && c.onEnd) { try { c.onEnd(); } catch (e) { } }
+    }
+    function glide(getY, onEnd) {
+      finish(false);
+      var start = window.pageYOffset, first = clamp(getY()), dist = Math.abs(first - start);
+      if (dist < 3 || reduce.matches) {
+        root.style.setProperty('scroll-behavior', 'auto', 'important');
+        window.scrollTo(0, first);
+        root.style.removeProperty('scroll-behavior');
+        if (onEnd) onEnd();
+        return;
+      }
+      var dur = Math.min(3000, Math.max(1600, 1400 + dist * 0.4));   // slow-motion: đoạn càng dài càng trượt lâu hơn
+      var t0 = null;
+      cur = { onEnd: onEnd };
+      root.style.setProperty('scroll-behavior', 'auto', 'important');   // tránh "smooth" của CSS chồng lên từng bước
+      root.classList.add('is-gliding');
+      function step(now) {
+        if (!cur) return;
+        if (t0 === null) t0 = now;                                       // mốc thời gian lấy từ khung hình đầu -> không tính thời gian dựng giao diện
+        var p = Math.min(1, (now - t0) / dur);
+        var target = clamp(getY());                                      // đo lại mỗi khung: ảnh tải xong làm lệch bố cục vẫn đáp đúng chỗ
+        window.scrollTo(0, start + (target - start) * ease(p));   // giữ số lẻ: phần đuôi chậm dần không bị làm tròn thành các bước nhảy
+        if (p < 1) raf = requestAnimationFrame(step);
+        else { raf = 0; window.scrollTo(0, clamp(getY())); finish(true); }
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function targetFor(el, block) {
+      var r = el.getBoundingClientRect(), mt = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      if (block === 'center' && r.height < window.innerHeight)
+        return window.pageYOffset + r.top - (window.innerHeight - r.height) / 2;
+      return window.pageYOffset + r.top - mt;
+    }
+    window.glideToEl = function (el, block, onEnd) {
+      if (!el) return;
+      // chờ nội dung chi tiết dựng xong + thẻ vừa bấm kịp phóng to nhẹ (~0,15s) rồi mới bắt đầu trượt => không dồn việc nặng vào lúc khởi động
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          setTimeout(function () { glide(function () { return targetFor(el, block); }, onEnd); }, 150);
+        });
+      });
+    };
+    // Trượt tới một vị trí tuyệt đối (dùng cho nút lên đầu trang)
+    window.glideToY = function (y, onEnd) { glide(function () { return y; }, onEnd); };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { if (cur) finish(false); }, { passive: true, capture: true });
+    });
+
+    function flash(box) { box.classList.remove('flash-detail'); void box.offsetWidth; box.classList.add('flash-detail'); }
+
+    // Bấm thẻ trong phả đồ -> trượt xuống "Thông tin chi tiết"; nút "Về sơ đồ" trượt ngược lại
+    window.scrollToMemberDetail = function () {
+      if (window.innerWidth >= 1024) return;          // máy tính: bảng chi tiết nằm ngay bên cạnh sơ đồ
+      var box = document.getElementById('memberDetailBox'); if (!box) return;
+      window.glideToEl(box, 'start', function () { flash(box); });
+    };
+    window.scrollBackToTree = function () {
+      window.glideToEl(document.getElementById('treeDiagramTitle') || document.getElementById('treeViewport'), 'start');
+    };
+
+    // Các nơi khác trong trang gọi scrollIntoView() tới bảng chi tiết / tiêu đề sơ đồ cũng dùng bộ trượt này
+    var GLIDE_IDS = { memberDetailBox: 1, memberDetailPanel: 1, treeDiagramTitle: 1 };
+    function mobile() { return window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches; }
+    var _iv = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (o) {
+      if (GLIDE_IDS[this.id] && o && typeof o === 'object' && o.behavior === 'smooth') {
+        var self = this;
+        window.glideToEl(self, o.block === 'center' ? 'center' : 'start');
+        return;
+      }
+      // Khung cuộn riêng của sơ đồ (vùng nặng nhất): trên điện thoại cuộn nhảy thẳng cho nhẹ
+      if (mobile() && this.id === 'treeViewport' && o && typeof o === 'object') o = Object.assign({}, o, { behavior: 'auto' });
+      return _iv.call(this, o);
+    };
+    var _st = Element.prototype.scrollTo;
+    Element.prototype.scrollTo = function (a, b) {
+      if (mobile() && this.id === 'treeViewport' && a && typeof a === 'object') a = Object.assign({}, a, { behavior: 'auto' });
+      return _st.call(this, a, b);
+    };
+    var _wt = window.scrollTo;
+    window.scrollTo = function (a, b) {
+      if (mobile() && a && typeof a === 'object') a = Object.assign({}, a, { behavior: 'auto' });
+      return _wt.call(window, a, b);
+    };
+  })();
 })();
 </script>
 </body>
