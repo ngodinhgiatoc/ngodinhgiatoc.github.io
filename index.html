@@ -6118,7 +6118,17 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch (e) { return null; } // dữ liệu lưu bị hỏng → bỏ qua, không làm hỏng cả trang
     }
 
+    /* Ghi localStorage gộp lại (trễ 1,5 giây) và ghi nốt khi rời trang: trước đây mỗi lần tải 1 mục (tin, phả hệ, quỹ, ảnh...)
+       lại JSON.stringify toàn bộ state (kể cả ảnh thumbnail base64) ngay trên luồng chính -> giật/đơ. */
+    let portalCacheTimer = null;
     function persistPortalCache() {
+      if (portalCacheTimer) return;
+      portalCacheTimer = setTimeout(() => { portalCacheTimer = null; persistPortalCacheNow(); }, 1500);
+    }
+    function flushPortalCache() { if (portalCacheTimer) { clearTimeout(portalCacheTimer); portalCacheTimer = null; persistPortalCacheNow(); } }
+    window.addEventListener('pagehide', flushPortalCache);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPortalCache(); });
+    function persistPortalCacheNow() {
       try {
         const cacheState = {};
         Object.keys(state).forEach(k => { if (!FUND_STATE_KEYS.includes(k)) cacheState[k] = state[k]; });
@@ -7322,10 +7332,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const dbLazyLoadingPromises = {};
     let currentActiveTab = 'news';
 
-    async function fetchFirebaseNode(path, opts) {
-      if (!fbConfig.dbUrl) return { ok: false, data: null };
+    /* ===== Tải 1 nút Firebase (REST) =====
+       - Gộp các yêu cầu GET trùng nhau đang chạy: nhiều hàm cùng đọc 1 nút thì chỉ tải 1 lần.
+       - Làm mới token TRƯỚC khi gửi nếu sắp/đã hết hạn (trước đây token hết hạn -> 401 -> "từ chối truy cập" rồi chờ thử lại rất lâu). */
+    const fbInflight = new Map();
+    let fbTokenRefreshing = null;
+    const fbTokenStale = () => !!(authSession && authSession.idToken && authSession.refreshToken && (!authSession.expiresAt || authSession.expiresAt - Date.now() < 120000));
+    function fbRefreshTokenOnce() {
+      if (!fbTokenRefreshing) fbTokenRefreshing = Promise.resolve(refreshAuthToken()).catch(() => false).finally(() => { fbTokenRefreshing = null; });
+      return fbTokenRefreshing;
+    }
+    function fetchFirebaseNode(path, opts) {
+      if (!fbConfig.dbUrl) return Promise.resolve({ ok: false, data: null });
+      const key = path + '|' + ((opts && opts.timeoutMs) || 0);
+      if (fbInflight.has(key)) return fbInflight.get(key);
+      const prom = fetchFirebaseNodeRaw(path, opts).finally(() => { fbInflight.delete(key); });
+      fbInflight.set(key, prom);
+      return prom;
+    }
+    async function fetchFirebaseNodeRaw(path, opts) {
       const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
-      const authQuery = authSession && authSession.idToken ? `?auth=${encodeURIComponent(authSession.idToken)}` : '';
+      let useAuth = !!(authSession && authSession.idToken);
+      if (useAuth && fbTokenStale()) {
+        const ok = await fbRefreshTokenOnce();
+        if (!ok && fbTokenStale()) useAuth = false; // token hỏng hẳn: đọc không kèm token (nút công khai vẫn đọc được)
+      }
+      const authQuery = useAuth && authSession && authSession.idToken ? `?auth=${encodeURIComponent(authSession.idToken)}` : '';
       // Có giới hạn thời gian: mạng treo thì coi như chưa tải được (để dùng bản lưu trên máy / thử lại) thay vì chờ mãi
       const timeoutMs = (opts && opts.timeoutMs) || 20000;
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -7340,6 +7372,19 @@ document.addEventListener('DOMContentLoaded', function () {
       } finally {
         if (timer) clearTimeout(timer);
       }
+    }
+
+    /* Các nút gốc cũ (members, unlinked_early_deceased) nếu lần trước đều trống thì 6 giờ sau mới hỏi lại
+       -> mỗi lần tải phả hệ giảm từ 3 yêu cầu xuống 1. */
+    const FB_LEGACY_EMPTY_KEY = 'ngodinh_legacy_root_empty_at';
+    function fbLegacyRootSkippable() { try { return Date.now() - Number(localStorage.getItem(FB_LEGACY_EMPTY_KEY) || 0) < 6 * 3600 * 1000; } catch (e) { return false; } }
+    function fbMarkLegacyRootEmpty() { try { localStorage.setItem(FB_LEGACY_EMPTY_KEY, String(Date.now())); } catch (e) { /* bỏ qua */ } }
+
+    /* Vẽ ngay nếu đang đứng ở tab đó; tab khác thì để lúc rảnh (cây phả hệ rất nặng, trước đây vẽ ngay làm đơ tab đang mở) */
+    function fbRunWhenIdle(fn, tab) {
+      if (currentActiveTab === tab) { fn(); return; }
+      const run = () => { try { fn(); } catch (e) { /* bỏ qua */ } };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 4000 }); else setTimeout(run, 400);
     }
 
     /* ----- Chưa tải được database: dùng tạm bản lưu trên máy (trừ Quỹ) và tự thử lại ----- */
@@ -7398,11 +7443,13 @@ document.addEventListener('DOMContentLoaded', function () {
               useCacheFallback('news');
             }
           } else if (sectionKey === 'members') {
+            const legacySkip = !force && fbLegacyRootSkippable();
             const [portalMemRes, rootMemRes, unlinkedRes] = await Promise.all([
               fetchFirebaseNode('ngodinh_portal/members'),
-              fetchFirebaseNode('members'),
-              fetchFirebaseNode('unlinked_early_deceased')
+              legacySkip ? Promise.resolve({ ok: false, skipped: true, data: null }) : fetchFirebaseNode('members'),
+              legacySkip ? Promise.resolve({ ok: false, skipped: true, data: null }) : fetchFirebaseNode('unlinked_early_deceased')
             ]);
+            if (!legacySkip && rootMemRes.ok && unlinkedRes.ok && !toArrayRecords(rootMemRes.data).length && !toArrayRecords(unlinkedRes.data).length) fbMarkLegacyRootEmpty();
             if (portalMemRes.ok || rootMemRes.ok) {
               const portalMembers = toArrayRecords(portalMemRes.data).map((m, i) => normalizeMemberRecord(m, i));
               const rootMembers = toArrayRecords(rootMemRes.data).map((m, i) => normalizeMemberRecord(m, i + 10000));
@@ -7421,10 +7468,11 @@ document.addEventListener('DOMContentLoaded', function () {
               if (mergedMembers.length > 0) {
                 state.members = mergedMembers;
                 persistPortalCache();
-                renderTree();
-                populateKinshipSelectors();
-                renderStats();
-                renderAnniversaries();
+                // Chỉ vẽ ngay phần của tab đang xem; cây phả hệ / thống kê / ngày giỗ vẽ lúc rảnh để không làm đơ tab đang mở
+                fbRunWhenIdle(renderTree, 'tree');
+                fbRunWhenIdle(populateKinshipSelectors, 'tree');
+                fbRunWhenIdle(renderStats, 'stats');
+                fbRunWhenIdle(renderAnniversaries, 'anniversary');
                 observeRevealElements(document.getElementById('tab-' + currentActiveTab));
                 dbLazyLoaded.members = true; // chỉ đánh dấu đã tải khi DB trả về dữ liệu thật
                 try { if (typeof renderFund === 'function') renderFund(); } catch (e) {}
@@ -7442,11 +7490,13 @@ document.addEventListener('DOMContentLoaded', function () {
               updateFirebaseStatusUI(false, 'Vui lòng kết nối với internet');
               return;
             }
-            const catsOk = await loadFundCategoriesFromFirebase();
-            const [portalFundRes, rootFundRes, campRes] = await Promise.all([
+            // 5 yêu cầu chạy song song (trước đây nối đuôi nhau: loại quỹ -> sổ quỹ -> đợt thu -> số tài khoản)
+            const [catsOk, portalFundRes, rootFundRes, campRes] = await Promise.all([
+              loadFundCategoriesFromFirebase(),
               fetchFirebaseNode('ngodinh_portal/funds'),
               fetchFirebaseNode('funds'),
-              fetchFirebaseNode('ngodinh_portal/collectionCampaigns')
+              fetchFirebaseNode('ngodinh_portal/collectionCampaigns'),
+              loadBankConfigFromFirebase().catch(() => {})
             ]);
             if (catsOk && (portalFundRes.ok || rootFundRes.ok || campRes.ok)) {
               const portalFundsRaw = toArrayRecords(portalFundRes.data);
@@ -7466,7 +7516,6 @@ document.addEventListener('DOMContentLoaded', function () {
               if (campRes.ok) {
                 state.collectionCampaigns = toArrayRecords(campRes.data);
               }
-              loadBankConfigFromFirebase();
               fundDbOnline = true;
               persistPortalCache();
               renderFund();
@@ -7481,7 +7530,8 @@ document.addEventListener('DOMContentLoaded', function () {
               updateFirebaseStatusUI(false, 'Chờ kết nối với Database');
               scheduleSectionRetry('funds');
             }
-            if (typeof startFundRealtimeSync === 'function') startFundRealtimeSync();
+            // Luồng thời gian thực chỉ mở khi đang ở tab Quỹ (hoặc đang chờ giao dịch); rời tab thì đóng để nhường kết nối
+            if ((currentActiveTab === 'fund' || (typeof pfTxn !== 'undefined' && pfTxn)) && typeof startFundRealtimeSync === 'function') startFundRealtimeSync();
           } else if (sectionKey === 'archives') {
             const [res, histRes] = await Promise.all([
               fetchFirebaseNode('ngodinh_portal/archives'),
@@ -7769,6 +7819,8 @@ document.addEventListener('DOMContentLoaded', function () {
       });
 
       currentActiveTab = tabId;
+      // Rời tab Quỹ thì đóng 3 luồng realtime (đang chiếm 3/6 kết nối tới Firebase làm các tab khác bị xếp hàng); mở lại khi quay về tab Quỹ
+      if (tabId !== 'fund' && typeof stopFundRealtimeSync === 'function' && !(typeof pfTxn !== 'undefined' && pfTxn)) stopFundRealtimeSync();
       syncTabUrlAndSeo(tabId, Boolean(options && options.skipHistory));
 
       if (tabId === 'news') {
@@ -7795,6 +7847,8 @@ document.addEventListener('DOMContentLoaded', function () {
         renderFund();
         loadDatabaseSection('members');
         loadDatabaseSection('funds');
+        // Đã tải Quỹ trước đó: mở lại luồng realtime và đồng bộ ngay từ database (không dùng localStorage)
+        if (dbLazyLoaded.funds && typeof startFundRealtimeSync === 'function') { startFundRealtimeSync(); refreshFundsRealtimeNow(false); }
       } else if (tabId === 'gallery') {
         renderGallery();
         loadDatabaseSection('gallery');
@@ -13443,7 +13497,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }, 2600);
     }
 
+    /* Chỉ chạy 1 lần làm mới tại 1 thời điểm; sự kiện đến trong lúc đang tải thì xếp hàng và tải lại đúng 1 lần nữa khi xong
+       (trước đây SSE + vòng 4 giây + quay lại tab bắn chồng nhau, mỗi lần 6 yêu cầu). */
+    let fundRefreshBusy = false, fundRefreshQueued = null;
     async function refreshFundsRealtimeNow(highlightNew = true) {
+      if (fundRefreshBusy) { fundRefreshQueued = (fundRefreshQueued === null) ? !!highlightNew : (fundRefreshQueued || !!highlightNew); return; }
+      fundRefreshBusy = true;
+      try { await refreshFundsRealtimeNowRaw(highlightNew); }
+      finally {
+        fundRefreshBusy = false;
+        if (fundRefreshQueued !== null) { const h = fundRefreshQueued; fundRefreshQueued = null; refreshFundsRealtimeNow(h); }
+      }
+    }
+    async function refreshFundsRealtimeNowRaw(highlightNew = true) {
       if (!fbConfig || !fbConfig.dbUrl) return;
       if (!navigator.onLine) {
         fundDbOnline = false;
@@ -13454,11 +13520,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       const prevSig = getFundSnapshotSig(state.funds);
       try {
-        await loadFundCategoriesFromFirebase();
-        const [portalFundRes, rootFundRes, campRes] = await Promise.all([
+        const [, portalFundRes, rootFundRes, campRes] = await Promise.all([
+          loadFundCategoriesFromFirebase(),
           fetchFirebaseNode('ngodinh_portal/funds'),
           fetchFirebaseNode('funds'),
-          fetchFirebaseNode('ngodinh_portal/collectionCampaigns')
+          fetchFirebaseNode('ngodinh_portal/collectionCampaigns'),
+          loadBankConfigFromFirebase().catch(() => {})
         ]);
         if (portalFundRes.ok || rootFundRes.ok || campRes.ok) {
           const portalFundsRaw = toArrayRecords(portalFundRes.data);
@@ -13479,7 +13546,6 @@ document.addEventListener('DOMContentLoaded', function () {
             state.collectionCampaigns = toArrayRecords(campRes.data);
           }
           fundDbOnline = true;
-          try { await loadBankConfigFromFirebase(); } catch (e) {}
           const newSig = getFundSnapshotSig(state.funds);
           persistPortalCache();
           dbLazyLoaded.funds = true;
@@ -13767,7 +13833,8 @@ document.addEventListener('DOMContentLoaded', function () {
     window.addEventListener('pageshow', () => pfBannerCheck());
     window.addEventListener('load', () => {
       setTimeout(pfBannerCheck, 800);
-      setTimeout(() => { if (typeof startFundRealtimeSync === 'function') startFundRealtimeSync(); }, 1200);
+      // Chỉ mở luồng realtime khi đang ở tab Quỹ hoặc đang có giao dịch chờ — người chỉ xem tin tức/phả hệ không chiếm kết nối Firebase nào
+      setTimeout(() => { if ((currentActiveTab === 'fund' || pfTxn) && typeof startFundRealtimeSync === 'function') startFundRealtimeSync(); }, 1200);
     });
 
     function updatePayFund() {
@@ -17879,12 +17946,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function triggerProgressiveBackgroundSync() {
       if (bgQueueStarted) return;
       bgQueueStarted = true;
-      const order = ['members', 'funds', 'archives', 'gallery'];
-      order.forEach((sec, idx) => {
-        setTimeout(() => {
-          loadDatabaseSection(sec);
-        }, (idx + 1) * 900);
-      });
+      // Tải LẦN LƯỢT từng phần (trước đây bắn 4 nhóm yêu cầu trong 3,6 giây khiến tab người dùng bấm vào bị xếp hàng phía sau).
+      // Quỹ - Thu Chi không tải nền: chỉ tải thời gian thực khi mở tab Quỹ. Thư viện ảnh (thumbnail nặng) tải khi mở tab Thư viện.
+      const order = ['members', 'archives'];
+      (async () => {
+        for (const sec of order) {
+          await new Promise(r => setTimeout(r, 1500));
+          while (document.visibilityState === 'hidden') await new Promise(r => setTimeout(r, 2000));
+          try { await loadDatabaseSection(sec); } catch (e) { /* bỏ qua */ }
+        }
+      })();
     }
 
     window.addEventListener('scroll', () => {
@@ -18973,22 +19044,72 @@ document.addEventListener('DOMContentLoaded', function () {
         + (updatedAt ? `<div class="ct-meta" style="margin-top:.85rem;text-align:right;color:#78716c">🕒 Cập nhật danh bạ: ${ctEsc(updatedAt)}</div>` : '')
         + (isAdminUser() ? `<div class="ct-meta" style="margin-top:.25rem;opacity:.7">Nguồn dữ liệu: ${ctEsc(ctContactPath)}</div>` : '');
     }
-    async function ctLoadContacts() {
+    /* ---------- Danh bạ: hiện NGAY bản lưu trên máy (localStorage), rồi tải Firebase, chỉ vẽ lại khi dữ liệu thật sự đổi ---------- */
+    const CT_CONTACT_CACHE_KEY = 'ngodinh_contact_cache_v1';
+    let ctContactSig = '', ctContactLoading = null, ctContactAgain = false;
+    const ctHash = str => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return str.length + ':' + h; };
+    const ctContactSigOf = data => ctHash(JSON.stringify(data)) + '|' + (isAdminUser() ? 1 : 0);
+    function ctReadContactCache() {
+      try { const o = JSON.parse(localStorage.getItem(CT_CONTACT_CACHE_KEY) || 'null'); return o && o.data != null ? o : null; } catch (e) { return null; }
+    }
+    function ctSaveContactCache(path, data) {
+      const put = d => localStorage.setItem(CT_CONTACT_CACHE_KEY, JSON.stringify({ path, savedAt: Date.now(), data: d }));
+      try { put(data); return; } catch (e) { /* đầy bộ nhớ: thử lại bản không kèm ảnh đại diện */ }
+      try { put(JSON.parse(JSON.stringify(data), (k, v) => (typeof v === 'string' && v.startsWith('data:image')) ? '' : v)); }
+      catch (e) { try { localStorage.removeItem(CT_CONTACT_CACHE_KEY); } catch (e2) { /* bỏ qua */ } }
+    }
+    // Thử đường dẫn đã dùng được lần trước trước; chỉ khi trống mới thử các đường dẫn dự phòng — và thử SONG SONG (trước đây lần lượt từng đường dẫn)
+    async function ctFetchContactData() {
+      const known = ctContactPath || (ctReadContactCache() || {}).path;
+      const order = known ? [known, ...CT_CONTACT_PATHS.filter(x => x !== known)] : CT_CONTACT_PATHS.slice();
+      let denied = false;
+      const first = await fetchFirebaseNode(order[0]);
+      if (first.ok && first.data != null) return { path: order[0], data: first.data };
+      if (!first.ok && (first.status === 401 || first.status === 403)) denied = true;
+      const rest = await Promise.all(order.slice(1).map(x => fetchFirebaseNode(x).then(r => ({ x, r }))));
+      for (const { x, r } of rest) {
+        if (r.ok && r.data != null) return { path: x, data: r.data };
+        if (!r.ok && (r.status === 401 || r.status === 403)) denied = true;
+      }
+      return { path: '', data: null, denied };
+    }
+    async function ctLoadContactsRun() {
       const box = document.getElementById('ctContacts');
       if (!box) return;
-      box.innerHTML = '<div class="ct-empty">⏳ Đang tải danh bạ từ Firebase...</div>';
-      let denied = false, legacy = null;
-      for (const path of CT_CONTACT_PATHS) {
-        const res = await fetchFirebaseNode(path);
-        if (res.ok && res.data != null) { ctContactPath = path; legacy = res.data; break; }
-        if (!res.ok && (res.status === 401 || res.status === 403)) denied = true;
+      if (!ctContactSig) {
+        const cached = ctReadContactCache();
+        if (cached) { ctContactPath = cached.path || ''; ctRenderContacts(cached.data); ctContactSig = ctContactSigOf(cached.data); }
+        else box.innerHTML = '<div class="ct-empty">⏳ Đang tải danh bạ từ Firebase...</div>';
       }
-      if (!legacy) {
-        box.innerHTML = `<div class="ct-empty">${denied ? `Chưa đọc được danh bạ (máy chủ từ chối truy cập). Cần cho phép đọc nút <code>ngodinh_portal/contact</code> trong Firebase Rules.` : 'Chưa tìm thấy dữ liệu danh bạ trên máy chủ.'}<br><button type="button" class="ct-btn" style="margin-top:.5rem" onclick="ctLoadContacts()">🔄 Thử lại</button></div>`;
+      const r = await ctFetchContactData();
+      if (r.data != null) {
+        ctContactPath = r.path;
+        const sig = ctContactSigOf(r.data);
+        if (sig !== ctContactSig) { ctContactSig = sig; ctRenderContacts(r.data); ctSaveContactCache(r.path, r.data); }
         return;
       }
-      ctRenderContacts(legacy);
+      if (ctContactSig) return; // đang hiển thị bản lưu trên máy → giữ nguyên, không báo lỗi
+      box.innerHTML = `<div class="ct-empty">${r.denied ? `Chưa đọc được danh bạ (máy chủ từ chối truy cập). Cần cho phép đọc nút <code>ngodinh_portal/contact</code> trong Firebase Rules.` : 'Chưa tìm thấy dữ liệu danh bạ trên máy chủ.'}<br><button type="button" class="ct-btn" style="margin-top:.5rem" onclick="ctLoadContacts()">🔄 Thử lại</button></div>`;
     }
+    function ctLoadContacts() {
+      if (ctContactLoading) { ctContactAgain = true; return ctContactLoading; }
+      ctContactLoading = ctLoadContactsRun().catch(() => { /* bỏ qua */ }).finally(() => {
+        ctContactLoading = null;
+        if (ctContactAgain) { ctContactAgain = false; ctLoadContacts(); }
+      });
+      return ctContactLoading;
+    }
+    // Chờ danh bạ xong tối đa 4 giây (danh bạ hiện trước, tin báo & phả hệ tải sau để không tranh kết nối với nhau)
+    const ctWaitContacts = () => ctContactLoading ? Promise.race([ctContactLoading, new Promise(r => setTimeout(r, 4000))]) : Promise.resolve();
+    // Tải trước danh bạ khi người dùng vừa chạm/rê vào nút tab "Liên hệ & Báo tin"
+    setTimeout(() => {
+      let last = 0;
+      const warm = () => { if (Date.now() - last < 60000) return; last = Date.now(); ctLoadContacts(); };
+      document.querySelectorAll('.nav-btn[data-tab="contact"], .mobile-bottom-btn[data-tab="contact"]').forEach(b => {
+        b.addEventListener('pointerenter', warm, { passive: true });
+        b.addEventListener('touchstart', warm, { passive: true });
+      });
+    }, 0);
 
     /* ---------- Báo tin: tự điền thông tin người báo từ hồ sơ Firebase của người đăng nhập ---------- */
     let ctPrefilled = {};
@@ -19601,20 +19722,24 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     async function ctOnOpen() {
       ctSetType(ctType);
-      loadDatabaseSection('members').then(() => ctFill(ctType));
-      ctLoadContacts();
-      ctApplyAuth();
       ctPrefillReporter();
+      if (state.members && state.members.length) ctFill(ctType);   // đã có bản lưu trên máy → điền form ngay
+      ctLoadContacts();                                            // 1) danh bạ (nhỏ) tải & hiện trước
+      ctApplyAuth();                                               // 2) tin báo cần duyệt (tự chờ danh bạ xong rồi mới tải)
+      ctWaitContacts().then(() => loadDatabaseSection('members')).then(() => ctFill(ctType)); // 3) phả hệ (nặng nhất) tải sau cùng
     }
     let ctLastFetch = 0, ctFetching = false, ctNotifShown = false;
     // force = bấm "Tải lại"; quiet = tải nền (không hiện "Đang tải..." trên danh sách)
     async function ctLoadReports(force, quiet) {
       if ((!canEditTree() || ctMyBranch() < 0) && !canManageMeritReports()) return;
-      if (ctFetching || (!force && Date.now() - ctLastFetch < 4000)) { ctUpdateNotif(); return; }
+      // Tải nền khi không ở tab Liên hệ: cách nhau ≥ 2 phút (mỗi lần tải cả 2 nút tin báo, có kèm ảnh base64 nên rất nặng)
+      const ctMinGap = force ? 0 : ((quiet && currentActiveTab !== 'contact') ? 120000 : 4000);
+      if (ctFetching || (!force && Date.now() - ctLastFetch < ctMinGap)) { ctUpdateNotif(); return; }
       ctFetching = true;
       const box = document.getElementById('ctReports');
       if (box && !quiet && !ctReports.length) box.innerHTML = '<div class="ct-empty">Đang tải...</div>';
       try {
+        await ctWaitContacts();
         // Báo sinh/hỷ/tử ở ngodinh_reports (chỉ Trưởng họ / Trưởng cành đọc được); báo khen thưởng ở ngodinh_reward/reports
         const needMain = canEditTree() && ctMyBranch() >= 0;
         const [main, rew] = await Promise.all([
