@@ -2647,6 +2647,7 @@ document.addEventListener('DOMContentLoaded', function () {
     /* Màu nền & đổ bóng theo class từng nút (không phụ thuộc nth-child) */
     .tree-legend .tl-c-clan   { --chip-sh: rgba(202,138,4,.55); background: linear-gradient(150deg,#FFFDEB,#FFE680 50%,#F2B705) !important; border-color:#C98A00 !important; }
     .tree-legend .tl-c-bhead  { --chip-sh: rgba(41,37,36,.45); }
+    .tree-legend .tl-c-all    { --chip-sh: rgba(139,30,30,.40); background: linear-gradient(150deg,#FFFFFF,#F7F2EA 52%,#E9DFCF) !important; border-color:#8B1E1E !important; }
     .tree-legend .tl-c-m1     { --chip-sh: rgba(180,83,9,.50);  background: linear-gradient(150deg,#FFF3C4,#F5CF55 52%,#D99A12) !important; border-color:#A8700F !important; }
     .tree-legend .tl-c-m2     { --chip-sh: rgba(194,65,12,.55); background: linear-gradient(150deg,#F59A72,#E0583A 52%,#AE2F1B) !important; border-color:#8E2614 !important; }
     .tree-legend .tl-c-m3     { --chip-sh: rgba(21,128,61,.55); background: linear-gradient(150deg,#6FCB8B,#2F9E5A 52%,#14693A) !important; border-color:#0F5430 !important; }
@@ -2674,7 +2675,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       /* Dòng 1: 2 cột bằng nhau (Trưởng họ | Trưởng cành) */
       .tree-legend .tl-row-1 {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
       }
       /* Dòng 2 & 3: 4 cột bằng nhau (Cành 1 | Cành 2 | Cành 3 | Cành 4) */
       .tree-legend .tl-row-2,
@@ -4528,6 +4529,9 @@ document.addEventListener('DOMContentLoaded', function () {
           <div class="tree-legend mb-3 bg-stone-50/95 border border-amber-200/90 rounded-xl no-print" role="list" aria-label="Chú giải màu phả đồ">
             <!-- Dòng 1 trên Mobile: Trưởng họ và Trưởng cành -->
             <div class="tl-row tl-row-1">
+              <button type="button" role="listitem" data-legend-key="all" onclick="handleLegendChipClick('all', this)" title="Nhấn để quay lại sơ đồ toàn họ như lúc mới tải" class="tl-chip tl-c-all inline-flex items-center justify-center font-extrabold text-red-900 border-2">
+                <span>🌳</span><span class="tl-full-label">Toàn họ</span><span class="tl-short-label">Toàn họ</span>
+              </button>
               <button type="button" role="listitem" data-legend-key="clan-head" onclick="handleLegendChipClick('clan-head', this)" title="Nhấn để định vị Trưởng họ trên sơ đồ và xem thông tin chi tiết" class="tl-chip tl-lead tl-c-clan inline-flex items-center justify-center font-extrabold text-amber-950 border-2 border-red-600">
                 <span>👑</span><span class="tl-full-label">Trưởng họ</span><span class="tl-short-label">Trưởng họ</span>
               </button>
@@ -4544,11 +4548,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Cành 1</span>
                   </button>
                   <button type="button" role="menuitem" onclick="selectBranchHeadFromLegend(2)">
-                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-600 border border-orange-900"></span> Trưởng Cành 2</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 font-bold">Cành 2</span>
+                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#E0583A;border:1px solid #8E2614"></span> Trưởng Cành 2</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold" style="background:#FDE3D9;color:#8E2614">Cành 2</span>
                   </button>
                   <button type="button" role="menuitem" onclick="selectBranchHeadFromLegend(3)">
-                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 border border-emerald-950"></span> Trưởng Cành 3</span>
+                    <span class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background:#2F9E5A;border:1px solid #0F5430"></span> Trưởng Cành 3</span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold">Cành 3</span>
                   </button>
                   <button type="button" role="menuitem" onclick="selectBranchHeadFromLegend(4)">
@@ -10239,7 +10243,33 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
+    // Quay về sơ đồ cả họ như lúc mới tải: bỏ lọc/tìm kiếm, zoom mặc định, căn giữa, về đầu khung
+    function resetTreeToWholeClan() {
+      closeBranchHeadDropdown();
+      document.querySelectorAll('.tree-legend .tl-chip, .tl-branch-head-wrap').forEach(el => el.classList.remove('tl-active'));
+      const inp = document.getElementById('treeSearch');
+      if (inp) inp.value = '';
+      const clr = document.getElementById('treeSearchClear');
+      if (clr) clr.style.display = 'none';
+      try { hideTreeSuggest(); } catch (e) { /* bỏ qua */ }
+      const br = document.getElementById('treeBranchFilter');
+      if (br) br.value = 'all';
+      const gen = document.getElementById('genFilter');
+      if (gen) gen.value = 'all';
+      document.querySelectorAll('#familyTreeContainer .legend-focus-red, #familyTreeContainer .soft-glow-focus').forEach(el => {
+        el.classList.remove('legend-focus-red', 'soft-glow-focus');
+      });
+      treeZoom = DEFAULT_TREE_ZOOM;
+      renderTree();
+      requestAnimationFrame(() => {
+        applyTreeZoom();
+        const vp = document.getElementById('treeViewport');
+        if (vp) vp.scrollTop = 0;
+      });
+    }
+
     function handleLegendChipClick(key, chipEl) {
+      if (key === 'all') { resetTreeToWholeClan(); return; }
       document.querySelectorAll('.tree-legend .tl-chip, .tl-branch-head-wrap').forEach(el => el.classList.remove('tl-active'));
       if (chipEl) chipEl.classList.add('tl-active');
 
