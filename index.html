@@ -21780,7 +21780,7 @@ document.addEventListener('DOMContentLoaded', function () {
       try { apply(id); } catch (e) {}
       try {
         var pnl = document.getElementById('memberDetailPanel');
-        if (pnl) { pnl.classList.remove('dp-slide'); void pnl.offsetWidth; pnl.classList.add('dp-slide'); }
+        if (pnl && !isMobile()) { pnl.classList.remove('dp-slide'); void pnl.offsetWidth; pnl.classList.add('dp-slide'); }
       } catch (e) {}
       return r;
     };
@@ -21804,17 +21804,17 @@ document.addEventListener('DOMContentLoaded', function () {
     var IDS = { treeViewport: 1, memberDetailBox: 1, memberDetailPanel: 1, treeDiagramTitle: 1 };
     var token = 0, NEAR = 360, DUR = 460;
     function ease(t) { return 1 - Math.pow(1 - t, 4); }       // easeOutQuart ~ giảm tốc của iOS
-    function cancel() { token++; }
+    function cancel() { token++; if (seqToken) { seqToken++; lift(); } }
     ['touchstart', 'wheel', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, cancel, { passive: true }); });
     var _iv = Element.prototype.scrollIntoView, _st = Element.prototype.scrollTo, _wt = window.scrollTo;
 
-    function run(step) {
-      var my = ++token, t0 = performance.now();
+    function run(step, dur, done, easeFn) {
+      var my = ++token, t0 = performance.now(), D = dur || DUR, E = easeFn || ease;
       (function f(now) {
         if (my !== token) return;
-        var t = Math.min(1, (now - t0) / DUR);
-        step(ease(t));
-        if (t < 1) requestAnimationFrame(f);
+        var t = Math.min(1, (now - t0) / D);
+        step(E(t));
+        if (t < 1) requestAnimationFrame(f); else if (done) done();
       })(t0);
     }
     Element.prototype.scrollIntoView = function (o) {
@@ -21839,6 +21839,37 @@ document.addEventListener('DOMContentLoaded', function () {
     window.scrollTo = function (a, b) {
       if (mobile() && a && typeof a === 'object') a = Object.assign({}, a, { behavior: 'auto' });
       return _wt.call(window, a, b);
+    };
+
+    // === ĐIỆN THOẠI: chạm vào người -> (1) màn hình MỜ DẦN -> (2) TỪ TỪ TRƯỢT XUỐNG "Thông tin chi tiết" -> (3) RÕ DẦN ===
+    var seqToken = 0, veil = null, _origScrollDetail = window.scrollToMemberDetail;
+    function getVeil() {
+      if (!veil) {
+        veil = document.createElement('div'); veil.id = 'ndVeil';
+        var bg = getComputedStyle(document.body).backgroundColor;
+        if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') bg = '#FBF6EC';
+        veil.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:45;pointer-events:none;opacity:0;will-change:opacity;background:' + bg;
+        document.body.appendChild(veil);
+      }
+      return veil;
+    }
+    function lift() { if (veil) { veil.style.transition = 'opacity .65s cubic-bezier(.4,0,.2,1)'; veil.style.opacity = '0'; } }
+    function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    window.scrollToMemberDetail = function () {
+      if (!mobile()) return _origScrollDetail && _origScrollDetail.apply(this, arguments);
+      var box = document.getElementById('memberDetailBox'); if (!box) return;
+      var my = ++seqToken; token++;
+      var v = getVeil(); v.style.transition = 'opacity .45s cubic-bezier(.4,0,.2,1)'; v.style.opacity = '.88';   // 1) mờ dần
+      setTimeout(function () {
+        if (my !== seqToken) return;
+        var y0 = window.pageYOffset;
+        _iv.call(box, { block: 'start', inline: 'nearest', behavior: 'auto' });
+        var y1 = window.pageYOffset, d = y0 - y1;
+        if (Math.abs(d) < 2) { lift(); return; }
+        var start = y1 + Math.max(-720, Math.min(720, d));
+        _wt.call(window, 0, start);
+        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, 1000, lift, easeIO);   // 2) trượt từ từ  3) rõ dần
+      }, 470);
     };
   })();
   // Chặn mọi nơi bật lại hiệu ứng nháy/đổi nền cho khung chi tiết
