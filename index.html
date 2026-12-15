@@ -3654,6 +3654,240 @@ document.addEventListener('DOMContentLoaded', function () {
       #familyTreeContainer .member-node-card.soft-glow-focus { animation: none !important; box-shadow: 0 0 0 4px rgba(232,185,60,.9), 0 0 18px 6px rgba(232,185,60,.45) !important; }
     }
   </style>
+<script id="low-end-perf-detector">
+(function () {
+  var root = document.documentElement;
+  function detectLowEnd() {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      var cores = navigator.hardwareConcurrency || 0;
+      var mem = navigator.deviceMemory || 0;
+      var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var isSmallScreen = window.innerWidth <= 1024;
+      if ((cores && cores <= 4) || (mem && mem <= 4)) return true;
+      if (isTouch && isSmallScreen) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  if (detectLowEnd()) {
+    root.classList.add('low-end-device');
+  }
+
+  if (!root.classList.contains('low-end-device') && typeof requestAnimationFrame === 'function') {
+    var frames = 0, start = performance.now();
+    function checkFps(now) {
+      frames++;
+      if (now - start >= 1800) {
+        var fps = (frames * 1000) / (now - start);
+        if (fps < 38) root.classList.add('low-end-device');
+        return;
+      }
+      requestAnimationFrame(checkFps);
+    }
+    requestAnimationFrame(checkFps);
+  }
+})();
+</script>
+
+<style id="smooth-motion-and-low-end-opt">
+  :root {
+    --ease-silky: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-gentle: cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Chuyển tab êm ái, chậm rãi, không khựng */
+  .tab-section:not(.hidden) {
+    animation: silkyTabIn 0.68s var(--ease-silky) both !important;
+    will-change: opacity, transform;
+  }
+  @keyframes silkyTabIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Hiệu ứng hiện dần khi cuộn trang: bỏ filter: blur() gây nặng GPU, dùng trượt chậm + mờ dần */
+  .reveal-on-scroll {
+    opacity: 0;
+    filter: none !important;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 0.72s var(--ease-silky),
+      transform 0.72s var(--ease-silky) !important;
+    backface-visibility: hidden;
+  }
+  .reveal-on-scroll.is-revealed {
+    opacity: 1;
+    filter: none !important;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .reveal-img-blur {
+    opacity: 0.2;
+    filter: none !important;
+    transition: opacity 0.65s var(--ease-gentle) !important;
+  }
+  .reveal-img-blur.is-loaded {
+    opacity: 1;
+    filter: none !important;
+  }
+
+  /* Chuyển cảnh hộp thoại (Modal) mở/đóng chậm mượt */
+  #payFundModal.flex,
+  #payRemindModal.flex,
+  #payBankModal.flex,
+  #logoWelcomeModal.flex,
+  #accessDeniedOverlay,
+  .app-notice-overlay.is-open {
+    animation: silkyBackdropIn 0.38s var(--ease-gentle) both !important;
+  }
+  #payFundModal.flex > div,
+  #payRemindModal.flex > div,
+  #payBankModal.flex > div,
+  #logoWelcomeModal.flex .lw-card,
+  #accessDeniedOverlay .ad-card,
+  .app-notice-overlay.is-open .app-notice-box {
+    animation: silkyDialogIn 0.48s var(--ease-silky) both !important;
+  }
+  @keyframes silkyBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes silkyDialogIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 16px, 0) scale(0.975);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  /* Thẻ tin tức, thẻ quỹ & nút bấm chuyển động đầm, mượt */
+  .news-item-card,
+  .fund-card,
+  .nav-btn,
+  .btn-fund {
+    transition:
+      transform 0.36s var(--ease-silky),
+      box-shadow 0.36s var(--ease-silky),
+      background-color 0.32s ease,
+      border-color 0.32s ease !important;
+  }
+
+  /* Sơ đồ phả hệ: xuất hiện dịu, không giật cục khi render nhiều node */
+  .tree-layout .tree-node {
+    animation: silkyNodeIn 0.65s var(--ease-silky) both !important;
+  }
+  @keyframes silkyNodeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .tree-layout svg.tree-lines {
+    animation: silkyBackdropIn 0.85s var(--ease-gentle) both !important;
+    filter: none !important;
+  }
+  #familyTreeContainer .member-node-card {
+    transition: transform 0.34s var(--ease-silky), box-shadow 0.34s var(--ease-silky) !important;
+  }
+  #familyTreeContainer .member-node-card:hover {
+    transform: translate3d(0, -4px, 0) scale(1.03);
+  }
+
+  /* =========================================================================
+     CHẾ ĐỘ TỰ ĐỘNG CHO MÁY YẾU (html.low-end-device):
+     TẮT SÓNG ÁNH SÁNG, NHỊP ĐẬP BÓNG ĐỔ & HIỆU ỨNG NỀN CHẠY LIÊN TỤC
+     ========================================================================= */
+  html.low-end-device header.royal-header-bg::after,
+  html.low-end-device header.royal-header-bg::before {
+    display: none !important;
+    animation: none !important;
+  }
+  html.low-end-device header h1.red-gold-metallic-title,
+  html.low-end-device header .font-serif-vn,
+  html.low-end-device header h1 {
+    animation: none !important;
+    background-position: 25% 50% !important;
+    filter: none !important;
+  }
+
+  /* Tắt sóng ánh kim quét qua từng thẻ trong Sơ đồ phả hệ */
+  html.low-end-device .tree-layout .member-node-card::after,
+  html.low-end-device #familyTreeContainer .member-node-card::after {
+    display: none !important;
+    animation: none !important;
+    content: none !important;
+  }
+  html.low-end-device #familyTreeContainer .member-node-card::before {
+    display: none !important;
+  }
+
+  /* Tắt sóng nền bạch kim chạy & nhịp đập bóng đổ đa tầng của Trưởng họ / Trưởng cành */
+  html.low-end-device #familyTreeContainer .member-node-card,
+  html.low-end-device #familyTreeContainer .member-node-card.head-lineage-fx,
+  html.low-end-device #familyTreeContainer .member-node-card.head-lineage-clan,
+  html.low-end-device #familyTreeContainer .member-node-card.head-lineage-branch,
+  html.low-end-device #familyTreeContainer .member-node-card.clan-head-platinum,
+  html.low-end-device #familyTreeContainer .member-node-card.soft-glow-focus,
+  html.low-end-device #familyTreeContainer .member-node-card.legend-focus-red,
+  html.low-end-device .tree-layout .tree-node {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  /* Giữ nguyên màu sắc nhận diện + vầng sáng tĩnh nhẹ cho Trưởng họ / Trưởng cành */
+  html.low-end-device #familyTreeContainer .member-node-card.head-lineage-fx[class*="hb-"] {
+    background-size: 100% 100%, 100% 100% !important;
+    background-position: 0 0, 0 0 !important;
+    box-shadow:
+      0 0 0 3px var(--hb-r, #DC2626),
+      0 3px 10px rgba(var(--hb-glow, 185, 28, 28), 0.35) !important;
+  }
+  html.low-end-device #familyTreeContainer .member-node-card:not(.head-lineage-fx) {
+    box-shadow:
+      0 0 0 var(--ring-w, 0px) var(--ring-c, transparent),
+      0 2px 6px rgba(0, 0, 0, 0.16) !important;
+  }
+  html.low-end-device #familyTreeContainer .member-node-card:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+  html.low-end-device #familyTreeContainer .head-blink {
+    animation: none !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+
+  /* Tắt hiệu ứng mờ nền (backdrop-filter) tốn GPU trên máy yếu */
+  html.low-end-device #accessDeniedOverlay,
+  html.low-end-device #loginModal,
+  html.low-end-device #logoWelcomeModal,
+  html.low-end-device #ctSendOv {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Giữ chuyển cảnh tab và modal chậm, mượt ngay cả trên máy yếu */
+  html.low-end-device .tab-section:not(.hidden) {
+    animation: silkyBackdropIn 0.45s var(--ease-gentle) both !important;
+  }
+  html.low-end-device .reveal-on-scroll {
+    transform: none !important;
+    transition: opacity 0.5s var(--ease-gentle) !important;
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
