@@ -4116,18 +4116,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     @media (prefers-reduced-motion: reduce) { svg.tree-lines .rg-dash { animation: none; } }
 
-    /* Khung Thông tin chi tiết: nội dung trượt xuống mượt như iPhone (chỉ transform + opacity, KHÔNG đổi nền) */
-    /* Nội dung chi tiết: MỜ -> TRƯỢT XUỐNG -> RÕ DẦN (chỉ opacity + transform, không blur nên nhẹ & ít giật) */
-    @keyframes detailSlideDown {
-      0%   { opacity: .15; transform: translate3d(0, -18px, 0); }
-      50%  { opacity: .45; transform: translate3d(0, -4px, 0); }
-      100% { opacity: 1;   transform: translate3d(0, 0, 0); }
-    }
-    #memberDetailPanel.dp-slide { animation: detailSlideDown 1s cubic-bezier(.33,0,.2,1) .06s backwards !important; }
-    /* Điện thoại: chờ trang cuộn gần tới nơi rồi mới bắt đầu, để thấy trọn hiệu ứng */
-    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-      #memberDetailPanel.dp-slide { animation-delay: .22s !important; }
-    }
   </style>
   <style id="nd-busy-pause">
     /* Đang chuyển cảnh (chạm thẻ -> mờ -> trượt -> rõ): TẠM DỪNG mọi hiệu ứng LED/đường nối để máy rảnh tay, chuyển cảnh mượt */
@@ -9927,9 +9915,61 @@ document.addEventListener('DOMContentLoaded', function () {
         vp.scrollLeft += r.left + anchor.contentX * treeZoom - anchor.clientX;
         vp.scrollTop += r.top + anchor.contentY * treeZoom - anchor.clientY;
       } else {
+        setTreeCenterPad(false);
         vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
         vp.scrollTop = 0;
       }
+    }
+
+    // Vùng đệm trống quanh sơ đồ (nửa khung nhìn mỗi phía) để MỌI điểm, kể cả sát mép, đều có thể kéo vào đúng chính giữa khung
+    function setTreeCenterPad(on) {
+      const vp = document.getElementById('treeViewport');
+      if (!vp) return;
+      const px = on ? Math.round(vp.clientWidth / 2) : 0;
+      const py = on ? Math.round(vp.clientHeight / 2) : 0;
+      vp.style.padding = on ? `${py}px ${px}px` : '';
+    }
+
+    // Đưa 1 điểm (toạ độ màn hình) về đúng chính giữa khung vẽ — nhảy ngay, không cuộn mượt
+    function jumpTreeViewTo(clientX, clientY, keepY) {
+      const vp = document.getElementById('treeViewport');
+      if (!vp) return;
+      const vr = vp.getBoundingClientRect();
+      vp.style.scrollBehavior = 'auto';
+      vp.scrollLeft += clientX - (vr.left + vr.width / 2);
+      if (!keepY) vp.scrollTop += clientY - (vr.top + vr.height / 2);
+    }
+
+    // Nhảy thẻ thành viên về chính giữa khung
+    function centerTreeOnNode(node) {
+      const vp = document.getElementById('treeViewport');
+      if (!vp || !node) return;
+      setTreeCenterPad(true);
+      void vp.offsetWidth;
+      const nr = node.getBoundingClientRect();
+      jumpTreeViewTo(nr.left + nr.width / 2, nr.top + nr.height / 2);
+    }
+
+    // Căn trục giữa của sơ đồ (cụ tổ gốc ở trên cùng) vào giữa khung theo chiều ngang, đưa sơ đồ lên đầu khung
+    function centerTreeAxis() {
+      const vp = document.getElementById('treeViewport');
+      const sizer = document.getElementById('treeZoomSizer');
+      if (!vp || !sizer) return;
+      setTreeCenterPad(true);
+      void vp.offsetWidth;
+      const nodes = Array.from(document.querySelectorAll('#familyTreeContainer .tree-node'));
+      let axisX = null;
+      if (nodes.length) {
+        const rects = nodes.map(n => n.getBoundingClientRect());
+        const top = Math.min(...rects.map(r => r.top));
+        const rootRects = rects.filter(r => r.top - top < 4);
+        axisX = (Math.min(...rootRects.map(r => r.left)) + Math.max(...rootRects.map(r => r.right))) / 2;
+      }
+      const sr = sizer.getBoundingClientRect();
+      if (axisX === null) axisX = sr.left + sr.width / 2;
+      jumpTreeViewTo(axisX, 0, true);
+      // đầu sơ đồ sát mép trên khung (bỏ phần đệm phía trên)
+      vp.scrollTop = Math.max(0, sr.top - vp.getBoundingClientRect().top + vp.scrollTop - 8);
     }
 
     function getTreeAnchor(clientX, clientY) {
@@ -9968,6 +10008,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const ratio = Math.max(TREE_ZOOM_MIN, Math.min(1.0, (viewW - 40) / contentW));
       treeZoom = Number(ratio.toFixed(2));
       applyTreeZoom();
+      setTreeCenterPad(false);
       vp.scrollLeft = 0;
       vp.scrollTop = 0;
     }
@@ -10093,7 +10134,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let legendBranchHeadCycle = 0;
 
-    function focusTreeMemberWithRedHighlight(memberId, scrollToDetail = true) {
+    function focusTreeMemberWithRedHighlight(memberId, scrollToDetail = true, centerMode = 'node') {
       if (memberId === null || memberId === undefined) return;
       const strId = String(memberId);
       let node = document.querySelector('#familyTreeContainer .tree-node[data-mid="' + strId + '"]');
@@ -10128,31 +10169,10 @@ document.addEventListener('DOMContentLoaded', function () {
             treeZoom = 0.72;
             applyTreeZoom();
           }
-          const nr = node.getBoundingClientRect();
-          const vr = vp.getBoundingClientRect();
-          vp.scrollTo({
-            left: vp.scrollLeft + (nr.left + nr.width / 2) - (vr.left + vr.width / 2),
-            top: vp.scrollTop + (nr.top + nr.height / 2) - (vr.top + vr.height / 2),
-            behavior: 'smooth'
-          });
+          if (centerMode === 'axis') centerTreeAxis();
+          else centerTreeOnNode(node);
         }
-        if (scrollToDetail) {
-          setTimeout(() => {
-            const box = document.getElementById('memberDetailBox');
-            const panel = document.getElementById('memberDetailPanel');
-            if (box) {
-              box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              box.classList.remove('flash-detail');
-              void box.offsetWidth;
-              box.classList.add('flash-detail');
-            }
-            if (panel) {
-              panel.classList.remove('news-detail-animate');
-              void panel.offsetWidth;
-              panel.classList.add('news-detail-animate');
-            }
-          }, 420);
-        }
+        if (scrollToDetail && typeof window.scrollToMemberDetail === 'function') setTimeout(window.scrollToMemberDetail, 420);
       });
     }
 
@@ -10287,7 +10307,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (candidate) {
-          focusTreeMemberWithRedHighlight(candidate.id, true);
+          focusTreeMemberWithRedHighlight(candidate.id, true, 'axis');
         }
       }
     }
@@ -11361,13 +11381,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const vp = document.getElementById('treeViewport');
         node = findNode() || node;
         if (vp) {
-          const nr = node.getBoundingClientRect();
-          const vr = vp.getBoundingClientRect();
-          vp.scrollTo({
-            left: Math.max(0, vp.scrollLeft + (nr.left + nr.width / 2) - (vr.left + vr.width / 2)),
-            top: Math.max(0, vp.scrollTop + (nr.top + nr.height / 2) - (vr.top + vr.height / 2)),
-            behavior: 'smooth'
-          });
+          centerTreeOnNode(node);
         }
         const card = node.querySelector('.member-node-card');
         if (card) {
@@ -19666,7 +19680,6 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () {
           var box = document.getElementById('memberDetailBox'); if (!box) return;
           box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          box.classList.remove('flash-detail'); void box.offsetWidth; box.classList.add('flash-detail');
         }, 60);
       };
       window.scrollBackToTree = function () {
@@ -21810,10 +21823,6 @@ document.addEventListener('DOMContentLoaded', function () {
     window.showMemberDetail = function (id) {
       var r = _show.apply(this, arguments);
       try { apply(id); } catch (e) {}
-      try {
-        var pnl = document.getElementById('memberDetailPanel');
-        if (pnl && !isMobile()) { pnl.classList.remove('dp-slide'); void pnl.offsetWidth; pnl.classList.add('dp-slide'); }
-      } catch (e) {}
       return r;
     };
   }
@@ -21836,7 +21845,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var IDS = { treeViewport: 1, memberDetailBox: 1, memberDetailPanel: 1, treeDiagramTitle: 1 };
     var token = 0, NEAR = 360, DUR = 460;
     function ease(t) { return 1 - Math.pow(1 - t, 4); }       // easeOutQuart ~ giảm tốc của iOS
-    function cancel() { token++; if (seqToken) { seqToken++; lift(); } }
+    function cancel() { token++; seqToken++; busy(false); }
     ['touchstart', 'wheel', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, cancel, { passive: true }); });
     var _iv = Element.prototype.scrollIntoView, _st = Element.prototype.scrollTo, _wt = window.scrollTo;
 
@@ -21873,53 +21882,25 @@ document.addEventListener('DOMContentLoaded', function () {
       return _wt.call(window, a, b);
     };
 
-    // === ĐIỆN THOẠI: chạm vào người -> (1) màn hình MỜ DẦN -> (2) TỪ TỪ TRƯỢT XUỐNG "Thông tin chi tiết" -> (3) RÕ DẦN ===
-    var seqToken = 0, veil = null, _origScrollDetail = window.scrollToMemberDetail;
-    function getVeil() {
-      if (!veil) {
-        veil = document.createElement('div'); veil.id = 'ndVeil';
-        var bg = getComputedStyle(document.body).backgroundColor;
-        if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') bg = '#FBF6EC';
-        veil.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:45;pointer-events:none;opacity:0;will-change:opacity;background:' + bg;
-        document.body.appendChild(veil);
-      }
-      return veil;
-    }
+    // === ĐIỆN THOẠI: chạm vào người -> trang lướt nhẹ xuống "Thông tin chi tiết" (một nhịp, không mờ/nháy/đổi nền). Máy tính: không làm gì ===
+    var seqToken = 0, GLIDE_MAX = 1100;
     function busy(on) { document.documentElement.classList.toggle('nd-busy', !!on); }
-    function lift() { busy(false); if (veil) { veil.style.transition = 'opacity .5s cubic-bezier(.4,0,.2,1)'; veil.style.opacity = '0'; } }
     function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     window.scrollToMemberDetail = function () {
-      if (!mobile()) return _origScrollDetail && _origScrollDetail.apply(this, arguments);
+      if (!mobile()) return;
       var box = document.getElementById('memberDetailBox'); if (!box) return;
-      var my = ++seqToken; token++;
-      busy(true);                                                    // dừng mọi hiệu ứng đang chạy
-      var v = getVeil(); v.style.transition = 'opacity .5s ease-out'; v.style.opacity = '.88';   // 1) mờ dần trong 0.5s
+      var my = ++seqToken;
       setTimeout(function () {
         if (my !== seqToken) return;
         var y0 = window.pageYOffset;
-        _iv.call(box, { block: 'start', inline: 'nearest', behavior: 'auto' });
-        var y1 = window.pageYOffset, d = y0 - y1;
-        if (Math.abs(d) < 2) { lift(); return; }
-        var start = y0;                    // KÉO THẬT từ vị trí đang đứng xuống khung chi tiết (không nhảy trước)
-        _wt.call(window, 0, y0);           // trả về chỗ cũ ngay trong cùng khung hình (người dùng không thấy bước đo)
-        // 2) trượt từ từ xuống, ĐỒNG THỜI rõ dần; tới đích thì sáng hoàn toàn (cùng thời lượng)
-        var DURS = 800;
-        v.style.transition = 'opacity ' + DURS + 'ms cubic-bezier(.3,0,.2,1)'; v.style.opacity = '0';
-        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, DURS, function () { busy(false); v.style.transition = 'none'; v.style.opacity = '0'; }, easeIO);
-      }, 500);   // đợi đủ 0.5s mờ dần rồi mới kéo trang
+        var y1 = Math.max(0, Math.round(box.getBoundingClientRect().top + y0 - 18));
+        var d = y1 - y0; if (Math.abs(d) < 2) return;
+        var start = y0;
+        if (Math.abs(d) > GLIDE_MAX) { start = y1 - (d > 0 ? GLIDE_MAX : -GLIDE_MAX); _wt.call(window, 0, start); }
+        busy(true);   // tạm dừng LED trong lúc lướt cho nhẹ máy
+        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, 650, function () { busy(false); }, easeIO);
+      }, 60);
     };
-  })();
-  // Chặn mọi nơi bật lại hiệu ứng nháy/đổi nền cho khung chi tiết
-  (function () {
-    var box = document.getElementById('memberDetailBox'), panel = document.getElementById('memberDetailPanel');
-    function strip(el, cls) { if (el && el.classList.contains(cls)) el.classList.remove(cls); }
-    if (window.MutationObserver) {
-      [[box, 'flash-detail'], [panel, 'news-detail-animate']].forEach(function (x) {
-        if (!x[0]) return;
-        new MutationObserver(function () { strip(x[0], x[1]); }).observe(x[0], { attributes: true, attributeFilter: ['class'] });
-        strip(x[0], x[1]);
-      });
-    }
   })();
 })();
 </script>
