@@ -21859,7 +21859,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!mobile()) return _origScrollDetail && _origScrollDetail.apply(this, arguments);
       var box = document.getElementById('memberDetailBox'); if (!box) return;
       var my = ++seqToken; token++;
-      var v = getVeil(); v.style.transition = 'opacity .45s cubic-bezier(.4,0,.2,1)'; v.style.opacity = '.88';   // 1) mờ dần
+      var v = getVeil(); v.style.transition = 'opacity .22s ease-out'; v.style.opacity = '.88';   // 1) mờ nhanh gọn
       setTimeout(function () {
         if (my !== seqToken) return;
         var y0 = window.pageYOffset;
@@ -21868,8 +21868,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(d) < 2) { lift(); return; }
         var start = y1 + Math.max(-720, Math.min(720, d));
         _wt.call(window, 0, start);
-        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, 1000, lift, easeIO);   // 2) trượt từ từ  3) rõ dần
-      }, 470);
+        // 2) trượt từ từ xuống, ĐỒNG THỜI rõ dần; tới đích thì sáng hoàn toàn (cùng thời lượng)
+        var DURS = 900;
+        v.style.transition = 'opacity ' + DURS + 'ms cubic-bezier(.3,0,.2,1)'; v.style.opacity = '0';
+        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, DURS, function () { v.style.transition = 'none'; v.style.opacity = '0'; }, easeIO);
+      }, 250);
     };
   })();
   // Chặn mọi nơi bật lại hiệu ứng nháy/đổi nền cho khung chi tiết
