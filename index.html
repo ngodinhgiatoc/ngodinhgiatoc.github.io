@@ -6468,6 +6468,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const info = getAccountInfo();
       return Boolean(authSession && authSession.idToken && info && (info.isAdmin || info.username === 'truongbandoinoi'));
     }
+    // Từ chối (xóa) tin trong Danh sách Thăm hỏi: cùng quyền với xuất Excel — Trưởng họ (Admin) & Trưởng ban Đối nội
+    function canRejectVisitReports() {
+      return canExportVisitExcel();
+    }
 
     function getCurrentAuthorLabel() {
       const info = getAccountInfo();
@@ -11823,6 +11827,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function getFilteredVisitRecords() {
       const memberMap = new Map(state.members.map(m => [String(m.id), m]));
       const yearFilter = document.getElementById('visitYearFilter')?.value || String(new Date().getFullYear());
+      const branchFilter = document.getElementById('statsBranchFilter')?.value || 'all';
+      const genFilter = document.getElementById('statsGenFilter')?.value || 'all';
       return visitStatsCache
         .filter(r => r && r.status !== 'rejected' && (yearFilter === 'all' || visitRecYear(r) === yearFilter))
         .map(r => {
@@ -11838,8 +11844,13 @@ document.addEventListener('DOMContentLoaded', function () {
             branchLabel: branchNum ? (branchNum === 1 ? 'Cành 1 (Trưởng)' : `Cành ${branchNum}`) : 'Chưa rõ cành',
             year: visitRecYear(r), dischargeId: d.dischargeId || '', dischargeView: d.dischargeView || '', dischargeUrl: d.dischargeUrl || '',
             reporterName: (r.reporter && r.reporter.name) || '', reporterPhone: (r.reporter && r.reporter.phone) || '',
-            createdAt: r.createdAt || 0, received: r.status === 'approved'
+            createdAt: r.createdAt || 0, received: true
           };
+        })
+        .filter(it => {
+          if (genFilter !== 'all' && it.gen && String(it.gen) !== genFilter) return false;
+          if (branchFilter !== 'all' && it.branchNum && String(it.branchNum) !== branchFilter) return false;
+          return true;
         })
         .sort((a, b) => b.createdAt - a.createdAt);
     }
@@ -11883,6 +11894,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       // Giấy ra viện là thông tin y tế: chỉ Trưởng họ / Trưởng ban Thăm hỏi / Trưởng ban Đối nội xem được ảnh
       const canSeePaper = allowExport || (typeof canManageVisitReports === 'function' && canManageVisitReports());
+      const canReject = typeof canRejectVisitReports === 'function' && canRejectVisitReports();
       tbody.innerHTML = items.map((it, idx) => {
         const link = ctDriveView(it.dischargeView) || (it.dischargeId ? `https://drive.google.com/file/d/${it.dischargeId}/view` : '');
         const thumb = ctDriveThumb(it.dischargeId);
@@ -11892,13 +11904,39 @@ document.addEventListener('DOMContentLoaded', function () {
         return `<tr class="hover:bg-amber-50/70">
           <td class="p-2.5 text-center font-bold text-stone-700">${idx + 1}</td>
           <td class="p-2.5"><div class="font-bold text-[#8B1E1E]">${ctEsc(it.name)}</div>${it.birth ? `<div class="text-[11px] text-stone-500">SN ${ctEsc(it.birth)}</div>` : ''}<div class="text-[11px] text-amber-800 font-semibold">Năm ${ctEsc(it.year || '—')}</div></td>
-          <td class="p-2.5 text-xs text-stone-700">${it.parentText ? `<div>👨‍👩‍👧 Con của: <strong>${ctEsc(it.parentText)}</strong></div>` : ''}${it.spouseText ? `<div>💑 ${ctEsc(it.spouseText)}</div>` : ''}${!it.parentText && !it.spouseText ? '—' : ''}</td>
+          <td class="p-2.5 text-xs text-stone-700">${it.parentText ? `<div>${/^Vợ của/i.test(it.parentText) ? '👩' : '👨‍👩‍👧 Con của:'} <strong>${ctEsc(it.parentText)}</strong></div>` : ''}${it.spouseText ? `<div>💑 ${ctEsc(it.spouseText)}</div>` : ''}${!it.parentText && !it.spouseText ? '—' : ''}</td>
           <td class="p-2.5 text-center"><div class="font-semibold text-stone-800">${it.gen ? 'Đời ' + it.gen : '—'}</div><div class="text-xs text-stone-500">${ctEsc(it.branchLabel)}</div></td>
           <td class="p-2.5"><div class="font-semibold text-stone-800">${ctEsc(it.reporterName || '—')}</div>${canSeePaper && it.reporterPhone ? `<div class="text-xs text-stone-500">${ctEsc(it.reporterPhone)}</div>` : ''}<div class="text-[10px] text-stone-400">${it.createdAt ? new Date(it.createdAt).toLocaleDateString('vi-VN') : ''}</div></td>
           <td class="p-2.5 text-center">${paper}</td>
-          <td class="p-2.5 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full ${it.received ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} text-[11px] font-bold">${it.received ? 'Đã tiếp nhận' : 'Đã gửi tin'}</span></td>
+          <td class="p-2.5 text-center">${canReject
+            ? `<button type="button" onclick="confirmDeleteVisitReport('${ctEsc(it.key)}','${ctEsc(it.name)}')" class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold shadow-sm border border-red-900/30 cursor-pointer" style="background-color:#B91C1C;color:#FFFFFF;">✖ Từ chối</button>`
+            : `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Đã nhận</span>`}</td>
         </tr>`;
       }).join('');
+    }
+    async function confirmDeleteVisitReport(key, name) {
+      if (typeof canRejectVisitReports !== 'function' || !canRejectVisitReports()) {
+        return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Đối nội mới có quyền từ chối tin báo thăm hỏi!');
+      }
+      const msg = `Từ chối và xóa tin báo thăm hỏi của \"${name}\" khỏi cơ sở dữ liệu?`;
+      const ok = typeof appConfirm === 'function'
+        ? await appConfirm(msg, { title: 'Từ chối tin thăm hỏi', okText: 'Từ chối & Xóa', danger: true })
+        : confirm(msg);
+      if (!ok) return;
+      await ctDeleteVisitReport(key);
+    }
+    async function ctDeleteVisitReport(key) {
+      if (!canRejectVisitReports()) return alert('Chỉ Trưởng họ (Admin) và Trưởng ban Đối nội mới có quyền từ chối tin báo thăm hỏi!');
+      try {
+        const res = await fetch(`${ctBase()}/${CT_VISIT_NODE}/${encodeURIComponent(key)}.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'DELETE' });
+        if (!res.ok) throw new Error(res.status);
+        if (Array.isArray(ctReports)) ctReports = ctReports.filter(y => !(y && y.key === key));
+        visitStatsCache = visitStatsCache.filter(y => !(y && y.key === key));
+        try { ctRenderReports(); } catch (_) { }
+        renderVisitStatsTable(false);
+      } catch (e) {
+        alert('Không xóa được tin thăm hỏi khỏi cơ sở dữ liệu (mã lỗi: ' + ((e && e.message) || e) + '). Vui lòng đăng nhập lại rồi thử lại!');
+      }
     }
     async function exportVisitStatsExcel() {
       if (typeof canExportVisitExcel !== 'function' || !canExportVisitExcel()) {
@@ -11919,7 +11957,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ];
       items.forEach((it, i) => rows.push([
         i + 1, it.name, it.birth, it.parentText, it.spouseText.replace(/^(Vợ|Chồng): /, ''), it.gen ? `Đời ${it.gen}` : '', it.branchLabel, it.year,
-        it.reporterName, it.reporterPhone, it.createdAt ? new Date(it.createdAt).toLocaleDateString('vi-VN') : '', it.received ? 'Đã tiếp nhận' : 'Đã gửi tin',
+        it.reporterName, it.reporterPhone, it.createdAt ? new Date(it.createdAt).toLocaleDateString('vi-VN') : '', 'Đã nhận',
         ctDriveView(it.dischargeView) || (it.dischargeId ? `https://drive.google.com/file/d/${it.dischargeId}/view` : (it.dischargeUrl || ''))
       ]));
       const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(rows);
@@ -16385,8 +16423,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (files.length && albObj && !albObj.driveFolderId) {
           progressBox.classList.remove('hidden');
           progressText.textContent = '📁 Đang tạo thư mục Drive cho Album...';
-          const galYearId = await ctDriveEnsureYear('gallery', new Date().getFullYear());
-          const fr = { folderId: await ctDriveMakeFolder(albObj.name, galYearId, ctDrivePathOf('gallery', new Date().getFullYear()) + '/' + albObj.name) };
+          const galRootId = await ctDriveEnsureKind('gallery');
+          const fr = { folderId: await ctDriveMakeFolder(albObj.name, galRootId, ctDrivePathOf('gallery') + '/' + albObj.name) };
           if (!fr.folderId) throw new Error('Không tạo được thư mục Drive cho Album "' + albObj.name + '". Ảnh chưa được tải lên.');
           albObj.driveFolderId = fr.folderId;
           albObj.driveFolderUrl = fr.folderUrl || ('https://drive.google.com/drive/folders/' + fr.folderId);
@@ -16630,8 +16668,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (!driveFolderId) {
           try {
-            const galYearId = await ctDriveEnsureYear('gallery', new Date().getFullYear());
-            driveFolderId = await ctDriveMakeFolder(name, galYearId, ctDrivePathOf('gallery', new Date().getFullYear()) + '/' + name);
+            const galRootId = await ctDriveEnsureKind('gallery');
+            driveFolderId = await ctDriveMakeFolder(name, galRootId, ctDrivePathOf('gallery') + '/' + name);
             if (driveFolderId) autoCreated = true;
           } catch (e) {
             warn = '\n⚠️ Chưa tự tạo được thư mục con trên Google Drive (' + e.message + '). Ảnh của Album này tạm thời được lưu vào thư mục gốc.';
@@ -19789,19 +19827,19 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const ctMeritRename = (file, name, tag) => new File([file], `${ctNorm(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'chau'}_${tag}.jpg`, { type: file.type || 'image/jpeg' });
 
-    /* ==== Thư mục Google Drive: <Thư mục gốc dòng họ>/Image_Ngodinhgiatoc/<Chức năng>/<năm hiện tại> ====
-       - Khen thưởng : Image_Ngodinhgiatoc/Khen_Thuong/<năm>
-       - Thăm hỏi    : Image_Ngodinhgiatoc/Tham_Hoi/<năm>
-       - Thư viện ảnh: Image_Ngodinhgiatoc/Thu_Vien/<năm>/<tên Album>
+    /* ==== Thư mục Google Drive — nằm TRỰC TIẾP trong thư mục gốc dòng họ (12MuFFFlND8R56hlzMkrB0jHYr0J9Z33f) ====
+       - Khen thưởng : Khen_Thuong/<năm>
+       - Thăm hỏi    : Tham_Hoi/<năm>
+       - Thư viện ảnh: Thu_Vien/<tên Album>
+       (Muốn đổi tên thư mục Thư viện thành "Album" thì sửa name của 'gallery' bên dưới.)
        Ảnh lưu trên Google Drive; link ảnh + ID tệp vẫn lưu ở Firebase như cũ.
        ID các thư mục được nhớ lại (Firebase + localStorage) để không tạo trùng. */
-    const CT_DRIVE_IMG_ROOT = 'Image_Ngodinhgiatoc';
     const CT_DRIVE_KINDS = {
       merit:   { name: 'Khen_Thuong', cache: 'ct_merit_folders',   node: () => CT_MERIT_FOLDER_NODE },
       visit:   { name: 'Tham_Hoi',    cache: 'ct_visit_folders',   node: () => CT_VISIT_FOLDER_NODE },
       gallery: { name: 'Thu_Vien',    cache: 'ct_gallery_folders', node: () => '' }
     };
-    const ctDrivePathOf = (kind, year) => CT_DRIVE_IMG_ROOT + '/' + CT_DRIVE_KINDS[kind].name + '/' + year;
+    const ctDrivePathOf = (kind, year) => CT_DRIVE_KINDS[kind].name + (year ? '/' + year : '');
     // Tạo (hoặc lấy lại nếu đã có) 1 thư mục con NẰM TRỰC TIẾP trong parentId
     async function ctDriveMakeFolder(name, parentId, label) {
       const r = await gasRequest({
@@ -19811,37 +19849,50 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!r.folderId) throw new Error('Không tạo được thư mục "' + (label || name) + '" trên Google Drive.');
       return r.folderId;
     }
-    async function ctDriveEnsureYear(kind, year) {
-      const k = CT_DRIVE_KINDS[kind], y = String(year), path = CT_DRIVE_IMG_ROOT + '/' + k.name;
-      const node = k.node();
+    // Đọc bộ nhớ ID thư mục (localStorage + Firebase). Chỉ dùng nếu đúng đường dẫn mới (bỏ qua ID cũ kiểu Image_Ngodinhgiatoc/...)
+    async function ctDriveLoadCache(kind) {
+      const k = CT_DRIVE_KINDS[kind], path = k.name, node = k.node();
       const q = authSession && authSession.idToken ? '?auth=' + encodeURIComponent(authSession.idToken) : '';
       let local = {}; try { local = JSON.parse(localStorage.getItem(k.cache) || '{}') || {}; } catch (e) { }
       let store = {};
       if (node) { try { const r = await ctFetchT(`${ctBase()}/${node}.json${q}`, {}, 8000); if (r.ok) store = (await r.json()) || {}; } catch (e) { } }
-      // Chỉ dùng lại ID đã lưu nếu nó thuộc đúng đường dẫn mới (bỏ qua ID cũ của thư mục "Khen Thuong" / "Tham Hoi" kiểu cũ)
       const ok = o => o && o.path === path;
-      const years = Object.assign({}, ok(local) ? local.years : {}, ok(store) ? store.years : {});
-      if (years[y]) return years[y];
-      let imgId = (ok(store) && store.imgRootId) || (ok(local) && local.imgRootId) || '';
-      let kindId = (ok(store) && store.rootId) || (ok(local) && local.rootId) || '';
-      if (!kindId) {
-        if (!imgId) imgId = await ctDriveMakeFolder(CT_DRIVE_IMG_ROOT, DEFAULT_DRIVE_GAS_CONFIG.driveFolderId);
-        kindId = await ctDriveMakeFolder(k.name, imgId, CT_DRIVE_IMG_ROOT + '/' + k.name);
-      }
-      const yearId = await ctDriveMakeFolder(y, kindId, path + '/' + y);
-      // Chống nhầm: thư mục năm của chức năng này KHÔNG được trùng thư mục năm của chức năng khác
-      for (const ok2 of Object.keys(CT_DRIVE_KINDS)) {
-        if (ok2 === kind) continue;
-        const o = CT_DRIVE_KINDS[ok2]; let oc = {}; try { oc = JSON.parse(localStorage.getItem(o.cache) || '{}') || {}; } catch (e) { }
-        const clash = oc && oc.path === CT_DRIVE_IMG_ROOT + '/' + o.name && (Object.values(oc.years || {}).includes(yearId) || oc.rootId === yearId);
-        if (clash || yearId === kindId || yearId === imgId || kindId === imgId) {
-          throw new Error('Apps Script trả về cùng một thư mục cho 2 chức năng khác nhau (thư mục "' + y + '" bị dùng chung). Hãy cập nhật Code.gs: hàm createAlbumFolder phải tìm/tạo thư mục CON bên trong rootFolderId (không tìm theo tên trên toàn Drive), rồi Deploy > New version.');
+      return {
+        k, path, node, q,
+        rootId: (ok(store) && store.rootId) || (ok(local) && local.rootId) || '',
+        years: Object.assign({}, ok(local) ? local.years : {}, ok(store) ? store.years : {})
+      };
+    }
+    async function ctDriveSaveCache(c) {
+      const saved = { path: c.path, rootId: c.rootId, years: c.years };
+      try { localStorage.setItem(c.k.cache, JSON.stringify(saved)); } catch (e) { }
+      if (c.node) { try { await ctFetchT(`${ctBase()}/${c.node}.json${c.q}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved) }, 8000); } catch (e) { } }
+    }
+    // Thư mục chức năng (Khen_Thuong / Tham_Hoi / Thu_Vien) nằm ngay trong thư mục gốc
+    async function ctDriveEnsureKind(kind) {
+      const c = await ctDriveLoadCache(kind);
+      if (c.rootId) return c.rootId;
+      c.rootId = await ctDriveMakeFolder(c.k.name, DEFAULT_DRIVE_GAS_CONFIG.driveFolderId, c.path);
+      await ctDriveSaveCache(c);
+      return c.rootId;
+    }
+    // Thư mục năm: <Chức năng>/<năm>
+    async function ctDriveEnsureYear(kind, year) {
+      const y = String(year), c = await ctDriveLoadCache(kind);
+      if (c.years[y]) return c.years[y];
+      if (!c.rootId) c.rootId = await ctDriveMakeFolder(c.k.name, DEFAULT_DRIVE_GAS_CONFIG.driveFolderId, c.path);
+      const yearId = await ctDriveMakeFolder(y, c.rootId, c.path + '/' + y);
+      // Chống nhầm: thư mục của chức năng này KHÔNG được trùng thư mục của chức năng khác
+      for (const other of Object.keys(CT_DRIVE_KINDS)) {
+        if (other === kind) continue;
+        const o = CT_DRIVE_KINDS[other]; let oc = {}; try { oc = JSON.parse(localStorage.getItem(o.cache) || '{}') || {}; } catch (e) { }
+        const clash = oc && oc.path === o.name && (Object.values(oc.years || {}).includes(yearId) || oc.rootId === yearId || oc.rootId === c.rootId);
+        if (clash || yearId === c.rootId || c.rootId === DEFAULT_DRIVE_GAS_CONFIG.driveFolderId) {
+          throw new Error('Apps Script trả về cùng một thư mục cho 2 chức năng khác nhau (thư mục "' + y + '" bị dùng chung). Hãy cập nhật Code.gs: hàm createAlbumFolder phải tìm/tạo thư mục CON bên trong thư mục cha được yêu cầu (không tìm theo tên trên toàn Drive), rồi Deploy > New version.');
         }
       }
-      years[y] = yearId;
-      const saved = { path, imgRootId: imgId, rootId: kindId, years };
-      try { localStorage.setItem(k.cache, JSON.stringify(saved)); } catch (e) { }
-      if (node) { try { await ctFetchT(`${ctBase()}/${node}.json${q}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(saved) }, 8000); } catch (e) { } }
+      c.years[y] = yearId;
+      await ctDriveSaveCache(c);
       return yearId;
     }
     const ctMeritEnsureFolder = year => ctDriveEnsureYear('merit', year);
@@ -20180,7 +20231,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } catch (e) {
         const txt = `[${ctTypeInfo[sentType][1]}] ${member.name} (${ctMemberLabel(member, map)})\n` + Object.entries(data).filter(([k, v]) => v && k !== 'memberId' && k !== 'parentId' && !/avatar/i.test(k)).map(([k, v]) => `${k}: ${v}`).join('\n') + `\nNgười báo: ${reporter.name} - ${reporter.phone}`;
         try { await navigator.clipboard.writeText(txt); } catch (_) { }
-        ctSend.fail('Không gửi được lên hệ thống (máy chủ chưa cho phép gửi tin hoặc mất mạng).\nNội dung tin đã được sao chép — vui lòng dán gửi trực tiếp cho Trưởng cành qua Zalo ở danh bạ bên cạnh.');
+        ctSend.fail('Không gửi được lên hệ thống (máy chủ chưa cho phép gửi tin hoặc mất mạng)' + (e && e.message ? ' — mã lỗi: ' + e.message : '') + '.\nNội dung tin đã được sao chép — vui lòng dán gửi trực tiếp cho Trưởng cành qua Zalo ở danh bạ bên cạnh.');
         btn.disabled = false;
         return;
       }
