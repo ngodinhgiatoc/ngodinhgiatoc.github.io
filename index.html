@@ -2978,6 +2978,40 @@ document.addEventListener('DOMContentLoaded', function () {
     box-shadow: 0 0 0 1.5px rgba(248, 113, 113, 0.8), 0 0 10px rgba(239, 68, 68, 0.45) !important;
   }
 </style>
+  <style id="login-plain-style">
+  /* Nút Đăng nhập dạng đơn giản: icon + chữ + chấm trạng thái kết nối (xanh = đã kết nối, đỏ = chưa) */
+  #authActionBar #btnOpenLogin,
+  #authActionBar #btnOpenLogin:hover,
+  #authActionBar #btnOpenLogin.fb-glow-connected,
+  #authActionBar #btnOpenLogin.fb-glow-error {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #FDE68A !important;
+    padding: 0 0.3rem !important;
+    gap: 0.4rem !important;
+  }
+  #authActionBar #btnOpenLogin:hover { color: #FFFFFF !important; }
+  #authActionBar #btnOpenLogin svg { color: currentColor !important; }
+  #btnOpenLogin .login-status-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #EF4444;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 6px rgba(239, 68, 68, 0.85);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  #btnOpenLogin[data-fb-status="connected"] .login-status-dot {
+    background: #22C55E;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 6px rgba(34, 197, 94, 0.9);
+  }
+  #btnOpenLogin[data-fb-status="error"] .login-status-dot {
+    background: #EF4444;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35), 0 0 6px rgba(239, 68, 68, 0.85);
+  }
+</style>
   <style id="profile-modal-compact-v2">
     /* Thu gọn bảng Thông tin cá nhân vừa khít màn hình điện thoại & giảm độ cao nút, ô nhập */
     #profileModal {
@@ -3663,6 +3697,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <button id="btnOpenLogin" type="button" onclick="openLoginModal()" class="flex group text-xs active:scale-95 px-3.5 py-1.5 rounded-full font-semibold shadow-sm border transition-all items-center gap-1.5 whitespace-nowrap cursor-pointer">
               <svg class="w-3.5 h-3.5 shrink-0 stroke-[2.2] transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
               <span>Đăng nhập</span>
+              <span id="loginStatusDot" class="login-status-dot" aria-hidden="true"></span>
             </button>
 
             <!-- Thẻ người dùng: avatar + tên + chức vụ; bấm để mở bảng Thông tin cá nhân & các nút chức năng -->
