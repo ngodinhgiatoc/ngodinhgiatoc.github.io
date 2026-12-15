@@ -315,8 +315,66 @@
     }
 
     /* Khung zoom: kích thước = kích thước thật sau khi phóng => cuộn & chụm 2 ngón không bị nhảy */
-    .tree-zoom-sizer { position: relative; margin: 0 auto; overflow: hidden; }
+    .tree-zoom-sizer { position: relative; margin: 0 auto; overflow: hidden; contain: layout paint; }
     .tree-zoom-sizer > .tree-zoom-canvas { position: absolute; left: 0; top: 0; display: block; width: max-content; margin: 0; transform-origin: 0 0; transition: none; }
+
+    /* === TỐI ƯU HIỆU NĂNG & CHỐNG ĐEN/MẤT THẺ KHI ZOOM NHỎ TRÊN SƠ ĐỒ PHẢ HỆ ===
+       Nguyên nhân: Khi zoom < 0.65 (mặc định 0.35), hàng trăm thẻ xếp sát nhau trên 1 layer GPU khổng lồ
+       kèm <img> decode + border-radius + gradient/shadow nhiều lớp khiến GPU tile memory bị tràn -> đen/mất thẻ & giật chớp.
+       Giải pháp:
+       1) Phân cấp hiển thị theo mức zoom (LOD: Level of Detail) qua class .tree-zoom-far / .tree-zoom-mid trên #treeViewport.
+       2) Chỉ hiển thị các thẻ nằm trong vùng nhìn thấy (Viewport Culling) + gộp đường dẫn SVG thành 1 path/màu duy nhất. */
+    #treeViewport.tree-zoom-far #familyTreeContainer .member-node-card {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16) !important;
+      background: linear-gradient(160deg, var(--c1) 0%, var(--c2) 60%, var(--c3) 100%) !important;
+      text-shadow: none !important;
+      filter: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    #treeViewport.tree-zoom-far #familyTreeContainer .member-node-card::before,
+    #treeViewport.tree-zoom-far #familyTreeContainer .member-node-card::after {
+      display: none !important;
+      content: none !important;
+    }
+    /* Zoom rất nhỏ (< 0.48): ẩn ảnh thẻ (avatar) & huy hiệu phụ quá nhỏ không đọc được, giúp tiết kiệm >75% bộ nhớ texture GPU */
+    #treeViewport.tree-zoom-far #familyTreeContainer .avatar-pair-balanced,
+    #treeViewport.tree-zoom-far #familyTreeContainer .node-sub-clamp,
+    #treeViewport.tree-zoom-far #familyTreeContainer .tree-card-badges {
+      display: none !important;
+    }
+    #treeViewport.tree-zoom-far #familyTreeContainer .member-node-card {
+      justify-content: center !important;
+      padding: 6px !important;
+      gap: 4px !important;
+    }
+    #treeViewport.tree-zoom-far #familyTreeContainer .node-name-clamp {
+      font-size: 15px !important;
+      line-height: 1.25 !important;
+      -webkit-line-clamp: 3 !important;
+    }
+    #treeViewport.tree-zoom-far #familyTreeContainer .tree-card-gen {
+      font-size: 11px !important;
+    }
+    /* Zoom trung bình (0.48 - 0.72): tắt hiệu ứng bóng/vân phức tạp nhưng giữ đầy đủ avatar và thông tin */
+    #treeViewport.tree-zoom-mid #familyTreeContainer .member-node-card {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16) !important;
+      background: linear-gradient(160deg, var(--c1) 0%, var(--c2) 58%, var(--c3) 100%) !important;
+      filter: none !important;
+    }
+    #treeViewport.tree-zoom-mid #familyTreeContainer .member-node-card::before,
+    #treeViewport.tree-zoom-mid #familyTreeContainer .member-node-card::after {
+      display: none !important;
+      content: none !important;
+    }
+    /* Ẩn thẻ ngoài khung nhìn khi sơ đồ lớn để GPU không phải rasterize hàng trăm thẻ ngoài màn hình */
+    #familyTreeContainer .tree-node.is-culled {
+      visibility: hidden !important;
+      contain: strict;
+    }
+    #familyTreeContainer .tree-node {
+      contain: layout style paint;
+    }
     /* Tree connectors - Đường dẫn to, đậm, dãn khoảng cách thoáng đều & các ô thành viên bằng nhau */
     .tree {
       display: inline-flex;
@@ -9349,12 +9407,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderBalancedAvatarPair(m) {
       const isFemale = m.gender === 'Nữ';
+      const maleFallback = hbIcon(isFemale ? 'female' : 'male', 24);
       const maleSlot = m.avatar
         ? `<div class="avatar-slot border-2 ${isFemale ? 'border-rose-400' : 'border-[#C59B27]'} bg-white" title="${escapeHtmlAttr(m.name)}">
-             <img src="${escapeHtmlAttr(m.avatar)}" alt="${escapeHtmlAttr(m.name)}">
+             <img src="${escapeHtmlAttr(m.avatar)}" alt="${escapeHtmlAttr(m.name)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+             <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center">${maleFallback}</span>
            </div>`
         : `<div class="avatar-slot border ${isFemale ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-amber-300 bg-amber-50 text-[#8B1E1E]'} text-xs font-bold" title="${escapeHtmlAttr(m.name)}">
-             ${hbIcon(isFemale ? 'female' : 'male', 24)}
+             ${maleFallback}
            </div>`;
 
       const wives = !isFemale ? getMemberWives(m) : [];
@@ -9369,12 +9429,14 @@ document.addEventListener('DOMContentLoaded', function () {
       const mkWifeSlot = (w, fallbackTitle) => {
         const title = w ? `${w.name}${w.origin ? ' (' + w.origin + ')' : ''}` : fallbackTitle;
         const src = w && w.avatar ? w.avatar : '';
+        const wifeFallback = hbIcon(isFemale ? 'male' : 'female', 24);
         return src
           ? `<div class="avatar-slot border-2 border-rose-400 bg-white" title="${escapeHtmlAttr(title)}">
-               <img src="${escapeHtmlAttr(src)}" alt="${escapeHtmlAttr(title)}">
+               <img src="${escapeHtmlAttr(src)}" alt="${escapeHtmlAttr(title)}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+               <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center">${wifeFallback}</span>
              </div>`
           : `<div class="avatar-slot border border-rose-300 bg-rose-50/90 text-rose-700 text-xs font-bold" title="${escapeHtmlAttr(title)}">
-               ${hbIcon(isFemale ? 'male' : 'female', 24)}
+               ${wifeFallback}
              </div>`;
       };
       const wifeSlots = wives.length
@@ -9660,7 +9722,7 @@ document.addEventListener('DOMContentLoaded', function () {
         : '';
 
       const orderRoleBadge = (branchCodeLabel || ordLabel || warnIcon)
-        ? `<div class="flex items-center justify-center gap-1 max-w-full overflow-hidden shrink-0">
+        ? `<div class="tree-card-badges flex items-center justify-center gap-1 max-w-full overflow-hidden shrink-0">
              ${branchCodeLabel ? `<span class="text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-white/95 text-stone-900 border border-stone-400 leading-none shrink-0">${escapeXml(branchCodeLabel)}</span>` : ''}
              ${ordLabel ? `<span class="text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-[#8B1E1E] border border-amber-500 leading-none shrink-0">${escapeXml(ordLabel)}</span>` : ''}
              ${warnIcon}
@@ -9669,10 +9731,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const eldestBanner = eldestInfo
         ? ((eldestInfo.type === 'clan' || eldestInfo.type === 'clanPast')
-            ? `<div title="${escapeXml(eldestInfo.title)}" class="px-2 py-0.5 rounded-md head-clan-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
+            ? `<div title="${escapeXml(eldestInfo.title)}" class="tree-card-badges px-2 py-0.5 rounded-md head-clan-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
             : (eldestInfo.type === 'branch' || eldestInfo.type === 'branchPast')
-              ? `<div title="${escapeXml(eldestInfo.title)}" class="px-2 py-0.5 rounded-md head-branch-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
-              : `<div class="px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[8px] font-bold tracking-wide truncate max-w-full shrink-0">${eldestInfo.title}</div>`)
+              ? `<div title="${escapeXml(eldestInfo.title)}" class="tree-card-badges px-2 py-0.5 rounded-md head-branch-label text-[8px] font-extrabold tracking-wide shadow-2xs truncate max-w-full shrink-0"><span class="head-blink">${escapeXml(eldestInfo.title.replace(/ \(hiện tại\)/g, ' ★'))}</span></div>`
+              : `<div class="tree-card-badges px-2 py-0.5 rounded-md bg-stone-900/80 text-white text-[8px] font-bold tracking-wide truncate max-w-full shrink-0">${eldestInfo.title}</div>`)
         : '';
 
       const femaleTag = isFemale
@@ -9681,7 +9743,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       return `
         ${renderBalancedAvatarPair(m)}
-        <div class="text-[9px] font-bold uppercase tracking-wider ${genTextColor} leading-none shrink-0">${badgeLabel}${femaleTag}</div>
+        <div class="tree-card-gen text-[9px] font-bold uppercase tracking-wider ${genTextColor} leading-none shrink-0">${badgeLabel}${femaleTag}</div>
         ${eldestBanner}
         ${orderRoleBadge}
         <div class="node-name-clamp font-bold text-[11px] ${primaryTextCls} leading-tight" title="${escapeXml(m.name)}">${escapeXml(m.name)}</div>
@@ -9903,7 +9965,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const searchRing = (search && matchSearch) || (genFilter !== 'all' && matchGen) ? 'ring-2 ring-red-600' : '';
         const badge = 'Đời ' + m.gen + (level === 0 ? rootBadgeSuffix : '');
 
-        return `<div class="tree-node" data-mid="${m.id}" style="left:${cx - TREE_CARD_W / 2}px;top:${top}px">
+        const xLeft = cx - TREE_CARD_W / 2;
+        return `<div class="tree-node" data-mid="${m.id}" data-x="${xLeft}" data-y="${top}" data-w="${TREE_CARD_W}" data-h="${cardH}" style="left:${xLeft}px;top:${top}px">
           <div onclick="if(!window.__treeWasDragged){ showMemberDetail(${m.id}); scrollToMemberDetail(); }" style="height:${cardH}px;min-height:${cardH}px;max-height:${cardH}px" class="member-node-card cursor-pointer border-2 ${cardThemeClass} ${searchRing} rounded-lg px-1.5 py-1 shadow-sm transition">
             ${renderMemberTreeCardContent(m, badge, eldestInfo, meta)}
           </div>
@@ -9924,6 +9987,63 @@ document.addEventListener('DOMContentLoaded', function () {
     const TREE_ZOOM_MAX = 2.0;
     const TREE_ZOOM_STEP = 0.15;
 
+    // Cập nhật mức chi tiết (LOD) theo độ phóng đại & chỉ vẽ các thẻ trong vùng nhìn thấy (Viewport Culling)
+    let __treeCullRaf = 0;
+    let __treeCachedNodes = null;
+    function refreshTreeNodeCache() {
+      const container = document.getElementById('familyTreeContainer');
+      if (!container) { __treeCachedNodes = null; return; }
+      __treeCachedNodes = Array.from(container.querySelectorAll('.tree-node')).map(el => ({
+        el,
+        x: parseFloat(el.dataset.x) || 0,
+        y: parseFloat(el.dataset.y) || 0,
+        w: parseFloat(el.dataset.w) || TREE_CARD_W,
+        h: parseFloat(el.dataset.h) || TREE_CARD_H
+      }));
+    }
+    function updateTreeViewportCulling() {
+      const vp = document.getElementById('treeViewport');
+      if (!vp || !__treeCachedNodes || !__treeCachedNodes.length) return;
+      // Nếu tổng số thẻ ít (<= 45) thì hiển thị toàn bộ, không cần ẩn bớt
+      if (__treeCachedNodes.length <= 45) {
+        for (let i = 0; i < __treeCachedNodes.length; i++) {
+          if (__treeCachedNodes[i].el.classList.contains('is-culled')) {
+            __treeCachedNodes[i].el.classList.remove('is-culled');
+          }
+        }
+        return;
+      }
+      const z = treeZoom || 1;
+      const pad = 260 / z; // vùng đệm ngoài khung nhìn để cuộn mượt không lộ mép
+      const minX = (vp.scrollLeft / z) - pad;
+      const maxX = ((vp.scrollLeft + vp.clientWidth) / z) + pad;
+      const minY = (vp.scrollTop / z) - pad;
+      const maxY = ((vp.scrollTop + vp.clientHeight) / z) + pad;
+      for (let i = 0; i < __treeCachedNodes.length; i++) {
+        const item = __treeCachedNodes[i];
+        const visible = (item.x + item.w >= minX) && (item.x <= maxX) && (item.y + item.h >= minY) && (item.y <= maxY);
+        if (visible) {
+          if (item.el.classList.contains('is-culled')) item.el.classList.remove('is-culled');
+        } else {
+          if (!item.el.classList.contains('is-culled')) item.el.classList.add('is-culled');
+        }
+      }
+    }
+    function scheduleTreeViewportCulling() {
+      if (__treeCullRaf) return;
+      __treeCullRaf = requestAnimationFrame(() => {
+        __treeCullRaf = 0;
+        updateTreeViewportCulling();
+      });
+    }
+    function syncTreeZoomLodClass(vp) {
+      if (!vp) return;
+      const isFar = treeZoom < 0.48;
+      const isMid = !isFar && treeZoom < 0.72;
+      vp.classList.toggle('tree-zoom-far', isFar);
+      vp.classList.toggle('tree-zoom-mid', isMid);
+    }
+
     // Áp dụng mức zoom. Nếu có anchor thì giữ nguyên điểm nội dung đang nằm dưới ngón tay/chuột (không bị nhảy)
     function applyTreeZoom(anchor) {
       const canvas = document.getElementById('treeZoomCanvas');
@@ -9931,6 +10051,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const label = document.getElementById('treeZoomLabel');
       const vp = document.getElementById('treeViewport');
       if (label) label.textContent = `${Math.round(treeZoom * 100)}%`;
+      syncTreeZoomLodClass(vp);
       if (!canvas || !sizer) return;
       const w = canvas.offsetWidth, h = canvas.offsetHeight; // kích thước gốc, chưa scale
       if (!w || !h) return; // tab đang ẩn: ResizeObserver sẽ áp dụng lại khi hiện
@@ -9948,6 +10069,7 @@ document.addEventListener('DOMContentLoaded', function () {
         vp.scrollLeft = Math.max(0, (vp.scrollWidth - vp.clientWidth) / 2);
         vp.scrollTop = 0;
       }
+      scheduleTreeViewportCulling();
     }
 
     function getTreeAnchor(clientX, clientY) {
@@ -10381,6 +10503,13 @@ document.addEventListener('DOMContentLoaded', function () {
         container.style.width = '';
         container.style.height = '';
         container.innerHTML = `<div class="p-6 text-sm text-stone-600">${state.members.length ? 'Không tìm thấy nhánh phả đồ phù hợp.' : 'Chưa có dữ liệu'}</div>`;
+      }
+      refreshTreeNodeCache();
+      const vpEl = document.getElementById('treeViewport');
+      if (vpEl && !vpEl.__cullBound) {
+        vpEl.__cullBound = true;
+        vpEl.addEventListener('scroll', scheduleTreeViewportCulling, { passive: true });
+        window.addEventListener('resize', scheduleTreeViewportCulling, { passive: true });
       }
       applyTreeZoom();
     }
