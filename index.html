@@ -14471,7 +14471,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (refreshDebounce) clearTimeout(refreshDebounce);
         refreshDebounce = setTimeout(() => {
           refreshFundsRealtimeNow(true);
-        }, 250);
+        }, 220);
       };
 
       // Mở kết nối SSE (EventSource) tới các node quỹ và fundPaymentSeq để nhận sự kiện ngay tức thì khi Termux ghi xong
@@ -21866,10 +21866,10 @@ document.addEventListener('DOMContentLoaded', function () {
         _iv.call(box, { block: 'start', inline: 'nearest', behavior: 'auto' });
         var y1 = window.pageYOffset, d = y0 - y1;
         if (Math.abs(d) < 2) { lift(); return; }
-        var start = y1 + Math.max(-720, Math.min(720, d));
+        var start = y1 + Math.max(-240, Math.min(240, d));   // chỉ trượt ~240px => trông chầm chậm, không vèo
         _wt.call(window, 0, start);
         // 2) trượt từ từ xuống, ĐỒNG THỜI rõ dần; tới đích thì sáng hoàn toàn (cùng thời lượng)
-        var DURS = 900;
+        var DURS = 800;
         v.style.transition = 'opacity ' + DURS + 'ms cubic-bezier(.3,0,.2,1)'; v.style.opacity = '0';
         run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, DURS, function () { v.style.transition = 'none'; v.style.opacity = '0'; }, easeIO);
       }, 250);
