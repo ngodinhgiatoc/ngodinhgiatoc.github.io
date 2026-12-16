@@ -4106,16 +4106,17 @@ document.addEventListener('DOMContentLoaded', function () {
     @keyframes rgIn { from { opacity: 0; } to { opacity: 1; } }
     svg.tree-lines .rg { fill: none; pointer-events: none; }
     svg.tree-lines .rg-halo { stroke: #fff; stroke-opacity: .9; stroke-width: 7.4; animation: rgIn .4s var(--ios-ease) .1s both; }
-    svg.tree-lines .rg-dash { stroke-width: 4.6; stroke-dasharray: 14 8; stroke-linecap: butt;
+    svg.tree-lines .rg-dash { stroke-width: 4.2; stroke-dasharray: 14 8; stroke-linecap: butt;
+      animation: rgIn .4s var(--ios-ease) .1s both; }
+    svg.tree-lines .rg-dash.rg-main { stroke-width: 6.5;
+      animation: rgIn .4s var(--ios-ease) .1s both, rtDash 1.2s linear infinite; }
+    svg.tree-lines .rg-halo-main { stroke: #fff; stroke-opacity: .95; stroke-width: 9.8; animation: rgIn .4s var(--ios-ease) .1s both; }
+    svg.tree-lines .rg-inner-main { stroke: #fff; stroke-opacity: .96; stroke-width: 2.2; stroke-dasharray: 14 8; stroke-linecap: butt;
       animation: rgIn .4s var(--ios-ease) .1s both, rtDash 1.2s linear infinite; }
     svg.tree-lines .rg-main { stroke: url(#rtGrad); }
     svg.tree-lines .rg-red  { stroke: #ff1f1f; }
     svg.tree-lines .rg-sib  { stroke: #39ff14; }
-    /* Điện thoại: chỉ viền người được chọn chạy; bố/con/anh chị em là viền đứt đoạn đứng yên (đỡ vẽ lại) */
-    @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-      svg.tree-lines .rg-red, svg.tree-lines .rg-sib { animation: rgIn .4s var(--ios-ease) .1s both; }
-    }
-    @media (prefers-reduced-motion: reduce) { svg.tree-lines .rg-dash { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { svg.tree-lines .rg-dash, svg.tree-lines .rg-inner-main { animation: none; } }
 
   </style>
   <style id="fx-v5-led">
@@ -4163,9 +4164,8 @@ document.addEventListener('DOMContentLoaded', function () {
     @media print { #viewDetailBtn { display: none !important; } }
   </style>
   <style id="tree-progressive-css">
-    /* Điện thoại: thẻ ẩn thì mất NGAY (không chuyển tiếp); khi hiện lại thì mờ sang rõ thật chậm */
-    html.tp-m #familyTreeContainer .tree-node:not(.tp-hide) { transition: opacity 2.4s ease !important; }
-    html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 0; transition: none !important; }
+    /* Điện thoại: thẻ chưa đến lượt vẽ thì ẩn; đến lượt thì hiện luôn (không chuyển tiếp mờ/rõ) */
+    html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 0 !important; transition: none !important; }
     @media print { html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 1 !important; } }
   </style>
   <style id="wave-ball-css">
@@ -9950,7 +9950,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const DEFAULT_TREE_ZOOM = 0.4;
     let treeZoom = DEFAULT_TREE_ZOOM;
-    const TREE_ZOOM_MIN = 0.4;
+    const TREE_ZOOM_MIN = 0.33;
     const TREE_ZOOM_MAX = 2.0;
     const TREE_ZOOM_STEP = 0.15;
 
@@ -21868,10 +21868,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!svg || !card) return;
     var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
     var w = card.offsetWidth, h = card.offsetHeight;
-    var sc = 1, m = 5;
+    var sc = 1, m = kind === 'main' ? 6 : 5;
     var x = left - (w * sc - w) / 2 - m, y = top - (h * sc - h) / 2 - m;
     var W = w * sc + 2 * m, H = h * sc + 2 * m, rx = 14 * sc + m;
-    var classes = ['rg-halo', 'rg-dash rg-' + kind];
+    var classes = kind === 'main'
+      ? ['rg-halo rg-halo-main', 'rg-dash rg-main', 'rg-inner-main']
+      : ['rg-halo', 'rg-dash rg-' + kind];
     classes.forEach(function (cls) {
       var r = document.createElementNS(SVGNS, 'rect');
       r.setAttribute('class', 'rg ' + cls);
@@ -21880,6 +21882,34 @@ document.addEventListener('DOMContentLoaded', function () {
       r.setAttribute('rx', rx.toFixed(1));
       svg.appendChild(r);
     });
+  }
+  // Viền thẻ vẽ dần: bắt đầu từ điểm nối với đường LED (entry: 'top' | 'bottom'), chạy một vòng rồi về điểm nối
+  function addLap(node, kind, entry) {
+    var svg = document.querySelector('#familyTreeContainer svg.tree-lines');
+    var card = node.querySelector('.member-node-card');
+    if (!svg || !card) return null;
+    var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+    var w = card.offsetWidth, h = card.offsetHeight, m = 5;
+    var x = left - m, y = top - m, W = w + 2 * m, H = h + 2 * m, r = 14 + m, cx = x + W / 2;
+    var f = function (v) { return v.toFixed(1); };
+    var d = entry === 'bottom'
+      ? 'M' + f(cx) + ' ' + f(y + H) + 'H' + f(x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x) + ' ' + f(y + H - r) + 'V' + f(y + r) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + f(x + r) + ' ' + f(y) + 'H' + f(x + W - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x + W) + ' ' + f(y + r) +
+        'V' + f(y + H - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x + W - r) + ' ' + f(y + H) + 'H' + f(cx)
+      : 'M' + f(cx) + ' ' + f(y) + 'H' + f(x + W - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x + W) + ' ' + f(y + r) + 'V' + f(y + H - r) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + f(x + W - r) + ' ' + f(y + H) + 'H' + f(x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x) + ' ' + f(y + H - r) +
+        'V' + f(y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + f(x + r) + ' ' + f(y) + 'H' + f(cx);
+    var out = {};
+    ['halo', 'dash'].forEach(function (k) {
+      var el = document.createElementNS(SVGNS, 'path');
+      el.setAttribute('class', 'rg ' + (k === 'halo' ? 'rg-halo' : 'rg-dash rg-' + kind));
+      el.setAttribute('d', d);
+      el.style.animation = 'none';
+      el.style.strokeDasharray = '0 99999';
+      svg.appendChild(el); out[k] = el;
+    });
+    out.L = out.dash.getTotalLength();
+    return out;
   }
   // Đường dẫn về anh chị em: 4 lớp nét đứt (đỏ, lam, vàng, lục) chồng lệch pha
   function litSib(pid, sid) {
@@ -21937,7 +21967,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // === Dòng chảy LED: từ thẻ chọn, nét đứt hiện dần mỗi 0,2 giây một đoạn, cùng lúc lan lên cha và xuống các con, rồi qua thanh ngang tới anh chị em ===
-  var TICK_MS = 55, PERIOD = 22, DASH = 14;      // 14 nét + 8 hở = 22 px mỗi đoạn
+  var TICK_MS = 37, PERIOD = 22, DASH = 14;      // 14 nét + 8 hở = 22 px mỗi đoạn
   function pts(d) {
     var out = [], x = 0, y = 0, re = /([MVH])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g, mm;
     while ((mm = re.exec(d || ''))) {
@@ -21982,7 +22012,28 @@ document.addEventListener('DOMContentLoaded', function () {
     // Độ dài (số đoạn) cần để tính thời điểm bắt đầu của các nhánh sau
     function steps(el, Ls) { var L = el.getTotalLength(); if (Ls === 'end') Ls = L; return Math.max(1, Math.ceil(Math.max(Ls, L - Ls) / PERIOD)); }
     function rt(el) { return function () { el.classList.add('rt-on'); return el; }; }
-    function ring(ids, cls, kind) { return function () { ringOf(ids, cls, kind); }; }
+    function ring(ids, cls, kind, entry) {
+      return function () {
+        ids.forEach(function (rid) {
+          var n = nodeOf(rid); if (!n) return;
+          n.classList.add(cls);
+          var g = addLap(n, kind, entry); if (!g) return;
+          var k = 1, steps = Math.max(1, Math.ceil(g.L / PERIOD));
+          (function lap() {
+            if (tok !== waveTok) return;
+            if (k < steps) {
+              setReveal({ el: g.dash, L: g.L, Ls: 0 }, k);
+              g.halo.style.strokeDasharray = Math.min(PERIOD * k, g.L).toFixed(1) + ' 99999';
+              k++; setTimeout(lap, TICK_MS);
+            } else {                                  // xong một vòng: đứng yên (chỉ thẻ chọn mới chạy)
+              g.dash.style.strokeDasharray = '';
+              g.dash.style.animation = kind === 'main' ? 'rtDash 1.2s linear infinite' : 'none';
+              g.halo.style.strokeDasharray = '';
+            }
+          })();
+        });
+      };
+    }
 
     var ownEl = busR.filter(function (e) { return e.getAttribute('data-k') === esc(m.id); })[0];
     var ownP = ptsOf(ownEl), A = ownP[0];
@@ -22003,14 +22054,14 @@ document.addEventListener('DOMContentLoaded', function () {
         addTask(nOwn + dist(sp[0][0], A[0]), function () {
           var c = document.createElementNS(SVGNS, 'path');
           c.setAttribute('class', 'rq rq-b'); c.setAttribute('d', src.getAttribute('d')); svg.appendChild(c); return c;
-        }, 0, ring([sid], 'rel-green', 'sib'));
+        }, 0, ring([sid], 'rel-green', 'sib', 'top'));
       });
       // cha: nước chảy ngược lên theo đường dẫn lên cha
       var trEl = trunkR[0];
       if (trEl) {
         var tp = ptsOf(trEl), tend = tp[tp.length - 1];
-        addTask(nOwn + dist(tend[0], A[0]), rt(trEl), 'end', ring([pid], 'rel-red', 'red'));
-      } else later(tok, nOwn * TICK_MS, ring([pid], 'rel-red', 'red'));
+        addTask(nOwn + dist(tend[0], A[0]), rt(trEl), 'end', ring([pid], 'rel-red', 'red', 'bottom'));
+      } else later(tok, nOwn * TICK_MS, ring([pid], 'rel-red', 'red', 'bottom'));
     }
     // các con: nước chảy xuống từ đáy thẻ chọn, cùng lúc với nhánh lên cha
     if (kids.length) {
@@ -22023,7 +22074,7 @@ document.addEventListener('DOMContentLoaded', function () {
         kids.forEach(function (cid) {
           var kd = downR.filter(function (e) { return e.getAttribute('data-k') === esc(cid); })[0]; if (!kd) return;
           var kp = ptsOf(kd);
-          addTask(nT + dist(kp[0][0], dend[0]), rt(kd), 0, ring([cid], 'rel-red', 'red'));
+          addTask(nT + dist(kp[0][0], dend[0]), rt(kd), 0, ring([cid], 'rel-red', 'red', 'top'));
         });
       }
     }
@@ -22241,15 +22292,12 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <script id="tree-progressive-js">
 (function () {
-  // Điện thoại: thẻ chỉ được vẽ khi lọt vào khung nhìn, hiện dần từ mờ sang rõ, lan từ giữa khung ra ngoài như viên bi lăn
+  // Điện thoại: bấm tab Gia Phả -> vẽ NGAY 20 thẻ đầu từ cụ tổ, rồi vẽ dần các thẻ còn lại theo từng hàng từ trên xuống. Vẽ rồi thì không vẽ lại.
   var CFG = {
-    BATCH: 3,           // số thẻ hiện mỗi nhịp (tự tăng nếu có quá nhiều thẻ để tổng thời gian không quá ~2,5 giây)
-    GAP_MS: 150,        // khoảng cách giữa các nhịp: lớn hơn = chậm hơn
-    MAX_TICKS: 40,
-    MOVE_SCAN_MS: 160,  // khi đang trượt, cứ mỗi chừng này kiểm tra thẻ mới lọt vào khung
-    IDLE_MS: 450,       // đứng yên chừng này thì dọn các thẻ ở xa (để lần sau vào lại sẽ hiện dần)
-    ZOOM_IDLE_MS: 220,
-    KEEP_NEAR: 8
+    INITIAL: 20,      // số thẻ vẽ ngay (bắt đầu từ cụ tổ)
+    BATCH: 8,         // số thẻ mỗi đợt về sau
+    GAP_MS: 80,       // nghỉ giữa các đợt: lớn hơn = nhẹ máy hơn, vẽ lâu hơn
+    VIEW_PAD: 120     // px: thẻ nằm trong khung nhìn (cộng lề này) được ưu tiên vẽ trước khi bạn lướt tới
   };
   var root = document.documentElement, vp = document.getElementById('treeViewport');
   if (!vp) return;
@@ -22257,111 +22305,82 @@ document.addEventListener('DOMContentLoaded', function () {
   function mob() { return mq.matches; }
   function sync() { root.classList.toggle('tp-m', mob()); }
   sync(); if (mq.addEventListener) mq.addEventListener('change', sync);
-  var queue = [], timer = 0, scanT = 0, idleT = 0, visible = false, needScan = false, zoomBurst = false, tx = 0, ty = 0;
+  var visible = false, needBegin = false, queue = [], qi = 0, timer = 0, token = 0, dirty = false, seenIds = {};
 
   function isRel(n) { var c = n.classList; return c.contains('sel-main') || c.contains('rel-red') || c.contains('rel-green'); }
   function busyNow() { return root.classList.contains('nd-busy'); }
-  function viewRect(pad) {
-    var r = vp.getBoundingClientRect();
-    var l = Math.max(r.left, 0) - pad, t = Math.max(r.top, 0) - pad, rr = Math.min(r.right, window.innerWidth) + pad, b = Math.min(r.bottom, window.innerHeight) + pad;
-    return (rr > l && b > t) ? { l: l, t: t, r: rr, b: b } : null;
-  }
-  function stop() { clearTimeout(timer); timer = 0; queue = []; }
+  function stamp() { dirty = true; }                      // chỉ đánh dấu "vừa lướt", gần như không tốn gì
+  function show(it) { if (it.done) return; it.done = true; it.n.classList.remove('tp-hide'); seenIds[it.id] = 1; }
 
-  function pump() {
+  // Mỗi nhịp: nếu vừa lướt thì vẽ trước các thẻ đang nằm trong khung nhìn (gần tâm trước), phần còn lại vẽ theo thứ tự từ cụ tổ xuống
+  function pickInView(max) {
+    var cont = document.getElementById('familyTreeContainer'); if (!cont) return [];
+    var r = vp.getBoundingClientRect(), cr = cont.getBoundingClientRect();
+    var sc = cont.offsetWidth ? cr.width / cont.offsetWidth : 1;
+    var pad = CFG.VIEW_PAD / sc;
+    var l = (Math.max(r.left, 0) - cr.left) / sc - pad, t = (Math.max(r.top, 0) - cr.top) / sc - pad;
+    var rr = (Math.min(r.right, window.innerWidth) - cr.left) / sc + pad, b = (Math.min(r.bottom, window.innerHeight) - cr.top) / sc + pad;
+    var cx = (l + rr) / 2, cy = (t + b) / 2, hit = [];
+    for (var i = qi; i < queue.length; i++) {
+      var it = queue[i]; if (it.done) continue;
+      if (it.x + it.w < l || it.x > rr || it.y + it.h < t || it.y > b) continue;
+      hit.push({ it: it, d: Math.hypot(it.x + it.w / 2 - cx, it.y + it.h / 2 - cy) });
+    }
+    hit.sort(function (a, c) { return a.d - c.d; });
+    return hit.slice(0, max).map(function (h) { return h.it; });
+  }
+  function pump(my) {
     timer = setTimeout(function () {
       timer = 0;
-      if (!queue.length) return;
-      if (busyNow()) { queue = []; return; }
-      var per = Math.max(CFG.BATCH, Math.ceil(queue.length / CFG.MAX_TICKS));
-      queue.splice(0, per).forEach(function (n) { n.classList.remove('tp-hide'); });
-      if (queue.length) pump();
+      if (my !== token) return;
+      if (busyNow()) { pump(my); return; }
+      var left = CFG.BATCH;
+      if (dirty) { dirty = false; pickInView(left).forEach(function (it) { show(it); left--; }); }
+      while (left > 0 && qi < queue.length) { var it = queue[qi++]; if (!it.done) { show(it); left--; } }
+      if (qi < queue.length) pump(my);
     }, CFG.GAP_MS);
   }
-  // Tìm các thẻ đang ẩn mà nằm trong khung nhìn, xếp từ giữa khung ra ngoài, rồi cho hiện dần
-  function scan() {
-    if (!mob() || busyNow()) return;
-    if (!visible) { needScan = true; return; }
-    var v = viewRect(30); if (!v) return;
-    var cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2, list = [];
-    vp.querySelectorAll('.tree-node.tp-hide').forEach(function (n) {
-      var b = n.getBoundingClientRect();
-      if (b.right < v.l || b.left > v.r || b.bottom < v.t || b.top > v.b) return;
-      list.push({ n: n, d: isRel(n) ? -1 : Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) });
-    });
-    list.sort(function (a, b) { return a.d - b.d; });
-    queue = list.map(function (x) { return x.n; });
-    if (queue.length && !timer) pump();
-  }
-  // Thẻ ở xa khung nhìn hơn một màn hình thì ẩn lại, để khi kéo tới sẽ hiện dần
-  function hideFar() {
-    if (!mob() || busyNow() || !visible) return;
-    var pad = Math.max(vp.clientWidth, vp.clientHeight), v = viewRect(pad); if (!v) return;
-    vp.querySelectorAll('.tree-node:not(.tp-hide)').forEach(function (n) {
-      if (isRel(n)) return;
-      var b = n.getBoundingClientRect();
-      if (b.right < v.l || b.left > v.r || b.bottom < v.t || b.top > v.b) n.classList.add('tp-hide');
-    });
-  }
-  function onMove() {
+  function begin() {
     if (!mob()) return;
-    if (!scanT) scanT = setTimeout(function () { scanT = 0; scan(); }, CFG.MOVE_SCAN_MS);
-    clearTimeout(idleT);
-    idleT = setTimeout(function () { scan(); hideFar(); }, CFG.IDLE_MS);
+    if (!visible) { needBegin = true; return; }
+    needBegin = false; clearTimeout(timer); timer = 0; var my = ++token;
+    var list = [], rootX = 0, minY = Infinity;
+    vp.querySelectorAll('.tree-node.tp-hide').forEach(function (n) {
+      var it = { n: n, id: n.getAttribute('data-mid'), x: parseFloat(n.style.left) || 0, y: parseFloat(n.style.top) || 0, w: n.offsetWidth, h: n.offsetHeight, done: false };
+      list.push(it); if (it.y < minY) minY = it.y;
+    });
+    if (!list.length) return;
+    var top = list.filter(function (it) { return it.y === minY; });
+    rootX = top.reduce(function (a, it) { return a + it.x + it.w / 2; }, 0) / top.length;      // vị trí cụ tổ
+    // theo từng hàng từ trên xuống; trong mỗi hàng đi từ cụ tổ ra hai bên
+    list.sort(function (a, b) { return (a.y - b.y) || (Math.abs(a.x + a.w / 2 - rootX) - Math.abs(b.x + b.w / 2 - rootX)); });
+    queue = list; qi = 0;
+    for (var i = 0; i < Math.min(CFG.INITIAL, list.length); i++) { show(list[i]); qi = i + 1; }   // 20 thẻ đầu: vẽ ngay
+    if (qi < queue.length) pump(my);
   }
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       visible = es[es.length - 1].isIntersecting;
-      if (visible && needScan) { needScan = false; scan(); } else if (!visible) stop();
+      if (visible && needBegin) begin();
     }).observe(vp);
   } else visible = true;
+  window.addEventListener('scroll', stamp, { passive: true });
+  vp.addEventListener('scroll', stamp, { passive: true });
+  vp.addEventListener('touchmove', stamp, { passive: true });
+  vp.addEventListener('wheel', stamp, { passive: true });
 
-  window.addEventListener('scroll', onMove, { passive: true });
-  vp.addEventListener('scroll', onMove, { passive: true });
-  vp.addEventListener('wheel', onMove, { passive: true });
-  vp.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) { tx = t.clientX; ty = t.clientY; } }, { passive: true });
-  vp.addEventListener('touchmove', function (e) {
-    if (e.touches.length > 1) return onMove();
-    var t = e.touches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 6) onMove();
-  }, { passive: true });
-
-  // Vẽ sơ đồ: mọi thẻ ẩn rồi hiện dần những thẻ trong khung nhìn
+  // Dựng sơ đồ: chỉ ẩn những thẻ CHƯA từng vẽ (thẻ đã vẽ giữ nguyên), rồi vẽ 20 thẻ đầu từ cụ tổ và dần các thẻ còn lại
   var _r = window.renderTree;
   if (typeof _r === 'function') window.renderTree = function () {
     var res = _r.apply(this, arguments);
     try {
       if (mob()) {
-        stop();
-        vp.querySelectorAll('.tree-node').forEach(function (n) { if (!isRel(n)) n.classList.add('tp-hide'); });
-        needScan = true; requestAnimationFrame(function () { if (visible) { needScan = false; scan(); } });
-      }
-    } catch (e) {}
-    return res;
-  };
-  // Thu phóng (vào hoặc ra): thẻ ở xa tâm ẩn đi, khi dừng tay thì các thẻ trong khung hiện dần từ giữa ra
-  var _z = window.applyTreeZoom;
-  if (typeof _z === 'function') window.applyTreeZoom = function () {
-    var res = _z.apply(this, arguments);
-    try {
-      if (mob()) {
-        stop();
-        if (!zoomBurst) {
-          zoomBurst = true;
-          var v = viewRect(0);
-          if (v) {
-            var cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2, items = [];
-            vp.querySelectorAll('.tree-node:not(.tp-hide)').forEach(function (n) {
-              if (isRel(n)) return;
-              var b = n.getBoundingClientRect();
-              items.push({ n: n, d: Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) });
-            });
-            items.sort(function (a, b) { return a.d - b.d; });
-            for (var i = CFG.KEEP_NEAR; i < items.length; i++) items[i].n.classList.add('tp-hide');
-          }
-        }
-        clearTimeout(idleT);
-        idleT = setTimeout(function () { zoomBurst = false; scan(); hideFar(); }, CFG.ZOOM_IDLE_MS);
+        token++; clearTimeout(timer); timer = 0; queue = []; qi = 0;
+        vp.querySelectorAll('.tree-node').forEach(function (n) {
+          if (!seenIds[n.getAttribute('data-mid')] && !isRel(n)) n.classList.add('tp-hide');
+        });
+        needBegin = true; requestAnimationFrame(function () { if (visible) begin(); });
       }
     } catch (e) {}
     return res;
