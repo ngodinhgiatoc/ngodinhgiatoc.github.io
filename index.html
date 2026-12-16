@@ -22571,5 +22571,195 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 })();
 </script>
+
+<!-- ===== HIỆU ỨNG: SÓNG ÁNH KIM VÀNG CHO TIÊU ĐỀ + HIỆU ỨNG THEO MÙA (nhẹ, không chặn thao tác) ===== -->
+<style id="gold-wave-season-fx">
+  @keyframes goldWaveShine {
+    from { background-position: 0% 0, 0% 0; }
+    to   { background-position: 100% 0, 100% 0; }
+  }
+  /* Dòng khẩu hiệu "Uống Nước Nhớ Nguồn..." + tiêu đề "DÒNG HỌ NGÔ ĐÌNH": vàng ánh kim, có dải sáng chạy như sóng */
+  header.royal-header-bg #headerTextStack #headerTaglineText,
+  header.royal-header-bg #headerTextStack h1.red-gold-metallic-title {
+    background-image:
+      linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 40%, rgba(255,255,240,.95) 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,0) 100%),
+      linear-gradient(90deg, #C8901A 0%, #F2C84B 12.5%, #FFF3B0 25%, #F2C84B 37.5%, #C8901A 50%, #F2C84B 62.5%, #FFF3B0 75%, #F2C84B 87.5%, #C8901A 100%) !important;
+    background-size: 300% 100%, 200% 100% !important;
+    background-repeat: repeat-x, repeat-x !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    animation: goldWaveShine 8s linear infinite !important;
+    filter: drop-shadow(0 1px 0 rgba(255,244,194,.35)) drop-shadow(0 2px 4px rgba(45,5,5,.85)) drop-shadow(0 0 8px rgba(245,180,40,.28)) !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header.royal-header-bg #headerTextStack #headerTaglineText,
+    header.royal-header-bg #headerTextStack h1.red-gold-metallic-title {
+      animation: none !important;
+      background-position: 0% 0, 12% 0 !important;
+    }
+  }
+  /* Lớp hiệu ứng mùa: nằm dưới cửa sổ popup, không bắt chuột/chạm */
+  #seasonFxCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 35; opacity: .9;
+  }
+  @media print { #seasonFxCanvas { display: none !important; } }
+</style>
+<canvas id="seasonFxCanvas" aria-hidden="true"></canvas>
+<script id="season-fx-script">
+(function () {
+  'use strict';
+  if (window.__seasonFxStarted) return;
+  window.__seasonFxStarted = true;
+
+  var canvas = document.getElementById('seasonFxCanvas');
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { canvas.style.display = 'none'; return; }
+  var ctx = canvas.getContext('2d');
+  var root = document.documentElement;
+
+  /* Mùa theo tháng dương lịch (miền Bắc VN): Xuân 2-4, Hạ 5-7, Thu 8-10, Đông 11-1.
+     Thử nhanh: thêm ?season=xuan | ha | thu | dong vào địa chỉ trang. */
+  function getSeason() {
+    var q = (location.search.match(/[?&]season=(xuan|ha|thu|dong)/) || [])[1];
+    if (q) return q;
+    var m = new Date().getMonth() + 1;
+    if (m >= 2 && m <= 4) return 'xuan';
+    if (m >= 5 && m <= 7) return 'ha';
+    if (m >= 8 && m <= 10) return 'thu';
+    return 'dong';
+  }
+  var season = getSeason();
+
+  var W = 0, H = 0, parts = [], running = false, last = 0, frame = 0, rafId = 0;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
+
+  var LEAF = ['#D9822B', '#C0392B', '#E0A526', '#A65A1E', '#B8651B', '#CF6A2A'];
+  var STAR = ['#F5B50A', '#FFD54A', '#FFE9A0', '#9CC9FF'];
+  var FLOWER = [
+    { petal: '#FFD400', center: '#D9541E' },   /* hoa mai */
+    { petal: '#FFC91A', center: '#C0392B' },   /* hoa mai */
+    { petal: '#FF9DBA', center: '#E0457B' },   /* hoa đào */
+    { petal: '#FFB3CB', center: '#D63A73' }    /* hoa đào */
+  ];
+
+  function make(initial) {
+    var p = { x: rnd(0, W), y: initial ? rnd(0, H) : rnd(-30, -8), ph: rnd(0, 6.28), rot: rnd(0, 6.28) };
+    if (season === 'dong') {
+      p.s = rnd(1.6, 4.2); p.vy = rnd(22, 55); p.amp = rnd(8, 22); p.fq = rnd(.5, 1.2); p.a = rnd(.6, .95);
+    } else if (season === 'ha') {
+      p.s = rnd(3, 7); p.y = rnd(0, H); p.vy = rnd(-6, 8); p.amp = rnd(2, 8); p.fq = rnd(.3, .8);
+      p.col = pick(STAR); p.tw = rnd(.8, 2.2); p.vr = rnd(-.3, .3);
+    } else if (season === 'thu') {
+      p.s = rnd(6, 12); p.vy = rnd(28, 52); p.amp = rnd(18, 40); p.fq = rnd(.4, .9);
+      p.col = pick(LEAF); p.vr = rnd(-1.2, 1.2); p.flip = rnd(.8, 2);
+    } else {
+      p.s = rnd(5, 9); p.vy = rnd(26, 48); p.amp = rnd(14, 30); p.fq = rnd(.4, .9);
+      p.f = pick(FLOWER); p.vr = rnd(-1.4, 1.4);
+    }
+    return p;
+  }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = W < 640 ? 16 : Math.max(18, Math.min(34, Math.round(W / 50)));
+    if (season === 'ha') n = Math.round(n * .8);
+    if (root.classList.contains('low-end-device')) n = Math.max(10, Math.round(n * .6));
+    while (parts.length < n) parts.push(make(true));
+    if (parts.length > n) parts.length = n;
+  }
+
+  function drawSnow(p) {
+    ctx.globalAlpha = p.a * .35; ctx.fillStyle = '#9DB8DE';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s + 1.2, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = p.a; ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill();
+  }
+  function drawStar(p, t) {
+    var tw = .35 + .65 * Math.abs(Math.sin(t * p.tw + p.ph));
+    var s = p.s * (.6 + .4 * tw);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = tw * .28; ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(0, 0, s * 1.6, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = tw * .95; ctx.fillStyle = p.col;
+    ctx.beginPath();
+    ctx.moveTo(0, -s); ctx.quadraticCurveTo(s * .13, -s * .13, s, 0);
+    ctx.quadraticCurveTo(s * .13, s * .13, 0, s);
+    ctx.quadraticCurveTo(-s * .13, s * .13, -s, 0);
+    ctx.quadraticCurveTo(-s * .13, -s * .13, 0, -s);
+    ctx.fill(); ctx.restore();
+  }
+  function drawLeaf(p, t) {
+    var s = p.s;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.scale(Math.max(.25, Math.abs(Math.cos(t * p.flip + p.ph))), 1);
+    ctx.globalAlpha = .88; ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.moveTo(0, -s);
+    ctx.bezierCurveTo(s * .9, -s * .4, s * .7, s * .6, 0, s);
+    ctx.bezierCurveTo(-s * .7, s * .6, -s * .9, -s * .4, 0, -s);
+    ctx.fill();
+    ctx.globalAlpha = .3; ctx.strokeStyle = '#5a2a08'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(0, s * 1.15); ctx.stroke();
+    ctx.restore();
+  }
+  function drawFlower(p) {
+    var r = p.s;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.globalAlpha = .92; ctx.fillStyle = p.f.petal;
+    for (var i = 0; i < 5; i++) {
+      ctx.rotate(1.2566);
+      ctx.beginPath(); ctx.ellipse(0, -r * .55, r * .42, r * .58, 0, 0, 6.283); ctx.fill();
+    }
+    ctx.fillStyle = p.f.center;
+    ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+
+  function tick(now) {
+    if (!running) return;
+    rafId = requestAnimationFrame(tick);
+    var dt = Math.min((now - last) / 1000, .05); last = now;
+    var t = now / 1000;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.y += p.vy * dt;
+      p.x += Math.sin(t * p.fq + p.ph) * p.amp * dt;
+      if (p.vr) p.rot += p.vr * dt;
+      if (season === 'dong') drawSnow(p);
+      else if (season === 'ha') drawStar(p, t);
+      else if (season === 'thu') drawLeaf(p, t);
+      else drawFlower(p);
+      if (p.y > H + 24 || p.y < -40 || p.x < -40 || p.x > W + 40) {
+        var q = make(false);
+        if (season === 'ha') { q.y = rnd(0, H); q.x = rnd(0, W); }
+        parts[i] = q;
+      }
+    }
+  }
+  function start() {
+    if (running || document.hidden) return;
+    running = true; last = performance.now(); rafId = requestAnimationFrame(tick);
+  }
+  function stop(hide) {
+    running = false; cancelAnimationFrame(rafId);
+    if (hide) { ctx.clearRect(0, 0, W, H); canvas.style.display = 'none'; }
+  }
+
+  resize();
+  var rt = 0;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 200); });
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop(false) : start(); });
+  start();
+})();
+</script>
+
 </body>
 </html>
