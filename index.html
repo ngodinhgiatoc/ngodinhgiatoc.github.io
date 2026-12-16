@@ -4184,25 +4184,111 @@ document.addEventListener('DOMContentLoaded', function () {
     html.nd-busy #familyTreeContainer .member-node-card::after { animation-play-state: paused !important; }
   </style>
   <style id="header-tagline-mobile">
-    /* === ĐIỆN THOẠI: khẩu hiệu nằm hàng riêng ở TRÊN CÙNG header (phía trên nút Đăng nhập), chữ to hơn một chút === */
+    /* === HEADER CHỈNH CHUẨN: KHOẢNG CÁCH TRÊN DƯỚI ĐỀU NHAU, KHẨU HIỆU 1 DÒNG CÂN 2 MÉP === */
+    header.royal-header-bg #headerMainRow {
+      position: relative !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 0.65rem !important;
+    }
+    header.royal-header-bg #headerBrandWrap {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 0.65rem !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+      margin-right: 0 !important;
+    }
+    @media (min-width: 640px) {
+      header.royal-header-bg #headerBrandWrap {
+        gap: 0.9rem !important;
+      }
+    }
+    header.royal-header-bg #headerTextStack {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      gap: 3px !important; /* Khoảng cách trên và dưới đến "DÒNG HỌ NGÔ ĐÌNH" bằng nhau tuyệt đối */
+      min-width: 0 !important;
+      flex: 1 1 auto !important;
+      overflow: visible !important;
+    }
+    @media (min-width: 640px) {
+      header.royal-header-bg #headerTextStack {
+        gap: 5px !important;
+      }
+    }
+    header.royal-header-bg #headerTaglineText {
+      order: 1 !important;
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+      display: block !important;
+      width: max-content !important;
+      max-width: none !important;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      line-height: 1.2 !important;
+      z-index: 60 !important;
+      pointer-events: none !important;
+      transform-origin: left center !important;
+    }
+    header.royal-header-bg h1.red-gold-metallic-title {
+      order: 2 !important;
+      position: relative !important;
+      display: block !important;
+      width: max-content !important;
+      max-width: none !important;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+      overflow-wrap: normal !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      line-height: 1.15 !important;
+      z-index: 60 !important;
+      pointer-events: none !important;
+    }
+    header.royal-header-bg #headerAddressText {
+      order: 3 !important;
+      position: relative !important;
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      width: max-content !important;
+      max-width: none !important;
+      pointer-events: none !important;
+    }
+    /* Cụm nút Đăng nhập / Tài khoản bên phải: căn giữa hoặc sát đáy gọn gàng, nhường chiều ngang phía trên */
+    header.royal-header-bg #headerControlsWrap {
+      flex: 0 0 auto !important;
+      align-self: flex-end !important;
+      z-index: 25 !important;
+      margin-left: 0 !important;
+    }
+    @media (min-width: 768px) {
+      header.royal-header-bg #headerControlsWrap {
+        align-self: center !important;
+      }
+    }
     @media (max-width: 639px) {
-      header.royal-header-bg { padding-top: 23px !important; }
-      /* bỏ các "hộp định vị" trung gian để khẩu hiệu căn theo cả bề ngang header */
-      header.royal-header-bg #headerMainRow,
-      header.royal-header-bg #headerBrandWrap,
-      header.royal-header-bg #headerBrandWrap > div:last-child { position: static !important; }
-      header.royal-header-bg #headerBrandWrap { overflow: visible !important; }
-      header.royal-header-bg #headerTaglineText {
-        position: absolute !important;
-        top: 5px !important; left: 76px !important; right: 12px !important;   /* dự phòng; JS đo lại theo chữ "DÒNG HỌ NGÔ ĐÌNH" và nút Đăng nhập */
-        width: auto !important; max-width: none !important;
-        text-align: left !important;
-        white-space: nowrap !important;
-        font-size: min(3.3vw, 13px) !important;   /* dự phòng; JS tự co dãn cho vừa khít */
-        line-height: 1.25 !important;
-        letter-spacing: 0 !important;
-        z-index: 60 !important;
-        pointer-events: none !important;
+      header.royal-header-bg {
+        padding-top: 0 !important;
+      }
+      header.royal-header-bg #headerMainRow {
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
       }
     }
   </style>
@@ -4291,14 +4377,14 @@ document.addEventListener('DOMContentLoaded', function () {
           <img src="logo.png" alt="Logo Dòng Họ Ngô Đình" class="w-full h-full object-cover rounded-full" />
         </button>
 
-        <div class="min-w-0 flex-1">
-          <div id="headerTaglineText" class="text-[9px] sm:text-xs uppercase tracking-normal sm:tracking-wider text-amber-300 font-semibold leading-tight whitespace-nowrap">
+        <div id="headerTextStack" class="min-w-0 flex-1">
+          <div id="headerTaglineText" class="text-[11px] sm:text-base md:text-lg text-amber-300 font-semibold leading-tight whitespace-nowrap">
             Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn
           </div>
-          <h1 class="font-serif-vn text-[15px] sm:text-2xl md:text-3xl font-extrabold red-gold-metallic-title tracking-normal sm:tracking-wide leading-tight break-words" data-text="NGÔ ĐÌNH GIA TỘC">
+          <h1 class="font-serif-vn text-[17px] sm:text-2xl md:text-3xl font-extrabold red-gold-metallic-title tracking-normal sm:tracking-wide leading-tight" data-text="NGÔ ĐÌNH GIA TỘC">
             DÒNG HỌ NGÔ ĐÌNH
           </h1>
-          <p class="text-[10px] sm:text-xs md:text-sm text-amber-100/90 mt-0.5 leading-snug line-clamp-2 sm:line-clamp-none">
+          <p id="headerAddressText" class="text-[10px] sm:text-xs md:text-sm text-amber-100/90 leading-snug whitespace-nowrap">
             Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh
           </p>
         </div>
@@ -21530,67 +21616,7 @@ document.addEventListener('DOMContentLoaded', function () {
     </script>
 
 
-  <script>
-    /* Tự co cỡ chữ khẩu hiệu + tiêu đề để vừa 2 bên màn hình, không bị cắt chữ.
-       - Hàng nào nằm cùng độ cao với cụm nút (Đăng nhập...) thì chỉ được rộng tới mép trái cụm nút.
-       - Hàng nằm phía trên cụm nút (khẩu hiệu) được phép chạy tràn sang phía trên nút, tối đa tới mép phải màn hình. */
-    (function () {
-      var MIN_PX = 8;
-      function fit(el, row, ctrl) {
-        if (!el) return;
-        el.style.removeProperty('font-size');
-        el.style.removeProperty('letter-spacing');
-        for (var pass = 0; pass < 3; pass++) {
-          var r = el.getBoundingClientRect();
-          var rr = row.getBoundingClientRect();
-          var pad = window.innerWidth <= 639 ? 8 : 12;
-          var limit = Math.min(rr.right - pad, window.innerWidth - pad);
-          if (ctrl) {
-            var c = ctrl.getBoundingClientRect();
-            var overlapV = c.width > 0 && r.bottom > c.top + 1 && r.top < c.bottom - 1;
-            if (overlapV) limit = Math.min(limit, c.left - 8);
-          }
-          var avail = limit - r.left;
-          var w = el.scrollWidth || r.width;
-          if (avail <= 40 || w <= avail + 0.5) break;
-          var cur = parseFloat(getComputedStyle(el).fontSize) || 14;
-          var next = Math.max(MIN_PX, cur * (avail / w) * 0.995);
-          if (next >= cur - 0.05) break;
-          el.style.setProperty('font-size', next.toFixed(2) + 'px', 'important');
-          if (next <= MIN_PX) break;
-        }
-      }
-      function fitHeaderTexts() {
-        var row = document.getElementById('headerMainRow');
-        var ctrl = document.getElementById('headerControlsWrap');
-        var tag = document.getElementById('headerTaglineText');
-        var h1 = document.querySelector('header.royal-header-bg h1.red-gold-metallic-title');
-        var addr = document.querySelector('header.royal-header-bg #headerBrandWrap > div:last-child > p');
-        if (!row) return;
-        [tag, h1, addr].forEach(function (e) { if (e) { e.style.removeProperty('transform'); } });
-        fit(tag, row, ctrl);
-        fit(h1, row, ctrl);
-        if (addr) fit(addr, row, ctrl);
-        fit(tag, row, ctrl); // đo lại vì chiều cao hàng có thể đổi sau khi co chữ
-      }
-      var t;
-      function schedule() { clearTimeout(t); t = setTimeout(fitHeaderTexts, 30); }
-      window.addEventListener('resize', schedule);
-      window.addEventListener('orientationchange', function () { setTimeout(fitHeaderTexts, 150); });
-      document.addEventListener('DOMContentLoaded', fitHeaderTexts);
-      window.addEventListener('load', fitHeaderTexts);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeaderTexts);
-      if (window.ResizeObserver) {
-        var ro = new ResizeObserver(schedule);
-        document.addEventListener('DOMContentLoaded', function () {
-          var c = document.getElementById('headerControlsWrap');
-          if (c) ro.observe(c);
-        });
-      }
-      setTimeout(fitHeaderTexts, 100);
-      setTimeout(fitHeaderTexts, 600);
-    })();
-  </script>
+  
 
 
 <!-- ===== BIA MỘ: vẽ bằng canvas, xuất ảnh PNG ===== -->
@@ -22248,46 +22274,130 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <script id="tagline-fit-js">
 (function () {
-  // Điện thoại: khẩu hiệu có mép trái = mép trái chữ "DÒNG HỌ NGÔ ĐÌNH", mép phải = mép phải nút Đăng nhập;
-  // cỡ chữ tự co dãn theo bề rộng thật của máy để luôn vừa MỘT dòng.
   var raf = 0;
-  function fit() {
-    var t = document.getElementById('headerTaglineText');
-    var hdr = document.querySelector('header.royal-header-bg');
-    var h1 = hdr && hdr.querySelector('h1.red-gold-metallic-title');
-    var ctrl = document.getElementById('headerControlsWrap');
-    if (!t || !hdr || !h1 || !ctrl) return;
-    var props = ['left', 'right', 'font-size', 'width'];
-    if (window.innerWidth >= 640) { props.forEach(function (p) { t.style.removeProperty(p); }); return; }
-    var hb = hdr.getBoundingClientRect();
-    var left = h1.getBoundingClientRect().left - hb.left;
-    var right = hb.right - ctrl.getBoundingClientRect().right;
-    var avail = hb.width - left - right;
-    if (!(avail > 40)) return;
-    t.style.setProperty('left', left.toFixed(1) + 'px', 'important');
-    t.style.setProperty('right', right.toFixed(1) + 'px', 'important');
-    // đo bề rộng tự nhiên ở cỡ chữ mẫu rồi tính cỡ chữ vừa khít
-    t.style.setProperty('font-size', '20px', 'important');
-    t.style.setProperty('width', 'max-content', 'important');
-    var natural = t.getBoundingClientRect().width;
-    t.style.removeProperty('width');
-    if (!(natural > 0)) return;
-    var fs = Math.max(8, Math.min(17, 20 * avail / natural * 0.995));
-    t.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');
+
+  function fitSingleLineToWidth(el, targetWidth, minPx, maxPx, allowExpandSpacing) {
+    if (!el || !(targetWidth > 30)) return;
+    el.style.setProperty('white-space', 'nowrap', 'important');
+    el.style.setProperty('width', 'max-content', 'important');
+    el.style.setProperty('max-width', 'none', 'important');
+    el.style.setProperty('letter-spacing', '0px', 'important');
+    el.style.setProperty('word-spacing', '0px', 'important');
+
+    var baseFs = 20;
+    el.style.setProperty('font-size', baseFs + 'px', 'important');
+    var naturalW = el.getBoundingClientRect().width;
+    if (!(naturalW > 0)) return;
+
+    var idealFs = baseFs * (targetWidth / naturalW);
+    var fs = Math.max(minPx, Math.min(maxPx, idealFs));
+    el.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important');
+
+    var curW = el.getBoundingClientRect().width;
+    if (curW > targetWidth + 0.5) {
+      // Nếu vẫn hơi rộng hơn targetWidth (do chạm minPx), nén nhẹ letter-spacing
+      var chars = Math.max(1, (el.textContent || '').trim().length - 1);
+      var diff = targetWidth - curW;
+      var ls = Math.max(-0.8, diff / chars);
+      el.style.setProperty('letter-spacing', ls.toFixed(3) + 'px', 'important');
+    } else if (allowExpandSpacing && curW < targetWidth - 1) {
+      // Dãn nhẹ letter-spacing để căn đều 2 bên mép từ trái sang phải
+      var chars2 = Math.max(1, (el.textContent || '').trim().length - 1);
+      var extra = targetWidth - curW;
+      var ls2 = Math.min(3.5, extra / chars2);
+      el.style.setProperty('letter-spacing', ls2.toFixed(3) + 'px', 'important');
+    }
   }
-  function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }
+
+  function fitHeaderAll() {
+    var hdr = document.querySelector('header.royal-header-bg');
+    var row = document.getElementById('headerMainRow');
+    var stack = document.getElementById('headerTextStack');
+    var tag = document.getElementById('headerTaglineText');
+    var h1 = hdr && hdr.querySelector('h1.red-gold-metallic-title');
+    var addr = document.getElementById('headerAddressText');
+    var ctrl = document.getElementById('headerControlsWrap');
+    if (!hdr || !row || !stack || !tag || !h1 || !addr) return;
+
+    var isMobile = window.innerWidth < 640;
+    var rowRect = row.getBoundingClientRect();
+    var stackRect = stack.getBoundingClientRect();
+    var ctrlRect = ctrl ? ctrl.getBoundingClientRect() : null;
+
+    var padRight = isMobile ? 10 : 16;
+    var rightEdgeFull = Math.min(rowRect.right - padRight, window.innerWidth - padRight);
+    var leftEdge = stackRect.left;
+
+    // Khoảng rộng bên trái cụm nút Đăng nhập/User (dành cho Dòng 2 & Dòng 3 để không đè nút)
+    var rightEdgeBeforeCtrl = rightEdgeFull;
+    if (ctrlRect && ctrlRect.width > 0) {
+      rightEdgeBeforeCtrl = Math.min(rightEdgeFull, ctrlRect.left - (isMobile ? 8 : 14));
+    }
+
+    // 1. Dòng 1: "Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn"
+    // Trên mobile: trải dài trọn vẹn từ mép trái khối chữ đến sát mép phải màn hình (căn đều 2 bên)
+    // Trên PC: trải dài đến mép cụm nút bên phải (hoặc rộng tới 540px) và căn đều 2 bên
+    var tagTargetW = isMobile
+      ? (rightEdgeFull - leftEdge)
+      : Math.min(rightEdgeBeforeCtrl - leftEdge, 560);
+    fitSingleLineToWidth(
+      tag,
+      tagTargetW,
+      isMobile ? 9.5 : 13,
+      isMobile ? 16.5 : 21,
+      true
+    );
+
+    // 2. Dòng 2: "DÒNG HỌ NGÔ ĐÌNH" -> luôn 1 dòng, không đè cụm nút bên phải
+    var h1AvailW = rightEdgeBeforeCtrl - leftEdge;
+    fitSingleLineToWidth(
+      h1,
+      h1AvailW,
+      isMobile ? 13 : 20,
+      isMobile ? 21 : 32,
+      false
+    );
+
+    // 3. Dòng 3: "Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh" -> 1 dòng gọn gàng
+    var addrAvailW = rightEdgeBeforeCtrl - leftEdge;
+    fitSingleLineToWidth(
+      addr,
+      addrAvailW,
+      isMobile ? 8.2 : 11,
+      isMobile ? 11.5 : 14,
+      false
+    );
+
+    // 4. Đảm bảo khoảng cách trên (Khẩu hiệu -> Dòng họ Ngô Đình) == khoảng cách dưới (Dòng họ Ngô Đình -> Địa chỉ)
+    var gapPx = isMobile ? '3px' : '5px';
+    stack.style.setProperty('gap', gapPx, 'important');
+    tag.style.setProperty('margin', '0', 'important');
+    h1.style.setProperty('margin', '0', 'important');
+    addr.style.setProperty('margin', '0', 'important');
+  }
+
+  function schedule() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fitHeaderAll);
+  }
+
   window.addEventListener('resize', schedule);
-  window.addEventListener('orientationchange', schedule);
+  window.addEventListener('orientationchange', function () { setTimeout(schedule, 120); });
   window.addEventListener('load', schedule);
   document.addEventListener('DOMContentLoaded', schedule);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   if (window.ResizeObserver) {
-    var hdr = document.querySelector('header.royal-header-bg');
-    if (hdr) new ResizeObserver(schedule).observe(hdr);
-    var c = document.getElementById('headerControlsWrap');
-    if (c) new ResizeObserver(schedule).observe(c);
+    var ro = new ResizeObserver(schedule);
+    document.addEventListener('DOMContentLoaded', function () {
+      var hdr = document.querySelector('header.royal-header-bg');
+      var c = document.getElementById('headerControlsWrap');
+      if (hdr) ro.observe(hdr);
+      if (c) ro.observe(c);
+    });
   }
   schedule();
+  setTimeout(schedule, 120);
+  setTimeout(schedule, 500);
 })();
 </script>
 <script id="tree-progressive-js">
