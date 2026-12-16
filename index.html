@@ -4118,6 +4118,20 @@ document.addEventListener('DOMContentLoaded', function () {
     @media (prefers-reduced-motion: reduce) { svg.tree-lines .rg-dash { animation: none; } }
 
   </style>
+  <style id="fx-v5-led">
+    /* === LED 4 màu (đỏ, lam, vàng, lục) đứt đoạn cho anh chị em: 4 lớp nét đứt lệch pha, cùng nhịp chạy như đường dẫn RGB === */
+    @keyframes rqRun { to { stroke-dashoffset: -88; } }
+    svg.tree-lines .rq, svg.tree-lines .rg-q { fill: none; pointer-events: none; stroke-linecap: butt; stroke-linejoin: round; stroke-dasharray: 14 74; }
+    svg.tree-lines .rq   { stroke-width: 6; }
+    svg.tree-lines .rg-q { stroke-width: 4.6; }
+    svg.tree-lines .q0 { stroke: #ff1f1f; animation: rgIn .4s ease .1s both, rqRun 2.4s linear 0s infinite; }
+    svg.tree-lines .q1 { stroke: #1e6bff; animation: rgIn .4s ease .1s both, rqRun 2.4s linear -.6s infinite; }
+    svg.tree-lines .q2 { stroke: #ffd400; animation: rgIn .4s ease .1s both, rqRun 2.4s linear -1.2s infinite; }
+    svg.tree-lines .q3 { stroke: #00c853; animation: rgIn .4s ease .1s both, rqRun 2.4s linear -1.8s infinite; }
+    /* Dừng toàn bộ LED khi đang chuyển cảnh xuống Thông tin chi tiết */
+    html.nd-busy svg.tree-lines .rq, html.nd-busy svg.tree-lines .rg-q { animation-play-state: paused !important; }
+    @media (prefers-reduced-motion: reduce) { svg.tree-lines .q0, svg.tree-lines .q1, svg.tree-lines .q2, svg.tree-lines .q3 { animation: none; } }
+  </style>
   <style id="nd-busy-pause">
     /* Đang chuyển cảnh (chạm thẻ -> mờ -> trượt -> rõ): TẠM DỪNG mọi hiệu ứng LED/đường nối để máy rảnh tay, chuyển cảnh mượt */
     html.nd-busy svg.tree-lines .rg,
@@ -21777,7 +21791,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function nodeOf(id) { return document.querySelector('#familyTreeContainer .tree-node[data-mid="' + String(id) + '"]'); }
   function clear() {
     q('.led-ring, .led-glow').forEach(function (e) { e.remove(); });
-    q('svg.tree-lines .rg').forEach(function (e) { e.remove(); });
+    q('svg.tree-lines .rg, svg.tree-lines .rq').forEach(function (e) { e.remove(); });
     q('.tree-node.sel-main, .tree-node.rel-red, .tree-node.rel-green').forEach(function (n) {
       n.classList.remove('sel-main', 'rel-red', 'rel-green');
     });
@@ -21814,13 +21828,26 @@ document.addEventListener('DOMContentLoaded', function () {
     var sc = kind === 'main' ? (isMobile() ? 1.11 : 1.15) : 1, m = 5;
     var x = left - (w * sc - w) / 2 - m, y = top - (h * sc - h) / 2 - m;
     var W = w * sc + 2 * m, H = h * sc + 2 * m, rx = 14 * sc + m;
-    ['rg-halo', 'rg-dash rg-' + kind].forEach(function (cls) {
+    var classes = kind === 'sib' ? ['rg-halo', 'rg-q q0', 'rg-q q1', 'rg-q q2', 'rg-q q3'] : ['rg-halo', 'rg-dash rg-' + kind];
+    classes.forEach(function (cls) {
       var r = document.createElementNS(SVGNS, 'rect');
       r.setAttribute('class', 'rg ' + cls);
       r.setAttribute('x', x.toFixed(1)); r.setAttribute('y', y.toFixed(1));
       r.setAttribute('width', W.toFixed(1)); r.setAttribute('height', H.toFixed(1));
       r.setAttribute('rx', rx.toFixed(1));
       svg.appendChild(r);
+    });
+  }
+  // Đường dẫn về anh chị em: 4 lớp nét đứt (đỏ, lam, vàng, lục) chồng lệch pha
+  function litSib(pid, sid) {
+    var svg = document.querySelector('#familyTreeContainer svg.tree-lines'); if (!svg) return;
+    svg.querySelectorAll('path.rt[data-p="' + esc(pid) + '"][data-k="' + esc(sid) + '"]').forEach(function (src) {
+      for (var i = 0; i < 4; i++) {
+        var c = document.createElementNS(SVGNS, 'path');
+        c.setAttribute('class', 'rq q' + i);
+        c.setAttribute('d', src.getAttribute('d'));
+        svg.appendChild(c);
+      }
     });
   }
   function apply(id) {
@@ -21845,6 +21872,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var cn = nodeOf(x.id); if (cn) { cn.classList.add('rel-red'); add(cn, 'red'); }
       } else if (hasP && String(xp) === String(pid)) { // anh chị em
         var sn = nodeOf(x.id); if (sn) { sn.classList.add('rel-green'); add(sn, 'sib'); }
+        litSib(pid, x.id);
       }
     });
   }
@@ -21917,19 +21945,23 @@ document.addEventListener('DOMContentLoaded', function () {
     function busy(on) { document.documentElement.classList.toggle('nd-busy', !!on); }
     function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     window.scrollToMemberDetail = function () {
-      if (!mobile()) return;
       var box = document.getElementById('memberDetailBox'); if (!box) return;
       var my = ++seqToken;
+      busy(false);
+      // 0,2s: dừng hiệu ứng LED -> 0,2s nữa: trang trượt xuống Thông tin chi tiết trong 0,5s
       setTimeout(function () {
         if (my !== seqToken) return;
-        var y0 = window.pageYOffset;
-        var y1 = Math.max(0, Math.round(box.getBoundingClientRect().top + y0 - 18));
-        var d = y1 - y0; if (Math.abs(d) < 2) return;
-        var start = y0;
-        if (Math.abs(d) > GLIDE_MAX) { start = y1 - (d > 0 ? GLIDE_MAX : -GLIDE_MAX); _wt.call(window, 0, start); }
-        busy(true);   // tạm dừng LED trong lúc lướt cho nhẹ máy
-        run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, 650, function () { busy(false); }, easeIO);
-      }, 60);
+        busy(true);
+        setTimeout(function () {
+          if (my !== seqToken) return;
+          var y0 = window.pageYOffset;
+          var y1 = Math.max(0, Math.round(box.getBoundingClientRect().top + y0 - 18));
+          var d = y1 - y0; if (Math.abs(d) < 2) return;
+          var start = y0;
+          if (Math.abs(d) > GLIDE_MAX) { start = y1 - (d > 0 ? GLIDE_MAX : -GLIDE_MAX); _wt.call(window, 0, start); }
+          run(function (k) { _wt.call(window, 0, start + (y1 - start) * k); }, 500, null, easeIO);
+        }, 200);
+      }, 200);
     };
   })();
 })();
