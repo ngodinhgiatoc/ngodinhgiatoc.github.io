@@ -4132,27 +4132,24 @@ document.addEventListener('DOMContentLoaded', function () {
     html.nd-busy svg.tree-lines .rq, html.nd-busy svg.tree-lines .rg-q { animation-play-state: paused !important; }
     @media (prefers-reduced-motion: reduce) { svg.tree-lines .q0, svg.tree-lines .q1, svg.tree-lines .q2, svg.tree-lines .q3 { animation: none; } }
   </style>
-  <style id="fx-off-while-moving">
-    /* Đang kéo thả / cuộn / chuyển trang: không vẽ các lớp LED (viền thẻ + đường dẫn) */
-    html.fx-off svg.tree-lines .rg, html.fx-off svg.tree-lines .rq, html.fx-off svg.tree-lines path.rt,
-    html.nd-busy svg.tree-lines .rg, html.nd-busy svg.tree-lines .rq, html.nd-busy svg.tree-lines path.rt,
-    html.fx-off .led-ring, html.fx-off .led-glow, html.nd-busy .led-ring, html.nd-busy .led-glow { visibility: hidden !important; }
-    /* Đang trượt trang: bỏ bóng đổ/bộ lọc của cả sơ đồ lớn, tắt cuộn mượt của CSS (tránh 2 chuyển động chồng nhau) */
-    html.nd-busy, html.fx-off { scroll-behavior: auto !important; }
-    html.nd-busy svg.tree-lines, html.fx-off svg.tree-lines { filter: none !important; }
-    html.nd-busy #memberDetailPanel, html.nd-busy #memberDetailBox { animation: none !important; transition: none !important; }
-  </style>
-  <style id="tree-lite-css">
-    /* === Sơ đồ Gia Phả: khi đang kéo/cuộn/thu phóng -> thẻ thành ô màu phẳng + mờ nhẹ; đứng yên -> vẽ lại dần, xong thì sáng hẳn === */
-    @media screen {
-      #treeZoomCanvas { transition: opacity .35s ease; }
-      #treeViewport.tl-on #treeZoomCanvas { opacity: .55; }
-      #treeViewport.tl-on .tree-node:not(.tl-done) { animation: none !important; transition: none !important; }
-      #treeViewport.tl-on .tree-node:not(.tl-done) .member-node-card {
-        box-shadow: none !important; animation: none !important; transition: none !important; transform: none !important; filter: none !important; }
-      #treeViewport.tl-on .tree-node:not(.tl-done) .member-node-card *,
-      #treeViewport.tl-on .tree-node:not(.tl-done) > *:not(.member-node-card) { visibility: hidden !important; animation: none !important; }
-    }
+  <style id="tree-no-motion">
+    /* Tab Gia Phả: bỏ mọi chuyển động của thẻ/đường nối/khung chi tiết; giữ nguyên màu sắc. LED chạy do khối route-led-fx, ring-dash-slide, fx-v5-led đảm nhiệm */
+    #familyTreeContainer .tree-node,
+    #familyTreeContainer .member-node-card,
+    #familyTreeContainer .member-node-card::before,
+    #familyTreeContainer .member-node-card::after,
+    #familyTreeContainer .head-blink,
+    #familyTreeContainer svg.tree-lines { animation: none !important; transition: none !important; }
+    #familyTreeContainer .tree-node,
+    #familyTreeContainer .tree-node.sel-main,
+    #familyTreeContainer .member-node-card:hover { transform: none !important; }
+    #familyTreeContainer .head-blink { opacity: 1 !important; }
+    #familyTreeContainer svg.tree-lines { filter: none !important; }
+    /* Thẻ chọn từ tìm kiếm / chú giải: viền sáng đứng yên thay cho nhấp nháy */
+    #familyTreeContainer .member-node-card.soft-glow-focus { box-shadow: 0 0 0 4px rgba(232,185,60,.9), 0 0 18px 6px rgba(232,185,60,.45) !important; }
+    #familyTreeContainer .member-node-card.legend-focus-red { box-shadow: 0 0 0 4px rgba(220,38,38,.9), 0 0 14px 4px rgba(220,38,38,.4) !important; }
+    .tree-legend .tl-chip { animation: none !important; }
+    #memberDetailBox, #memberDetailBox.flash-detail, #memberDetailPanel.news-detail-animate { animation: none !important; transition: none !important; }
   </style>
   <style id="nd-busy-pause">
     /* Đang chuyển cảnh (chạm thẻ -> mờ -> trượt -> rõ): TẠM DỪNG mọi hiệu ứng LED/đường nối để máy rảnh tay, chuyển cảnh mượt */
@@ -21847,7 +21844,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!svg || !card) return;
     var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
     var w = card.offsetWidth, h = card.offsetHeight;
-    var sc = kind === 'main' ? (isMobile() ? 1.11 : 1.15) : 1, m = 5;
+    var sc = 1, m = 5;
     var x = left - (w * sc - w) / 2 - m, y = top - (h * sc - h) / 2 - m;
     var W = w * sc + 2 * m, H = h * sc + 2 * m, rx = 14 * sc + m;
     var classes = kind === 'sib' ? ['rg-halo', 'rg-q q0', 'rg-q q1', 'rg-q q2', 'rg-q q3'] : ['rg-halo', 'rg-dash rg-' + kind];
@@ -22030,105 +22027,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (c) new ResizeObserver(schedule).observe(c);
   }
   schedule();
-})();
-</script>
-<script id="tree-lite-js">
-(function () {
-  // === Các thông số có thể chỉnh ===
-  var CFG = {
-    IDLE_MS: 300,      // đứng yên bao lâu thì bắt đầu vẽ lại
-    MOVE_PX: 6,        // ngón tay/chuột di chuyển quá ngưỡng này mới tính là kéo (bấm chọn thẻ không tính)
-    MIN_NODES: 120,    // sơ đồ ít thẻ hơn mức này: không dùng chế độ nhẹ
-    BATCH: 24,         // số thẻ vẽ lại mỗi đợt
-    GAP_MS: 40         // khoảng nghỉ giữa các đợt
-  };
-  var root = document.documentElement, vp = document.getElementById('treeViewport');
-  if (!vp) return;
-  var lite = false, idleT = 0, raf = 0, token = 0, visible = false, doneList = [];
-  var sx = 0, sy = 0, tapDown = false;
-
-  function nodes() { return vp.querySelectorAll('.tree-node'); }
-  function cancelRestore() { token++; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
-
-  function trigger() {
-    cancelRestore();
-    if (!lite || doneList.length) {
-      if (!lite && nodes().length < CFG.MIN_NODES) return;      // sơ đồ nhỏ: giữ nguyên
-      lite = true; vp.classList.add('tl-on'); root.classList.add('fx-off');
-      for (var i = 0; i < doneList.length; i++) doneList[i].classList.remove('tl-done');
-      doneList = [];
-    }
-    clearTimeout(idleT);
-    idleT = setTimeout(onIdle, CFG.IDLE_MS);
-  }
-
-  function onIdle() { if (lite && visible) startRestore(); }
-
-  function finish() {
-    raf = 0; lite = false;
-    vp.classList.remove('tl-on');      // thẻ đã đủ -> khung sáng dần lên
-    root.classList.remove('fx-off');   // bật lại LED
-  }
-
-  function startRestore() {
-    cancelRestore();
-    var my = token, list = Array.prototype.slice.call(nodes());
-    var r = vp.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var items = list.map(function (n) {
-      var b = n.getBoundingClientRect(), c = n.classList;
-      var pri = (c.contains('sel-main') || c.contains('rel-red') || c.contains('rel-green')) ? -1
-        : Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy);
-      return { n: n, d: pri };
-    }).sort(function (a, b) { return a.d - b.d; });
-    var i = 0, last = 0;
-    function step(now) {
-      if (my !== token) return;
-      if (now - last >= CFG.GAP_MS) {
-        last = now;
-        var end = Math.min(items.length, i + CFG.BATCH);
-        for (; i < end; i++) { items[i].n.classList.add('tl-done'); doneList.push(items[i].n); }
-      }
-      if (i < items.length) raf = requestAnimationFrame(step); else finish();
-    }
-    raf = requestAnimationFrame(step);
-  }
-
-  // Chỉ vẽ lại khi sơ đồ đang hiện trên màn hình; ra ngoài màn hình thì chờ
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      visible = es[es.length - 1].isIntersecting;
-      if (!visible) { cancelRestore(); return; }
-      if (lite) { clearTimeout(idleT); idleT = setTimeout(onIdle, CFG.IDLE_MS); }
-    }).observe(vp);
-  } else visible = true;
-
-  // --- Nhận biết thao tác di chuyển ---
-  window.addEventListener('scroll', function () { if (visible) trigger(); }, { passive: true });
-  vp.addEventListener('scroll', trigger, { passive: true });
-  vp.addEventListener('wheel', trigger, { passive: true });
-  vp.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) { sx = t.clientX; sy = t.clientY; } }, { passive: true });
-  vp.addEventListener('touchmove', function (e) {
-    if (e.touches.length > 1) return trigger();
-    var t = e.touches[0]; if (t && Math.hypot(t.clientX - sx, t.clientY - sy) > CFG.MOVE_PX) trigger();
-  }, { passive: true });
-  vp.addEventListener('mousedown', function (e) { if (e.button === 0) { tapDown = true; sx = e.clientX; sy = e.clientY; } });
-  window.addEventListener('mouseup', function () { tapDown = false; });
-  vp.addEventListener('mousemove', function (e) {
-    if (tapDown && e.buttons === 1 && Math.hypot(e.clientX - sx, e.clientY - sy) > CFG.MOVE_PX) trigger();
-  }, { passive: true });
-
-  // --- Thu phóng và vẽ lại sơ đồ ---
-  var _z = window.applyTreeZoom;
-  if (typeof _z === 'function') window.applyTreeZoom = function () { var r = _z.apply(this, arguments); try { trigger(); } catch (e) {} return r; };
-  var _r = window.renderTree;
-  if (typeof _r === 'function') window.renderTree = function () {
-    var r = _r.apply(this, arguments);
-    try { doneList = []; if (lite) { vp.classList.add('tl-on'); } trigger(); } catch (e) {}
-    return r;
-  };
-
-  // In / xuất PDF: luôn đầy đủ chi tiết
-  window.addEventListener('beforeprint', function () { cancelRestore(); clearTimeout(idleT); finish(); });
 })();
 </script>
 </body>
