@@ -4151,6 +4151,29 @@ document.addEventListener('DOMContentLoaded', function () {
     .tree-legend .tl-chip { animation: none !important; }
     #memberDetailBox, #memberDetailBox.flash-detail, #memberDetailPanel.news-detail-animate { animation: none !important; transition: none !important; }
   </style>
+  <style id="view-detail-btn">
+    /* Nút "Xem chi tiết" nổi trên thẻ đang chọn (điện thoại), kiểu kính lỏng không làm nhòe nền, không chuyển động */
+    #viewDetailBtn { position: absolute; display: none; z-index: 60; padding: 9px 16px; border-radius: 9999px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.6); color: #5A1212; font: 700 13px/1 'Be Vietnam Pro', sans-serif; white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255,255,255,.6); -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(255,255,255,.5));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), inset 0 0 12px rgba(255,255,255,.3), 0 8px 20px -6px rgba(60,20,10,.45), 0 1px 3px rgba(0,0,0,.2);
+      transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(var(--k, 1)); }
+    #viewDetailBtn.below { transform-origin: 50% 0; transform: translate(-50%, 0) scale(var(--k, 1)); }
+    @media print { #viewDetailBtn { display: none !important; } }
+  </style>
+  <style id="tree-progressive-css">
+    /* Điện thoại: thẻ ẩn thì mất NGAY (không chuyển tiếp); khi hiện lại thì mờ sang rõ thật chậm */
+    html.tp-m #familyTreeContainer .tree-node:not(.tp-hide) { transition: opacity 2.4s ease !important; }
+    html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 0; transition: none !important; }
+    @media print { html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 1 !important; } }
+  </style>
+  <style id="wave-ball-css">
+    svg.tree-lines .rg-dash.rg-sib { stroke: #1e6bff; }
+    svg.tree-lines .rq-b { fill: none; stroke: #1e6bff; stroke-width: 6; stroke-dasharray: 14 8; stroke-linecap: butt; pointer-events: none;
+      animation: rgIn .4s ease both, rtDash 1.2s linear infinite; }
+    svg.tree-lines circle.wv-ball { fill: #fff; stroke-width: 3.5; animation: none; pointer-events: none; }
+  </style>
   <style id="nd-busy-pause">
     /* Đang chuyển cảnh (chạm thẻ -> mờ -> trượt -> rõ): TẠM DỪNG mọi hiệu ứng LED/đường nối để máy rảnh tay, chuyển cảnh mượt */
     html.nd-busy svg.tree-lines .rg,
@@ -9925,9 +9948,9 @@ document.addEventListener('DOMContentLoaded', function () {
       return { html: svg + cards, width: layout.width, height: layout.height };
     }
 
-    const DEFAULT_TREE_ZOOM = 0.35;
+    const DEFAULT_TREE_ZOOM = 0.4;
     let treeZoom = DEFAULT_TREE_ZOOM;
-    const TREE_ZOOM_MIN = 0.25;
+    const TREE_ZOOM_MIN = 0.4;
     const TREE_ZOOM_MAX = 2.0;
     const TREE_ZOOM_STEP = 0.15;
 
@@ -21809,12 +21832,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function q(sel) { return document.querySelectorAll('#familyTreeContainer ' + sel); }
   function nodeOf(id) { return document.querySelector('#familyTreeContainer .tree-node[data-mid="' + String(id) + '"]'); }
   function clear() {
+    waveTok++;
     q('.led-ring, .led-glow').forEach(function (e) { e.remove(); });
     q('svg.tree-lines .rg, svg.tree-lines .rq').forEach(function (e) { e.remove(); });
     q('.tree-node.sel-main, .tree-node.rel-red, .tree-node.rel-green').forEach(function (n) {
       n.classList.remove('sel-main', 'rel-red', 'rel-green');
     });
-    q('path.rt.rt-on').forEach(function (e) { e.classList.remove('rt-on'); e.style.animationDelay = ''; });
+    q('path.rt.rt-on').forEach(function (e) { e.classList.remove('rt-on'); e.style.animationDelay = ''; e.style.animation = ''; e.style.strokeDasharray = ''; });
   }
   function lit(list) {
     list.forEach(function (e, i) {
@@ -21847,7 +21871,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var sc = 1, m = 5;
     var x = left - (w * sc - w) / 2 - m, y = top - (h * sc - h) / 2 - m;
     var W = w * sc + 2 * m, H = h * sc + 2 * m, rx = 14 * sc + m;
-    var classes = kind === 'sib' ? ['rg-halo', 'rg-q q0', 'rg-q q1', 'rg-q q2', 'rg-q q3'] : ['rg-halo', 'rg-dash rg-' + kind];
+    var classes = ['rg-halo', 'rg-dash rg-' + kind];
     classes.forEach(function (cls) {
       var r = document.createElementNS(SVGNS, 'rect');
       r.setAttribute('class', 'rg ' + cls);
@@ -21861,16 +21885,20 @@ document.addEventListener('DOMContentLoaded', function () {
   function litSib(pid, sid) {
     var svg = document.querySelector('#familyTreeContainer svg.tree-lines'); if (!svg) return;
     svg.querySelectorAll('path.rt[data-p="' + esc(pid) + '"][data-k="' + esc(sid) + '"]').forEach(function (src) {
-      for (var i = 0; i < 4; i++) {
-        var c = document.createElementNS(SVGNS, 'path');
-        c.setAttribute('class', 'rq q' + i);
-        c.setAttribute('d', src.getAttribute('d'));
-        svg.appendChild(c);
-      }
+      var c = document.createElementNS(SVGNS, 'path');
+      c.setAttribute('class', 'rq rq-b');
+      c.setAttribute('d', src.getAttribute('d'));
+      svg.appendChild(c);
     });
   }
-  function apply(id) {
-    clear(); cur = id;
+  // Điện thoại: LED lan dần từ thẻ chọn -> đường & viền anh chị em -> đường & viền cha -> đường & viền các con
+  var waveTok = 0, BUS = /^M[^VHM]+H[^VHM]+$/;
+  function ringOf(ids, cls, kind) {
+    ids.forEach(function (rid) { var n = nodeOf(rid); if (n) { n.classList.add(cls); add(n, kind); } });
+  }
+  function later(tok, ms, fn) { setTimeout(function () { if (tok === waveTok) { try { fn(); } catch (e) {} } }, ms); }
+  function apply(id, instant) {
+    clear(); cur = id; var tok = ++waveTok;
     if (id === null || id === undefined) return;
     var ms; try { ms = state.members; } catch (e) { return; }
     var m = ms.find(function (x) { return String(x.id) === String(id); });
@@ -21878,22 +21906,146 @@ document.addEventListener('DOMContentLoaded', function () {
     var pid = m.parentId, hasP = pid !== null && pid !== undefined && pid !== '';
     var main = nodeOf(m.id);
     if (main) { main.classList.add('sel-main'); add(main, 'main'); }
-    lightRoutes(m, hasP, pid);
-    if (hasP) {
-      var pn = nodeOf(pid);
-      if (pn) { pn.classList.add('rel-red'); add(pn, 'red'); }
-    }
+    var kids = [], sibs = [];
     ms.forEach(function (x) {
       if (String(x.id) === String(m.id)) return;
-      var xp = x.parentId, xHas = xp !== null && xp !== undefined && xp !== '';
-      if (!xHas) return;
-      if (String(xp) === String(m.id)) {            // con
-        var cn = nodeOf(x.id); if (cn) { cn.classList.add('rel-red'); add(cn, 'red'); }
-      } else if (hasP && String(xp) === String(pid)) { // anh chị em
-        var sn = nodeOf(x.id); if (sn) { sn.classList.add('rel-green'); add(sn, 'sib'); }
-        litSib(pid, x.id);
-      }
+      var xp = x.parentId; if (xp === null || xp === undefined || xp === '') return;
+      if (String(xp) === String(m.id)) kids.push(x.id);
+      else if (hasP && String(xp) === String(pid)) sibs.push(x.id);
     });
+    var rt = '#familyTreeContainer svg.tree-lines path.rt';
+    var downR = [].slice.call(document.querySelectorAll(rt + '[data-p="' + esc(m.id) + '"]'));
+    var busR = [], trunkR = [];
+    if (hasP) document.querySelectorAll(rt + '[data-p="' + esc(pid) + '"]').forEach(function (e) {
+      var k = e.getAttribute('data-k');
+      if (k === null) (BUS.test(e.getAttribute('d') || '') ? busR : trunkR).push(e);
+      else if (k === esc(m.id)) busR.push(e);
+    });
+    var groups = [
+      { has: busR.length || sibs.length,
+        routes: function () { lit(busR); sibs.forEach(function (sid) { litSib(pid, sid); }); },
+        rings: function () { ringOf(sibs, 'rel-green', 'sib'); } },
+      { has: hasP && (trunkR.length || nodeOf(pid)),
+        routes: function () { lit(trunkR); },
+        rings: function () { ringOf([pid], 'rel-red', 'red'); } },
+      { has: downR.length || kids.length,
+        routes: function () { lit(downR); },
+        rings: function () { ringOf(kids, 'rel-red', 'red'); } }
+    ];
+    if (instant || !isMobile()) { groups.forEach(function (g) { if (g.has) { g.routes(); g.rings(); } }); return; }
+    flowWave(tok, m, pid, hasP, sibs, kids, busR, trunkR, downR);
+  }
+
+  // === Dòng chảy LED: từ thẻ chọn, nét đứt hiện dần mỗi 0,2 giây một đoạn, cùng lúc lan lên cha và xuống các con, rồi qua thanh ngang tới anh chị em ===
+  var TICK_MS = 55, PERIOD = 22, DASH = 14;      // 14 nét + 8 hở = 22 px mỗi đoạn
+  function pts(d) {
+    var out = [], x = 0, y = 0, re = /([MVH])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g, mm;
+    while ((mm = re.exec(d || ''))) {
+      if (mm[1] === 'M') { x = +mm[2]; y = +mm[3]; } else if (mm[1] === 'V') y = +mm[2]; else x = +mm[2];
+      out.push([x, y]);
+    }
+    return out;
+  }
+  function ptsOf(el) { return el ? pts(el.getAttribute('d')) : []; }
+  // Chỉ hiện các nét đứt nằm trong khoảng cách k đoạn tính từ điểm nguồn Ls dọc theo đường
+  function setReveal(t, k) {
+    var r = PERIOD * k, a = Math.max(0, t.Ls - r), b = Math.min(t.L, t.Ls + r), list = [], cursor = 0;
+    var j0 = Math.floor(a / PERIOD) - 1, j1 = Math.ceil(b / PERIOD) + 1;
+    for (var j = j0; j <= j1; j++) {
+      var p = j * PERIOD, s0 = Math.max(p, a, 0), e0 = Math.min(p + DASH, b, t.L);
+      if (e0 - s0 < 0.5) continue;
+      list.push((s0 - cursor).toFixed(1), (e0 - s0).toFixed(1)); cursor = e0;
+    }
+    // định dạng: [gap, dash, gap, dash...] -> đổi thành [dash, gap, ...] bắt đầu bằng nét 0
+    var out = ['0'];
+    for (var i = 0; i < list.length; i += 2) { out.push(list[i]); out.push(list[i + 1]); }
+    out.push('99999');
+    t.el.style.strokeDasharray = out.join(' ');
+  }
+  function flowWave(tok, m, pid, hasP, sibs, kids, busR, trunkR, downR) {
+    var svg = document.querySelector('#familyTreeContainer svg.tree-lines'); if (!svg) return;
+    var tasks = [];
+    function dist(a, b) { return Math.ceil(Math.abs(a - b) / PERIOD); }
+    // mk: hàm tạo/chọn phần tử; Ls: điểm nguồn (độ dài dọc đường) hoặc 'end'; trả về tick kết thúc
+    function addTask(s, mk, Ls, onDone, Lhint) {
+      var t = { s: s, mk: mk, Ls: Ls, onDone: onDone, el: null, L: 0, n: 1 };
+      tasks.push(t); return t;
+    }
+    function initTask(t) {
+      var el = t.mk(); t.el = el;
+      t.L = el.getTotalLength();
+      if (t.Ls === 'end') t.Ls = t.L;
+      t.n = Math.max(1, Math.ceil(Math.max(t.Ls, t.L - t.Ls) / PERIOD));
+      el.style.animation = 'none';
+      el.style.strokeDasharray = '0 99999';
+    }
+    // Độ dài (số đoạn) cần để tính thời điểm bắt đầu của các nhánh sau
+    function steps(el, Ls) { var L = el.getTotalLength(); if (Ls === 'end') Ls = L; return Math.max(1, Math.ceil(Math.max(Ls, L - Ls) / PERIOD)); }
+    function rt(el) { return function () { el.classList.add('rt-on'); return el; }; }
+    function ring(ids, cls, kind) { return function () { ringOf(ids, cls, kind); }; }
+
+    var ownEl = busR.filter(function (e) { return e.getAttribute('data-k') === esc(m.id); })[0];
+    var ownP = ptsOf(ownEl), A = ownP[0];
+    if (hasP && ownEl && A) {
+      var nOwn = steps(ownEl, 'end');
+      addTask(0, rt(ownEl), 'end');
+      // thanh ngang chung
+      var busEl = busR.filter(function (e) { return !e.hasAttribute('data-k'); })[0];
+      if (busEl) {
+        var bp = ptsOf(busEl);
+        addTask(nOwn, rt(busEl), Math.abs(A[0] - bp[0][0]));
+      }
+      // anh chị em: nước từ thanh ngang chảy xuống từng thẻ, viền xanh lam
+      var sibSrc = [].slice.call(document.querySelectorAll('#familyTreeContainer svg.tree-lines path.rt[data-p="' + esc(pid) + '"]'));
+      sibs.forEach(function (sid) {
+        var src = sibSrc.filter(function (e) { return e.getAttribute('data-k') === esc(sid); })[0]; if (!src) return;
+        var sp = ptsOf(src);
+        addTask(nOwn + dist(sp[0][0], A[0]), function () {
+          var c = document.createElementNS(SVGNS, 'path');
+          c.setAttribute('class', 'rq rq-b'); c.setAttribute('d', src.getAttribute('d')); svg.appendChild(c); return c;
+        }, 0, ring([sid], 'rel-green', 'sib'));
+      });
+      // cha: nước chảy ngược lên theo đường dẫn lên cha
+      var trEl = trunkR[0];
+      if (trEl) {
+        var tp = ptsOf(trEl), tend = tp[tp.length - 1];
+        addTask(nOwn + dist(tend[0], A[0]), rt(trEl), 'end', ring([pid], 'rel-red', 'red'));
+      } else later(tok, nOwn * TICK_MS, ring([pid], 'rel-red', 'red'));
+    }
+    // các con: nước chảy xuống từ đáy thẻ chọn, cùng lúc với nhánh lên cha
+    if (kids.length) {
+      var dTrunk = downR.filter(function (e) { return !e.hasAttribute('data-k') && !BUS.test(e.getAttribute('d') || ''); })[0];
+      var dBus = downR.filter(function (e) { return !e.hasAttribute('data-k') && BUS.test(e.getAttribute('d') || ''); })[0];
+      if (dTrunk) {
+        var dp = ptsOf(dTrunk), dend = dp[dp.length - 1], nT = steps(dTrunk, 0);
+        addTask(0, rt(dTrunk), 0);
+        if (dBus) { var bp2 = ptsOf(dBus); addTask(nT, rt(dBus), Math.abs(dend[0] - bp2[0][0])); }
+        kids.forEach(function (cid) {
+          var kd = downR.filter(function (e) { return e.getAttribute('data-k') === esc(cid); })[0]; if (!kd) return;
+          var kp = ptsOf(kd);
+          addTask(nT + dist(kp[0][0], dend[0]), rt(kd), 0, ring([cid], 'rel-red', 'red'));
+        });
+      }
+    }
+    if (!tasks.length) { lit(busR); lit(trunkR); lit(downR); ringOf(sibs, 'rel-green', 'sib'); sibs.forEach(function (sid) { litSib(pid, sid); }); ringOf(hasP ? [pid] : [], 'rel-red', 'red'); ringOf(kids, 'rel-red', 'red'); return; }
+    var tick = 0;
+    (function step() {
+      if (tok !== waveTok) return;
+      var more = false;
+      tasks.forEach(function (t) {
+        if (t.s > tick) { more = true; return; }
+        if (!t.el) initTask(t);
+        var k = tick - t.s + 1;
+        if (k < t.n) { setReveal(t, k); more = true; }
+        else if (k === t.n) {
+          t.el.style.strokeDasharray = '';                          // trở về nét đứt chuẩn và chạy
+          t.el.style.animation = 'rtDash 1.2s linear infinite';
+          if (t.onDone) { try { t.onDone(); } catch (e) {} }
+        }
+      });
+      tick++;
+      if (more) setTimeout(step, TICK_MS);
+    })();
   }
   var _show = window.showMemberDetail;
   if (typeof _show === 'function') {
@@ -21907,7 +22059,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (typeof _render === 'function') {
     window.renderTree = function () {
       var r = _render.apply(this, arguments);
-      try { if (cur !== null) apply(cur); } catch (e) {}
+      try { if (cur !== null) apply(cur, true); } catch (e) {}
       return r;
     };
   }
@@ -21963,24 +22115,82 @@ document.addEventListener('DOMContentLoaded', function () {
     var seqToken = 0, GLIDE_MAX = 1100;
     function busy(on) { document.documentElement.classList.toggle('nd-busy', !!on); }
     function easeIO(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-    window.scrollToMemberDetail = function () {
+    // === ĐIỆN THOẠI: bấm thẻ -> chỉ chọn thẻ + nổi nút "Xem chi tiết" trên thẻ; kéo/cuộn/thu phóng -> nút ẩn ===
+    var detailBtn = null;
+    function getBtn() {
+      if (detailBtn) return detailBtn;
+      detailBtn = document.createElement('button');
+      detailBtn.type = 'button'; detailBtn.id = 'viewDetailBtn'; detailBtn.className = 'no-print';
+      detailBtn.innerHTML = 'Xem chi tiết <span aria-hidden="true">↓</span>';
+      detailBtn.addEventListener('click', function (e) { e.stopPropagation(); goDetail(); });
+      ['mousedown', 'touchstart'].forEach(function (ev) { detailBtn.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+      return detailBtn;
+    }
+    function hideBtn() { if (detailBtn) detailBtn.style.display = 'none'; }
+    function showBtn() {
+      if (!mobile() || cur === null || cur === undefined) return;
+      var node = nodeOf(cur), cont = document.getElementById('familyTreeContainer'); if (!node || !cont) return;
+      var card = node.querySelector('.member-node-card'); if (!card) return;
+      var b = getBtn(); cont.appendChild(b);
+      var z = (typeof treeZoom === 'number' && treeZoom > 0) ? treeZoom : 1, k = 1 / z;
+      var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+      var w = card.offsetWidth, h = card.offsetHeight, gap = 10 * k, cx = left + w / 2;
+      b.style.display = 'block'; b.classList.remove('below'); b.style.setProperty('--k', k);
+      b.style.left = cx + 'px'; b.style.top = (top - gap) + 'px';
+      var vr = vp.getBoundingClientRect(), r = b.getBoundingClientRect();
+      if (r.top < vr.top + 4) { b.classList.add('below'); b.style.top = (top + h + gap) + 'px'; r = b.getBoundingClientRect(); }
+      var dx = 0;
+      if (r.left < vr.left + 6) dx = vr.left + 6 - r.left; else if (r.right > vr.right - 6) dx = vr.right - 6 - r.right;
+      if (dx) b.style.left = (cx + dx * k) + 'px';
+    }
+    var tx = 0, ty = 0;
+    window.addEventListener('scroll', hideBtn, { passive: true });
+    vp.addEventListener('scroll', hideBtn, { passive: true });
+    vp.addEventListener('wheel', hideBtn, { passive: true });
+    vp.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) { tx = t.clientX; ty = t.clientY; } if (e.touches.length > 1) hideBtn(); }, { passive: true });
+    vp.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) return hideBtn();
+      var t = e.touches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 6) hideBtn();
+    }, { passive: true });
+    vp.addEventListener('mousemove', function (e) { if (e.buttons === 1) hideBtn(); }, { passive: true });
+    vp.addEventListener('click', function (e) { if (!e.target.closest('.tree-node') && !e.target.closest('#viewDetailBtn')) hideBtn(); });
+    var _zoom = window.applyTreeZoom;
+    if (typeof _zoom === 'function') window.applyTreeZoom = function () { hideBtn(); return _zoom.apply(this, arguments); };
+
+    // Trượt bằng cuộn mượt NATIVE của trình duyệt (chạy trên luồng compositor như khi vuốt tay), không tự cuộn từng khung hình bằng JS nữa
+    function slideTo(y1, done) {
+      var d = y1 - window.pageYOffset;
+      if (Math.abs(d) < 2) { if (done) done(); return; }
+      _wt.call(window, { left: 0, top: y1, behavior: 'smooth' });
+      if (!done) return;
+      var last = window.pageYOffset, same = 0, moved = false, t0 = performance.now();
+      (function chk(now) {
+        var y = window.pageYOffset;
+        if (Math.abs(y - y1) < 2 || now - t0 > 2500) { done(); return; }
+        if (y !== last) { moved = true; same = 0; last = y; }
+        else if ((moved || now - t0 > 400) && ++same > 6) { done(); return; }
+        requestAnimationFrame(chk);
+      })(t0);
+    }
+    // Bấm thẻ: chỉ hiện nút (không trượt). Máy tính: không làm gì
+    window.scrollToMemberDetail = function () { showBtn(); };
+    // Bấm "Xem chi tiết": dừng LED rồi trượt nhẹ xuống khung chi tiết trong 0,5 giây
+    function goDetail() {
       var box = document.getElementById('memberDetailBox'); if (!box) return;
+      hideBtn(); busy(true); waveTok++; q('.wv-ball').forEach(function (e) { e.remove(); });
       var my = ++seqToken;
-      busy(false);
-      // 0,2s: dừng hiệu ứng LED -> 0,2s nữa: trang trượt xuống Thông tin chi tiết trong 0,5s
-      setTimeout(function () {
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
         if (my !== seqToken) return;
-        busy(true);
-        setTimeout(function () {
-          if (my !== seqToken) return;
-          var y0 = window.pageYOffset;
-          var y1 = Math.max(0, Math.round(box.getBoundingClientRect().top + y0 - 18));
-          var d = y1 - y0; if (Math.abs(d) < 2) { busy(false); return; }
-          var start = y0;
-          if (Math.abs(d) > GLIDE_MAX) { start = y1 - (d > 0 ? GLIDE_MAX : -GLIDE_MAX); _wt.call(window, { left: 0, top: start, behavior: 'instant' }); }
-          run(function (k) { _wt.call(window, { left: 0, top: start + (y1 - start) * k, behavior: 'instant' }); }, 500, function () { busy(false); }, easeIO);
-        }, 200);
-      }, 200);
+        slideTo(Math.max(0, Math.round(box.getBoundingClientRect().top + window.pageYOffset - 18)));
+      }); });
+    }
+    // Bấm "Về sơ đồ": đưa đúng thẻ đang chọn vào giữa khung rồi trượt lên sơ đồ, xong thì LED chạy lại
+    window.scrollBackToTree = function () {
+      var node = (cur !== null && cur !== undefined) ? nodeOf(cur) : null;
+      if (node && typeof window.centerTreeOnNode === 'function') window.centerTreeOnNode(node);
+      var t = document.getElementById('treeViewport'); if (!t) return;
+      var my = ++seqToken;
+      slideTo(Math.max(0, Math.round(t.getBoundingClientRect().top + window.pageYOffset - 12)), function () { if (my !== seqToken) return; busy(false); if (cur !== null && cur !== undefined) apply(cur); });
     };
   })();
 })();
@@ -22027,6 +22237,135 @@ document.addEventListener('DOMContentLoaded', function () {
     if (c) new ResizeObserver(schedule).observe(c);
   }
   schedule();
+})();
+</script>
+<script id="tree-progressive-js">
+(function () {
+  // Điện thoại: thẻ chỉ được vẽ khi lọt vào khung nhìn, hiện dần từ mờ sang rõ, lan từ giữa khung ra ngoài như viên bi lăn
+  var CFG = {
+    BATCH: 3,           // số thẻ hiện mỗi nhịp (tự tăng nếu có quá nhiều thẻ để tổng thời gian không quá ~2,5 giây)
+    GAP_MS: 150,        // khoảng cách giữa các nhịp: lớn hơn = chậm hơn
+    MAX_TICKS: 40,
+    MOVE_SCAN_MS: 160,  // khi đang trượt, cứ mỗi chừng này kiểm tra thẻ mới lọt vào khung
+    IDLE_MS: 450,       // đứng yên chừng này thì dọn các thẻ ở xa (để lần sau vào lại sẽ hiện dần)
+    ZOOM_IDLE_MS: 220,
+    KEEP_NEAR: 8
+  };
+  var root = document.documentElement, vp = document.getElementById('treeViewport');
+  if (!vp) return;
+  var mq = window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)');
+  function mob() { return mq.matches; }
+  function sync() { root.classList.toggle('tp-m', mob()); }
+  sync(); if (mq.addEventListener) mq.addEventListener('change', sync);
+  var queue = [], timer = 0, scanT = 0, idleT = 0, visible = false, needScan = false, zoomBurst = false, tx = 0, ty = 0;
+
+  function isRel(n) { var c = n.classList; return c.contains('sel-main') || c.contains('rel-red') || c.contains('rel-green'); }
+  function busyNow() { return root.classList.contains('nd-busy'); }
+  function viewRect(pad) {
+    var r = vp.getBoundingClientRect();
+    var l = Math.max(r.left, 0) - pad, t = Math.max(r.top, 0) - pad, rr = Math.min(r.right, window.innerWidth) + pad, b = Math.min(r.bottom, window.innerHeight) + pad;
+    return (rr > l && b > t) ? { l: l, t: t, r: rr, b: b } : null;
+  }
+  function stop() { clearTimeout(timer); timer = 0; queue = []; }
+
+  function pump() {
+    timer = setTimeout(function () {
+      timer = 0;
+      if (!queue.length) return;
+      if (busyNow()) { queue = []; return; }
+      var per = Math.max(CFG.BATCH, Math.ceil(queue.length / CFG.MAX_TICKS));
+      queue.splice(0, per).forEach(function (n) { n.classList.remove('tp-hide'); });
+      if (queue.length) pump();
+    }, CFG.GAP_MS);
+  }
+  // Tìm các thẻ đang ẩn mà nằm trong khung nhìn, xếp từ giữa khung ra ngoài, rồi cho hiện dần
+  function scan() {
+    if (!mob() || busyNow()) return;
+    if (!visible) { needScan = true; return; }
+    var v = viewRect(30); if (!v) return;
+    var cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2, list = [];
+    vp.querySelectorAll('.tree-node.tp-hide').forEach(function (n) {
+      var b = n.getBoundingClientRect();
+      if (b.right < v.l || b.left > v.r || b.bottom < v.t || b.top > v.b) return;
+      list.push({ n: n, d: isRel(n) ? -1 : Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) });
+    });
+    list.sort(function (a, b) { return a.d - b.d; });
+    queue = list.map(function (x) { return x.n; });
+    if (queue.length && !timer) pump();
+  }
+  // Thẻ ở xa khung nhìn hơn một màn hình thì ẩn lại, để khi kéo tới sẽ hiện dần
+  function hideFar() {
+    if (!mob() || busyNow() || !visible) return;
+    var pad = Math.max(vp.clientWidth, vp.clientHeight), v = viewRect(pad); if (!v) return;
+    vp.querySelectorAll('.tree-node:not(.tp-hide)').forEach(function (n) {
+      if (isRel(n)) return;
+      var b = n.getBoundingClientRect();
+      if (b.right < v.l || b.left > v.r || b.bottom < v.t || b.top > v.b) n.classList.add('tp-hide');
+    });
+  }
+  function onMove() {
+    if (!mob()) return;
+    if (!scanT) scanT = setTimeout(function () { scanT = 0; scan(); }, CFG.MOVE_SCAN_MS);
+    clearTimeout(idleT);
+    idleT = setTimeout(function () { scan(); hideFar(); }, CFG.IDLE_MS);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[es.length - 1].isIntersecting;
+      if (visible && needScan) { needScan = false; scan(); } else if (!visible) stop();
+    }).observe(vp);
+  } else visible = true;
+
+  window.addEventListener('scroll', onMove, { passive: true });
+  vp.addEventListener('scroll', onMove, { passive: true });
+  vp.addEventListener('wheel', onMove, { passive: true });
+  vp.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) { tx = t.clientX; ty = t.clientY; } }, { passive: true });
+  vp.addEventListener('touchmove', function (e) {
+    if (e.touches.length > 1) return onMove();
+    var t = e.touches[0]; if (t && Math.hypot(t.clientX - tx, t.clientY - ty) > 6) onMove();
+  }, { passive: true });
+
+  // Vẽ sơ đồ: mọi thẻ ẩn rồi hiện dần những thẻ trong khung nhìn
+  var _r = window.renderTree;
+  if (typeof _r === 'function') window.renderTree = function () {
+    var res = _r.apply(this, arguments);
+    try {
+      if (mob()) {
+        stop();
+        vp.querySelectorAll('.tree-node').forEach(function (n) { if (!isRel(n)) n.classList.add('tp-hide'); });
+        needScan = true; requestAnimationFrame(function () { if (visible) { needScan = false; scan(); } });
+      }
+    } catch (e) {}
+    return res;
+  };
+  // Thu phóng (vào hoặc ra): thẻ ở xa tâm ẩn đi, khi dừng tay thì các thẻ trong khung hiện dần từ giữa ra
+  var _z = window.applyTreeZoom;
+  if (typeof _z === 'function') window.applyTreeZoom = function () {
+    var res = _z.apply(this, arguments);
+    try {
+      if (mob()) {
+        stop();
+        if (!zoomBurst) {
+          zoomBurst = true;
+          var v = viewRect(0);
+          if (v) {
+            var cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2, items = [];
+            vp.querySelectorAll('.tree-node:not(.tp-hide)').forEach(function (n) {
+              if (isRel(n)) return;
+              var b = n.getBoundingClientRect();
+              items.push({ n: n, d: Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy) });
+            });
+            items.sort(function (a, b) { return a.d - b.d; });
+            for (var i = CFG.KEEP_NEAR; i < items.length; i++) items[i].n.classList.add('tp-hide');
+          }
+        }
+        clearTimeout(idleT);
+        idleT = setTimeout(function () { zoomBurst = false; scan(); hideFar(); }, CFG.ZOOM_IDLE_MS);
+      }
+    } catch (e) {}
+    return res;
+  };
 })();
 </script>
 </body>
