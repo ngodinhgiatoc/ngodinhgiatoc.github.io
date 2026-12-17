@@ -1009,6 +1009,7 @@
     .hb-tip::before{content:"";position:absolute;top:-.36rem;right:1.1rem;width:.6rem;height:.6rem;background:#FFFDF9;border-left:1.5px solid #C59B27;border-top:1.5px solid #C59B27;transform:rotate(45deg)}
     .hb-tip b{color:#8B1E1E;font-size:.8rem}
     .hb-tip .hb-tl{display:flex;align-items:center;gap:.4rem;margin-top:.2rem}
+    .hb-tip:empty{display:none} /* không có tin chờ duyệt thì không hiện khung trống */
     .hb-tip.hb-click{cursor:pointer}
     #btnProfileAvatar:hover .hb-tip.hb-click,#btnProfileAvatar:focus-visible .hb-tip.hb-click,.hb-tip.show.hb-click{pointer-events:auto}
     .hb-tip .hb-sep{height:1px;background:#FDE68A;margin:.4rem 0 .25rem}
