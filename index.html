@@ -3966,6 +3966,16 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     }
   </style>
+<style id="news-filter-align">
+  #newsFilterBar .news-search-box{flex:1 1 200px;min-width:200px}
+  @media (max-width:767px){
+    /* 4 cột: 6 nút + ô tìm kiếm chiếm 2 cột cuối */
+    #newsFilterBar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    #newsFilterBar .news-filter-btn{width:100%;height:100%;padding-left:2px;padding-right:2px}
+    #newsFilterBar .news-search-box{grid-column:span 2;min-width:0;align-self:center}
+    #newsFilterBar #newsSearchInput{height:40px;padding-left:8px;padding-right:4px}
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
@@ -4157,17 +4167,17 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
 
       <!-- Thanh lọc chuyên mục & tìm kiếm nhanh -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="chip-scroll flex flex-wrap items-center gap-2">
+      <div class="flex flex-col items-center gap-3">
+        <div id="newsFilterBar" class="flex flex-wrap justify-start items-center gap-2 w-full">
           <button type="button" onclick="filterNews('all')" data-filter="all" class="news-filter-btn bg-[#8B1E1E] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shadow-sm">📚 Tất cả tin</button>
           <button type="button" onclick="filterNews('Bản tin chung')" data-filter="Bản tin chung" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">📰 Bản tin chung</button>
 		  <button type="button" onclick="filterNews('Họp họ')" data-filter="Họp họ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏛️ Họp họ</button>
           <button type="button" onclick="filterNews('Mừng thọ')" data-filter="Mừng thọ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🍑 Mừng thọ</button>
           <button type="button" onclick="filterNews('Tin vui đỗ đạt')" data-filter="Tin vui đỗ đạt" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🎓 Tin vui đỗ đạt</button>
           <button type="button" onclick="filterNews('Hiếu hỉ')" data-filter="Hiếu hỉ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏮 Hiếu hỉ</button>
-        </div>
-        <div class="relative w-full md:w-64">
+        <div class="news-search-box relative">
           <input id="newsSearchInput" type="text" oninput="renderNews()" placeholder="🔍 Tìm tiêu đề bản tin..." class="w-full bg-[#FFFDF9] border border-amber-300 focus:border-[#8B1E1E] focus:outline-none rounded-full px-3.5 py-1.5 text-xs text-stone-700 shadow-xs">
+        </div>
         </div>
       </div>
 
