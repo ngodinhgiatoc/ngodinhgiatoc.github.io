@@ -9454,6 +9454,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
+    function getWifeLineText(w) {
+      const isConcubine = /lẽ|trắc|thứ|kế/i.test(w.role || '');
+      return (isConcubine ? 'Vợ lẽ: ' : 'Phu nhân: ') + w.name;
+    }
+
+    // Thẻ cao thêm theo số dòng tên vợ (thẻ chuẩn đã chừa sẵn 1 dòng)
+    function getTreeCardHeight(m) {
+      const lines = getMemberWives(m).reduce((n, w) => n + Math.ceil(getWifeLineText(w).length / 28), 0);
+      return TREE_CARD_H + Math.max(0, lines - 1) * 12;
+    }
+
     function renderMemberTreeCardContent(m, badgeLabel, eldestInfo = null, meta = null) {
       const bIdx = meta && meta.branch >= 1 && meta.branch <= 4 ? meta.branch : 1;
       const isFemale = m.gender === 'Nữ';
@@ -9464,14 +9475,9 @@ document.addEventListener('DOMContentLoaded', function () {
       const genTextColor = darkBgMale ? 'text-amber-100' : (isFemale ? 'text-rose-900' : 'text-[#8B1E1E]');
 
       const wives = getMemberWives(m);
+      // Hiện đủ tất cả các bà, mỗi bà một dòng (tên dài tự xuống dòng)
       const wivesLines = wives.length
-        ? (() => {
-            const w = wives[0];
-            const isConcubine = /lẽ|trắc|thứ|kế/i.test(w.role || '');
-            const tag = isConcubine ? 'Vợ lẽ: ' : 'Phu nhân: ';
-            const extraWives = wives.length > 1 ? ` (+${wives.length - 1})` : '';
-            return `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(wives.map(x => x.name).join(' • '))}">${tag}${escapeXml(w.name)}${extraWives}</div>`;
-          })()
+        ? `<div class="w-full shrink-0">${wives.map(w => `<div class="text-[9.5px] ${subTextCls} italic leading-tight break-words">${escapeXml(getWifeLineText(w))}</div>`).join('')}</div>`
         : (m.spouse ? `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(m.spouse)}">+ ${escapeXml(m.spouse)}</div>` : '');
 
       const motherLine = m.motherName
@@ -9706,7 +9712,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function buildTreeLayoutHtml(rootMembers, search, genFilter, eldestLookup, rootBadgeSuffix = '') {
-      const layout = computeTreeLayout(rootMembers, getSortedChildren);
+      const layout = computeTreeLayout(rootMembers, getSortedChildren, { heightOf: getTreeCardHeight });
       const metaMap = buildGenealogyMetaMap();
       const cards = layout.nodes.map(({ m, cx, top, level, h: cardH }) => {
         const matchSearch = !search || vnNorm(m.name).includes(vnNorm(search));
