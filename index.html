@@ -9507,9 +9507,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     // Chiều cao vừa khít nội dung thẻ: phần cố định + số dòng tên + số dòng vợ
     function getTreeCardHeight(m, hasBanner) {
-      const wifeLines = getMemberWives(m).reduce((n, w, i) => n + Math.ceil(getWifeLineText(w, i).length / 30), 0);
+      // mỗi bà tối đa 2 dòng (CSS line-clamp: 2) nên không đếm quá 2
+      const wifeLines = getMemberWives(m).reduce((n, w, i) => n + Math.min(2, Math.ceil(getWifeLineText(w, i).length / 30)), 0)
+        + (!getMemberWives(m).length && m.spouse ? 1 : 0);
       const nameLines = String(m.name || '').length > 22 ? 2 : 1;
-      return 100 + nameLines * 14 + wifeLines * 12 + (m.motherName ? 13 : 0) + (hasBanner ? 17 : 0);
+      return 86 + nameLines * 14 + wifeLines * 12 + (m.motherName ? 12 : 0) + (hasBanner ? 18 : 0);
     }
 
     function renderMemberTreeCardContent(m, badgeLabel, eldestInfo = null, meta = null) {
@@ -9781,7 +9783,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     window.addEventListener('beforeprint', ndFillAll);
 
     function buildTreeLayoutHtml(rootMembers, search, genFilter, eldestLookup, rootBadgeSuffix = '') {
-      const layout = computeTreeLayout(rootMembers, getSortedChildren, { H: 130, heightOf: () => TREE_CARD_H });
+      // Chiều cao thẻ = vừa khít thẻ DÀI NHẤT trong phả đồ đang hiển thị (không còn cố định 230px)
+      let cardMaxH = 0;
+      {
+        const seen = new Set(), stack = rootMembers.slice();
+        while (stack.length) {
+          const mm = stack.pop();
+          if (!mm || seen.has(String(mm.id))) continue;
+          seen.add(String(mm.id));
+          cardMaxH = Math.max(cardMaxH, getTreeCardHeight(mm, !!eldestLookup.get(String(mm.id))));
+          getSortedChildren(mm.id).forEach(k => stack.push(k));
+        }
+      }
+      const TREE_FIT_H = Math.max(120, Math.min(TREE_CARD_H, Math.ceil(cardMaxH) + 2));
+      const layout = computeTreeLayout(rootMembers, getSortedChildren, { H: TREE_FIT_H, heightOf: () => TREE_FIT_H });
       const metaMap = buildGenealogyMetaMap();
       const cards = layout.nodes.map(({ m, cx, top, level, h: cardH }, ndIdx) => {
         const matchSearch = !search || vnNorm(m.name).includes(vnNorm(search));
@@ -14343,6 +14358,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         fundClaims = list;
         const items = Object.values(list).sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0));
         if (!items.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+        const claimsSig = JSON.stringify(items);
+        if (box.dataset.sig === claimsSig && !box.classList.contains('hidden')) return;
+        box.dataset.sig = claimsSig;
         box.classList.remove('hidden');
         box.innerHTML = `<div class="fc-panel"><div class="fc-title">📨 Yêu cầu chờ xác nhận (${items.length})</div>
           <div class="fc-hint">Người nộp báo đã chuyển nhưng hệ thống chưa nhận tín hiệu ngân hàng. <b>Hãy đối chiếu mã giao dịch &amp; số tiền trong sao kê MB Bank</b> — chỉ xác nhận khi thấy tiền đã vào tài khoản. Không dựa vào ảnh chụp màn hình.</div>
@@ -14436,13 +14454,18 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return;
       }
       const prevSig = getFundSnapshotSig(state.funds);
+      // Khi được gọi do sự kiện tiền về (highlightNew=true) chỉ nạp sổ quỹ + đợt thu; STK và loại quỹ để lần nạp định kỳ 30 giây lo
+      const lightMode = highlightNew === true && fundDbOnline;
+      const prevFullSig = lightMode || fundDbOnline ? JSON.stringify([state.funds, state.collectionCampaigns]) : '';
+      const prevCatSig = lightMode ? '' : JSON.stringify(typeof FUND_CATEGORIES !== 'undefined' ? FUND_CATEGORIES : []);
+      const wasOnline = fundDbOnline;
       try {
         const [, portalFundRes, rootFundRes, campRes] = await Promise.all([
-          loadFundCategoriesFromFirebase(),
+          lightMode ? Promise.resolve(true) : loadFundCategoriesFromFirebase(),
           fetchFirebaseNode('ngodinh_portal/funds'),
           fetchFirebaseNode('funds'),
           fetchFirebaseNode('ngodinh_portal/collectionCampaigns'),
-          loadBankConfigFromFirebase().catch(() => {})
+          lightMode ? Promise.resolve() : loadBankConfigFromFirebase().catch(() => {})
         ]);
         if (portalFundRes.ok || rootFundRes.ok || campRes.ok) {
           const portalFundsRaw = toArrayRecords(portalFundRes.data);
@@ -14464,8 +14487,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           }
           fundDbOnline = true;
           const newSig = getFundSnapshotSig(state.funds);
-          persistPortalCache();
           dbLazyLoaded.funds = true;
+          // Dữ liệu y hệt lần trước → không ghi cache, không vẽ lại bảng (tránh giật)
+          const nothingChanged = wasOnline && prevFullSig === JSON.stringify([state.funds, state.collectionCampaigns])
+            && (lightMode || prevCatSig === JSON.stringify(typeof FUND_CATEGORIES !== 'undefined' ? FUND_CATEGORIES : []));
+          if (nothingChanged) return;
+          persistPortalCache();
           if (typeof renderFund === 'function') {
             renderFund();
             if (highlightNew && newSig !== prevSig) {
@@ -14489,10 +14516,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     async function checkFundPaymentSeqUpdate() {
       if (!fbConfig || !fbConfig.dbUrl) return;
       try {
-        const [seq1, seq2] = await Promise.all([
-          fetchFirebaseNode('ngodinh_portal/fundPaymentSeq'),
-          fetchFirebaseNode('fundPaymentSeq')
-        ]);
+        const seq1 = await fetchFirebaseNode('ngodinh_portal/fundPaymentSeq');
+        const seq2 = (seq1.ok && seq1.data !== null) ? { ok: false, data: null } : await fetchFirebaseNode('fundPaymentSeq');
         const val = (seq1.ok && seq1.data !== null) ? seq1.data : ((seq2.ok && seq2.data !== null) ? seq2.data : null);
         if (val === null) return;
         const seqStr = typeof val === 'object' ? JSON.stringify(val) : String(val);
