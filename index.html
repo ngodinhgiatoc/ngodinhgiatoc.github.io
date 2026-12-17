@@ -3979,6 +3979,10 @@ document.addEventListener('DOMContentLoaded', function () {
     #newsFilterBar .news-filter-btn{width:auto;flex:0 0 auto;white-space:nowrap;padding-left:14px;padding-right:14px}
     #newsFilterBar .news-search-box{flex:1 1 0;min-width:180px;margin-top:0}
   }
+  #newsFilterBar .news-filter-btn{transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+  #tab-news.instant-reveal .reveal-on-scroll,
+  #tab-news.instant-reveal .reveal-img-blur,
+  #tab-news.instant-reveal .news-detail-animate{opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -8498,10 +8502,12 @@ document.addEventListener('DOMContentLoaded', function () {
           ? 'news-filter-btn bg-[#8B1E1E] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shadow-sm'
           : 'news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer';
       });
+      document.getElementById('tab-news').classList.add('instant-reveal'); // lọc tin: hiện ngay, không chớp
       renderNews();
     }
 
     function selectNews(id, scrollIntoDetail = false) {
+      document.getElementById('tab-news').classList.remove('instant-reveal');
       selectedNewsId = id;
       renderNews();
       if (scrollIntoDetail && window.innerWidth < 1024) {
