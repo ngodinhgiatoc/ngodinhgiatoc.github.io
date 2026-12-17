@@ -3531,9 +3531,8 @@ document.addEventListener('DOMContentLoaded', function () {
     display: none !important;
     animation: none !important;
   }
-  html.low-end-device header h1.red-gold-metallic-title,
-  html.low-end-device header .font-serif-vn,
-  html.low-end-device header h1 {
+  html.low-end-device header .font-serif-vn:not(.red-gold-metallic-title),
+  html.low-end-device header h1:not(.red-gold-metallic-title) {
     animation: none !important;
     background-position: 25% 50% !important;
     filter: none !important;
@@ -3962,9 +3961,10 @@ document.addEventListener('DOMContentLoaded', function () {
       margin: 0 !important;
       padding: 0 !important;
       line-height: 1.25 !important;
-      white-space: nowrap !important;
+      white-space: nowrap !important;   /* luôn 1 dòng */
       width: max-content !important;
       max-width: none !important;
+      text-align: left !important;
       pointer-events: none !important;
     }
     /* Cụm nút Đăng nhập / Tài khoản bên phải: căn giữa hoặc sát đáy gọn gàng, nhường chiều ngang phía trên */
@@ -4009,12 +4009,12 @@ document.addEventListener('DOMContentLoaded', function () {
 </style>
 <style id="header-flags">
 header.royal-header-bg .hdr-title-row { display:flex; align-items:center; gap:4px; min-width:0; }
-header.royal-header-bg .vflag { display:inline-flex; flex:none; height:14px; width:21px; margin-left:2px; border-left:2px solid #FDE68A; }
-header.royal-header-bg .vflag-than { width:19px; height:19px; margin-right:2px; }
+header.royal-header-bg .vflag { display:inline-flex; flex:none; height:12px; width:18px; margin-left:2px; border-left:2px solid #FDE68A; }
+header.royal-header-bg .vflag-than { width:18px; height:12px; margin-right:0; }
 header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; background-size:800% 100%; background-position:calc(var(--k) * 100% / 7) 0; animation:vflagWave 1.4s ease-in-out infinite !important; animation-delay:calc(var(--k) * -.16s) !important; }
 @keyframes vflagWave { 0%,100% { transform:translateY(calc(var(--k) * -.3px)); } 50% { transform:translateY(calc(var(--k) * .3px)); } }
-@media (min-width:640px) { header.royal-header-bg .hdr-title-row { gap:8px; } header.royal-header-bg .vflag { width:36px; height:24px; } header.royal-header-bg .vflag-than { width:30px; height:30px; margin-right:6px; } }
-.vflag-than i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23C8102E%27%20d%3D%27M2%202L4%200L6%202L8%200L10%202L12%200L14%202L16%200L18%202L20%200L22%202L24%204L22%206L24%208L22%2010L24%2012L22%2014L24%2016L22%2018L24%2020L22%2022L20%2024L18%2022L16%2024L14%2022L12%2024L10%2022L8%2024L6%2022L4%2024L2%2022Z%27/%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2720%27%20height%3D%2720%27%20fill%3D%27%231F4FB5%27/%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%2716%27%20height%3D%2716%27%20fill%3D%27%231E8A3C%27/%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20width%3D%2712%27%20height%3D%2712%27%20fill%3D%27%23FFFFFF%27/%3E%3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%278%27%20height%3D%278%27%20fill%3D%27%23F6C500%27/%3E%3Crect%20x%3D%2710%27%20y%3D%2710%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23C8102E%27/%3E%3C/svg%3E"); }
+@media (min-width:640px) { header.royal-header-bg .hdr-title-row { gap:8px; } header.royal-header-bg .vflag, header.royal-header-bg .vflag-than { width:27px; height:18px; margin-right:0; } }
+.vflag-than i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27gold%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23FFE9A0%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23F5C542%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23C98A12%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%27url%28%23gold%29%27%20d%3D%27M2%202L4%200L6%202L8%200L10%202L12%200L14%202L16%200L18%202L20%200L22%202L24%204L22%206L24%208L22%2010L24%2012L22%2014L24%2016L22%2018L24%2020L22%2022L20%2024L18%2022L16%2024L14%2022L12%2024L10%2022L8%2024L6%2022L4%2024L2%2022Z%27/%3E%3Crect%20x%3D%273.6%27%20y%3D%273.6%27%20width%3D%2716.8%27%20height%3D%2716.8%27%20fill%3D%27%231F4FB5%27/%3E%3Crect%20x%3D%275.4%27%20y%3D%275.4%27%20width%3D%2713.2%27%20height%3D%2713.2%27%20fill%3D%27%231E8A3C%27/%3E%3Crect%20x%3D%277.1%27%20y%3D%277.1%27%20width%3D%279.8%27%20height%3D%279.8%27%20fill%3D%27%23FFFFFF%27/%3E%3Crect%20x%3D%278.8%27%20y%3D%278.8%27%20width%3D%276.4%27%20height%3D%276.4%27%20fill%3D%27%23F6C500%27/%3E%3Crect%20x%3D%2710.5%27%20y%3D%2710.5%27%20width%3D%273%27%20height%3D%273%27%20fill%3D%27%23C8102E%27/%3E%3C/svg%3E"); }
 .vflag-vn i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M15%204l1.35%204.15h4.36l-3.53%202.56%201.35%204.14L15%2012.29l-3.53%202.56%201.35-4.14-3.53-2.56h4.36z%27/%3E%3C/svg%3E"); }
 .vflag-dang i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cg%20stroke%3D%27%23FFDD00%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20stroke-width%3D%271.6%27%20d%3D%27M13%204.2C19%204%2022.5%209%2019.8%2013.2C17.8%2016.3%2013.6%2016.4%2011.2%2013.8%27/%3E%3Cpath%20stroke-width%3D%272.2%27%20d%3D%27M11%2014L9.3%2015.8%27/%3E%3Cpath%20stroke-width%3D%271.7%27%20d%3D%27M11.5%208.5L19.5%2016%27/%3E%3C/g%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M8.6%208.6l3.6-3.4%202%201.9-1.2%201.1-1-.8-1.6%202.9z%27/%3E%3C/svg%3E"); }
 </style>
@@ -22708,7 +22708,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     // 1. Dòng 1: "Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn"
     // Trên mobile: trải dài trọn vẹn từ mép trái khối chữ đến sát mép phải màn hình (căn đều 2 bên)
     // Trên PC: trải dài đến mép cụm nút bên phải (hoặc rộng tới 540px) và căn đều 2 bên
-    var flagW = isMobile ? 29 : 48;
+    var flagW = isMobile ? 24 : 37;
     var tagTargetW = isMobile
       ? (rightEdgeFull - leftEdge)
       : Math.min(rightEdgeBeforeCtrl - leftEdge, 560);
@@ -22721,7 +22721,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     );
 
     // 2. Dòng 2: "DÒNG HỌ NGÔ ĐÌNH" -> luôn 1 dòng, không đè cụm nút bên phải
-    var flagW = isMobile ? 29 : 48;
+    var flagW = isMobile ? 24 : 37;
     var h1AvailW = rightEdgeBeforeCtrl - leftEdge - flagW;
     fitSingleLineToWidth(
       h1,
@@ -22732,11 +22732,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     );
 
     // 3. Dòng 3: "Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh" -> 1 dòng gọn gàng
-    var addrAvailW = rightEdgeBeforeCtrl - leftEdge - flagW;
+    // Địa chỉ: 1 dòng, chữ nhỏ + dày (khít chữ) lại cho vừa tới sát mép nút Đăng nhập / icon admin
+    var addrRight = (ctrlRect && ctrlRect.width > 0) ? Math.min(rightEdgeFull, ctrlRect.left - 3) : rightEdgeFull;
+    var addrAvailW = addrRight - leftEdge - flagW;
     fitSingleLineToWidth(
       addr,
       addrAvailW,
-      isMobile ? 8.2 : 11,
+      isMobile ? 7 : 9,
       isMobile ? 11.5 : 14,
       false
     );
@@ -22873,16 +22875,32 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
 <!-- ===== HIỆU ỨNG: SÓNG ÁNH KIM VÀNG CHO TIÊU ĐỀ + HIỆU ỨNG THEO MÙA (nhẹ, không chặn thao tác) ===== -->
 <style id="gold-wave-season-fx">
-  @keyframes goldWaveShine { from { background-position: 200% 0; } to { background-position: 0% 0; } }
+/* Chữ vàng kim loại (đậm nhạt theo chiều dọc) + 1 vệt sáng mảnh lướt qua: lướt ~3,5 giây, nghỉ ~1,5 giây, chu kỳ 5 giây */
+@keyframes goldWaveShine {
+  0%   { background-position: 100% 0, 0 0; }
+  70%, 100% { background-position: 0% 0, 0 0; }
+}
 header.royal-header-bg #headerTextStack #headerTaglineText,
 header.royal-header-bg #headerTextStack h1.red-gold-metallic-title,
 header.royal-header-bg #headerTextStack #headerAddressText {
-  background-image: linear-gradient(100deg, #E0A526 0%, #E0A526 15%, #FFFFFF 25%, #E0A526 35%, #E0A526 65%, #FFFFFF 75%, #E0A526 85%, #E0A526 100%) !important;
-  background-size: 200% 100% !important; background-repeat: repeat !important;
+  background-color: transparent !important;
+  background-image:
+    linear-gradient(105deg, rgba(255,251,230,0) 0%, rgba(255,251,230,0) 43%, rgba(255,252,238,.95) 50%, rgba(255,251,230,0) 57%, rgba(255,251,230,0) 100%),
+    linear-gradient(180deg, #FFEBA6 0%, #F8CB4C 42%, #DDA024 72%, #F3C14A 100%) !important;
+  background-size: 300% 100%, 100% 100% !important; background-repeat: no-repeat !important;
   -webkit-background-clip: text !important; background-clip: text !important;
-  -webkit-text-fill-color: transparent !important; color: transparent !important; text-shadow: none !important;
-  filter: drop-shadow(0 2px 3px rgba(45,5,5,.85)) !important;
-  animation: goldWaveShine 3s linear infinite !important;
+  -webkit-text-fill-color: transparent !important; color: #F8CB4C !important;
+  text-shadow: none !important; filter: none !important;
+  animation: goldWaveShine 5s ease-in-out infinite !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  header.royal-header-bg #headerTextStack #headerTaglineText,
+  header.royal-header-bg #headerTextStack h1.red-gold-metallic-title,
+  header.royal-header-bg #headerTextStack #headerAddressText {
+    animation: none !important;
+    background-image: linear-gradient(180deg, #FFEBA6 0%, #F8CB4C 42%, #DDA024 72%, #F3C14A 100%) !important;
+    background-size: 100% 100% !important;
+  }
 }
 /* Lớp hiệu ứng mùa: nằm dưới cửa sổ popup, không bắt chuột/chạm */
   #seasonFxCanvas {
