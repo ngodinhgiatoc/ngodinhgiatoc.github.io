@@ -6205,7 +6205,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <span data-hbi="baby" data-size="16" style="display:inline-block;vertical-align:middle"></span> Chọn mẹ:
           </label>
           <select id="mMotherOfChild" class="w-full border border-emerald-300 rounded-lg px-2 py-1.5 bg-white text-xs sm:text-sm font-medium">
-            <option value="">-- Chưa xác định / Chỉ có 1 phu nhân --</option>
+            <option value="">-- Chưa xác định / Chỉ có 1 vợ --</option>
           </select>
         </div>
 
@@ -6283,12 +6283,12 @@ document.addEventListener('DOMContentLoaded', function () {
           <textarea id="mBio" rows="2" placeholder="Ghi chú thêm về quá trình công tác, đóng góp..." class="w-full border border-amber-300 rounded-xl p-2 bg-white"></textarea>
         </div>
 
-        <!-- ĐẨY XUỐNG CUỐI BẢNG: DANH SÁCH PHU NHÂN / VỢ CẢ / VỢ LẼ (ĐA THÊ) -->
+        <!-- ĐẨY XUỐNG CUỐI BẢNG: DANH SÁCH VỢ -->
         <div id="mSpouseWrap" class="sm:col-span-2 bg-amber-50/70 border border-amber-300 rounded-xl p-3 sm:p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-2">
             <div>
-              <label class="font-bold text-xs uppercase tracking-wider text-[#8B1E1E] block"><span data-hbi="ring" data-size="18" style="display:inline-block;vertical-align:middle"></span> Danh sách Phu nhân / Vợ cả / Vợ lẽ (Đa thê)</label>
-              <p class="text-[11px] text-stone-600">Ghi rõ tên bà, vai trò (Chính thất / Vợ lẽ / Vợ kế), Quê quán, SĐT, Số CCCD &amp; ảnh chân dung 2 bên cân đối</p>
+              <label class="font-bold text-xs uppercase tracking-wider text-[#8B1E1E] block"><span data-hbi="ring" data-size="18" style="display:inline-block;vertical-align:middle"></span> Danh sách vợ</label>
+              <p class="text-[11px] text-stone-600">Ghi rõ tên bà, Quê quán, SĐT, Số CCCD &amp; ảnh chân dung 2 bên cân đối</p>
             </div>
             <button type="button" onclick="addSpouseRow()" class="px-3 py-1.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-xs font-bold shadow-xs transition cursor-pointer">
               + Thêm vợ /(Có nhiều vợ)
@@ -7580,7 +7580,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const wifeNote = bracketMatch ? bracketMatch[1] : '';
       return parts.map((p, i) => {
         const isConcubine = /lẽ|trắc|thứ|kế|hai|ba|tư|phụ/i.test(p) && !/chính thất|vợ cả/i.test(p);
-        const role = i === 0 && !isConcubine ? 'Chính thất / Phu nhân' : (isConcubine ? 'Vợ lẽ / Trắc thất' : `Phu nhân thứ ${i + 1}`);
+        const role = `Vợ thứ ${i + 1}`;
         let origin = '';
         let death = '';
         let restingPlace = '';
@@ -7606,7 +7606,7 @@ document.addEventListener('DOMContentLoaded', function () {
       let wives = Array.isArray(m.wives)
         ? m.wives.filter(w => w && String(w.name || '').trim()).map((w, wi) => ({
             name: String(w.name || '').trim(),
-            role: String(w.role || (wi === 0 ? 'Chính thất / Phu nhân' : 'Vợ lẽ / Phu nhân')).trim(),
+            role: `Vợ thứ ${wi + 1}`,
             origin: String(w.origin || w.hometown || w.address || '').trim(),
             phone: String(w.phone || w.tel || '').trim(),
             cccd: String(w.cccd || w.idCard || w.citizenId || '').trim(),
@@ -9167,7 +9167,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function getMemberWives(m) {
       if (!m || m.gender === 'Nữ') return [];
       if (Array.isArray(m.wives) && m.wives.length) {
-        return m.wives.filter(w => w && String(w.name || '').trim());
+        return m.wives.filter(w => w && String(w.name || '').trim())
+          .map((w, i) => Object.assign(w, { role: `Vợ thứ ${i + 1}` }));
       }
       return parseWivesFromText(m.spouse || '', m.bio || '');
     }
@@ -9454,15 +9455,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    function getWifeLineText(w) {
-      const isConcubine = /lẽ|trắc|thứ|kế/i.test(w.role || '');
-      return (isConcubine ? 'Vợ lẽ: ' : 'Phu nhân: ') + w.name;
+    function getWifeLineText(w, i) {
+      return `Vợ thứ ${i + 1}: ${w.name}`;
     }
 
-    // Thẻ cao thêm theo số dòng tên vợ (thẻ chuẩn đã chừa sẵn 1 dòng)
-    function getTreeCardHeight(m) {
-      const lines = getMemberWives(m).reduce((n, w) => n + Math.ceil(getWifeLineText(w).length / 28), 0);
-      return TREE_CARD_H + Math.max(0, lines - 1) * 12;
+    // Chiều cao vừa khít nội dung thẻ: phần cố định + số dòng tên + số dòng vợ
+    function getTreeCardHeight(m, hasBanner) {
+      const wifeLines = getMemberWives(m).reduce((n, w, i) => n + Math.ceil(getWifeLineText(w, i).length / 30), 0);
+      const nameLines = String(m.name || '').length > 22 ? 2 : 1;
+      return 100 + nameLines * 14 + wifeLines * 12 + (m.motherName ? 13 : 0) + (hasBanner ? 17 : 0);
     }
 
     function renderMemberTreeCardContent(m, badgeLabel, eldestInfo = null, meta = null) {
@@ -9477,7 +9478,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const wives = getMemberWives(m);
       // Hiện đủ tất cả các bà, mỗi bà một dòng (tên dài tự xuống dòng)
       const wivesLines = wives.length
-        ? `<div class="w-full shrink-0">${wives.map(w => `<div class="text-[9.5px] ${subTextCls} italic leading-tight break-words">${escapeXml(getWifeLineText(w))}</div>`).join('')}</div>`
+        ? `<div class="w-full shrink-0">${wives.map((w, i) => `<div class="text-[9.5px] ${subTextCls} italic leading-tight break-words">${escapeXml(getWifeLineText(w, i))}</div>`).join('')}</div>`
         : (m.spouse ? `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(m.spouse)}">+ ${escapeXml(m.spouse)}</div>` : '');
 
       const motherLine = m.motherName
@@ -9712,7 +9713,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function buildTreeLayoutHtml(rootMembers, search, genFilter, eldestLookup, rootBadgeSuffix = '') {
-      const layout = computeTreeLayout(rootMembers, getSortedChildren, { heightOf: getTreeCardHeight });
+      const layout = computeTreeLayout(rootMembers, getSortedChildren, { H: 130, heightOf: m => getTreeCardHeight(m, eldestLookup.has(String(m.id))) });
       const metaMap = buildGenealogyMetaMap();
       const cards = layout.nodes.map(({ m, cx, top, level, h: cardH }) => {
         const matchSearch = !search || vnNorm(m.name).includes(vnNorm(search));
@@ -10725,26 +10726,26 @@ document.addEventListener('DOMContentLoaded', function () {
       };
       const multiHeaderHtml = multiWives
         ? `<div class="flex flex-nowrap items-start justify-center gap-2 w-full mx-auto" style="max-width:${nCells * 112 + (nCells - 1) * 8}px">
-             ${cellBox(m.avatar, m.name || '', false, 'Phu Quân')}
-             ${wives.map((w, i) => cellBox(w.avatar, w.name || '', true, 'Phu Nhân ' + (i + 1))).join('')}
+             ${cellBox(m.avatar, m.name || '', false, getMemberWives(m).length ? 'Chồng' : 'Con trai')}
+             ${wives.map((w, i) => cellBox(w.avatar, w.name || '', true, 'Vợ thứ ' + (i + 1))).join('')}
            </div>`
         : '';
 
       const balancedHeaderHtml = multiHeaderHtml ? multiHeaderHtml : partnerAvatarBox
         ? `<div class="grid grid-cols-2 gap-3 w-full max-w-xs mx-auto items-center">
-             <div class="flex flex-col items-center">${mainAvatarBox}<span class="text-[11px] font-bold text-[#8B1E1E] mt-1">${isFemale ? 'Nữ' : 'Phu Quân'}</span></div>
-             <div class="flex flex-col items-center">${partnerAvatarBox}<span class="text-[11px] font-bold text-rose-800 mt-1">${isFemale ? 'Chàng rể' : (wives.length > 1 ? `Phu Nhân (${wives.length})` : 'Phu Nhân')}</span></div>
+             <div class="flex flex-col items-center">${mainAvatarBox}<span class="text-[11px] font-bold text-[#8B1E1E] mt-1">${isFemale ? 'Nữ' : (getMemberWives(m).length ? 'Chồng' : 'Con trai')}</span></div>
+             <div class="flex flex-col items-center">${partnerAvatarBox}<span class="text-[11px] font-bold text-rose-800 mt-1">${isFemale ? 'Chàng rể' : (wives.length > 1 ? `Vợ (${wives.length})` : 'Vợ')}</span></div>
            </div>`
         : `<div class="flex flex-col items-center">${mainAvatarBox}</div>`;
 
       const wivesDetailHtml = !isFemale ? `
         <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-300 space-y-2 text-xs">
           <div class="font-bold text-[#8B1E1E] uppercase tracking-wide flex items-center justify-between">
-            <span>${hbIcon('ring', 18)} Phu Nhân / Vợ cả / Vợ lẽ</span>
+            <span>${hbIcon('ring', 18)} Danh sách vợ</span>
             <span class="px-2 py-0.5 rounded-full bg-amber-200 text-stone-900 text-[10px]">${wives.length || (m.spouse ? 1 : 0)} bà</span>
           </div>
           ${wives.length ? wives.map((w, idx) => {
-            const isConcubine = /lẽ|trắc|thứ|kế/i.test(w.role || '') || (idx > 0 && !/chính/i.test(w.role || ''));
+            const isConcubine = idx > 0;
             const kidsOfWife = childrenList.filter(c => {
               const mn = (c.motherName || '').toLowerCase();
               const wn = (w.name || '').toLowerCase();
@@ -10754,7 +10755,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <div class="p-2 rounded-lg bg-white border ${isConcubine ? 'border-rose-300' : 'border-amber-200'} space-y-0.5">
                 <div class="flex items-center justify-between gap-1">
                   <span class="font-bold text-stone-900">${w.name}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${isConcubine ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-[#8B1E1E]'}">${w.role || (idx === 0 ? 'Chính thất' : 'Vợ lẽ')}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${isConcubine ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-[#8B1E1E]'}">Vợ thứ ${idx + 1}</span>
                 </div>
                 <p><strong>Quê quán:</strong> ${w.origin || 'Chưa cập nhật'}</p>
                 ${w.birthPlace ? `<p><strong>Nơi sinh:</strong> ${w.birthPlace}</p>` : ''}
@@ -10767,7 +10768,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <p><strong>Con sinh ra:</strong> ${kidsOfWife.length ? kidsOfWife.map(k => k.name).join(', ') : 'Chưa gán cụ thể'}</p>
               </div>
             `;
-          }).join('') : `<p><strong>Phu Nhân / Vợ:</strong> ${m.spouse || 'Chưa cập nhật'}</p>`}
+          }).join('') : `<p><strong>Vợ:</strong> ${m.spouse || 'Chưa cập nhật'}</p>`}
         </div>
       ` : `
         <div class="p-3 rounded-xl bg-rose-50/90 border border-rose-200 space-y-1 text-xs">
@@ -10844,7 +10845,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!container) return;
       let list = Array.isArray(wivesArr) && wivesArr.length ? wivesArr.map((w, i) => ({
         name: w.name || '',
-        role: w.role || (i === 0 ? 'Chính thất / Phu nhân' : 'Vợ lẽ (Trắc thất)'),
+        role: `Vợ thứ ${i + 1}`,
         origin: w.origin || '',
         phone: w.phone || '',
         cccd: w.cccd || '',
@@ -10860,34 +10861,27 @@ document.addEventListener('DOMContentLoaded', function () {
         list = parseWivesFromText(fallbackSpouseStr, '');
       }
       if (!list.length) {
-        list = [{ name: '', role: 'Chính thất / Phu nhân', origin: '', phone: '', cccd: '', death: '', restingPlace: '', avatar: '' }];
+        list = [{ name: '', role: 'Vợ thứ 1', origin: '', phone: '', cccd: '', death: '', restingPlace: '', avatar: '' }];
       }
 
       container.innerHTML = list.map((w, idx) => `
         <div class="spouse-row-card bg-white border border-amber-300 rounded-xl p-2.5 space-y-2 shadow-2xs">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-[#8B1E1E]">Phu Nhân thứ ${idx + 1}</span>
+            <span class="text-[11px] font-bold text-[#8B1E1E]">Vợ thứ ${idx + 1}</span>
             ${list.length > 1 ? `<button type="button" onclick="removeSpouseRow(${idx})" class="text-[11px] text-red-700 hover:underline font-semibold cursor-pointer">✕ Xóa bà này</button>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <div>
-              <label class="font-semibold text-stone-700 block mb-0.5">Họ tên Phu Nhân / vợ</label>
+              <label class="font-semibold text-stone-700 block mb-0.5">Họ tên vợ</label>
               <input type="text" class="sp-name w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.name)}" placeholder="VD: Bà Nguyễn Thị A...">
             </div>
-            <div>
-              <label class="font-semibold text-stone-700 block mb-0.5">Vai trò (Vợ cả / Vợ lẽ)</label>
-              <select class="sp-role w-full border border-amber-300 rounded-lg px-2 py-1.5 bg-white font-medium">
-                <option value="Chính thất / Phu nhân" ${/chính|cả|phu nhân/i.test(w.role) && !/lẽ|trắc/i.test(w.role) ? 'selected' : ''}>Chính thất / Phu nhân</option>
-                <option value="Vợ lẽ (Trắc thất)" ${/lẽ|trắc/i.test(w.role) ? 'selected' : ''}>Vợ lẽ (Trắc thất)</option>
-                <option value="Vợ kế / Phu nhân" ${/kế/i.test(w.role) ? 'selected' : ''}>Vợ kế / Phu nhân</option>
-              </select>
-            </div>
+            <input type="hidden" class="sp-role" value="Vợ thứ ${idx + 1}">
             <div>
               <label class="font-semibold text-stone-700 block mb-0.5">Ngày tháng năm mất (nếu mất)</label>
               <input type="text" class="sp-death w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(formatDeathFullForInput(w.death || '', w.deathYear || ''))}" placeholder="VD: 29/12/2010 ÂL hoặc chỉ nhập 2010">
             </div>
             <div>
-              <label class="font-semibold text-stone-700 block mb-0.5">Nơi an nghỉ của Phu Nhân</label>
+              <label class="font-semibold text-stone-700 block mb-0.5">Nơi an nghỉ</label>
               <input type="text" class="sp-resting w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.restingPlace || '')}" placeholder="VD: Xứ Nội Lang, Nghĩa trang Làng Phúc Hoà...">
             </div>
             <div>
@@ -10936,7 +10930,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const result = [];
       cards.forEach((card, idx) => {
         const name = toTitleCaseName(card.querySelector('.sp-name')?.value || '');
-        const role = (card.querySelector('.sp-role')?.value || (idx === 0 ? 'Chính thất / Phu nhân' : 'Vợ lẽ (Trắc thất)')).trim();
+        const role = `Vợ thứ ${idx + 1}`;
         const origin = (card.querySelector('.sp-origin')?.value || '').trim();
         const phone = (card.querySelector('.sp-phone')?.value || '').trim();
         const cccd = (card.querySelector('.sp-cccd')?.value || '').trim();
@@ -10949,7 +10943,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const birthDate = (card.querySelector('.sp-bdate')?.value || '').trim();
         const weddingDate = (card.querySelector('.sp-wdate')?.value || '').trim();
         if (name || origin || phone || cccd || death || deathYear || restingPlace || avatar) {
-          result.push({ name: name || `Phu nhân ${idx + 1}`, role, origin, phone, cccd, death, deathYear, restingPlace, avatar, birthPlace, birthDate, weddingDate });
+          result.push({ name: name || `Vợ thứ ${idx + 1}`, role, origin, phone, cccd, death, deathYear, restingPlace, avatar, birthPlace, birthDate, weddingDate });
         }
       });
       return result;
@@ -10957,7 +10951,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function addSpouseRow() {
       const current = collectSpouseRowsFromModal();
-      current.push({ name: '', role: 'Vợ lẽ (Trắc thất)', origin: '', phone: '', cccd: '', death: '', restingPlace: '', avatar: '' });
+      current.push({ name: '', role: `Vợ thứ ${current.length + 1}`, origin: '', phone: '', cccd: '', death: '', restingPlace: '', avatar: '' });
       renderSpouseRows(current);
     }
 
@@ -10981,7 +10975,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (hid) hid.value = dataUrl;
         if (prev) prev.innerHTML = `<img src="${escapeHtmlAttr(dataUrl)}" class="w-full h-full object-cover">`;
       } catch (err) {
-        alert('Không thể xử lý ảnh phu nhân: ' + err.message);
+        alert('Không thể xử lý ảnh vợ: ' + err.message);
       }
       fileInput.value = '';
       if (hid && hid.value) {
@@ -11017,11 +11011,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const sel = document.getElementById('mMotherOfChild');
       if (!sel) return;
       const parentObj = parentId ? state.members.find(x => String(x.id) === String(parentId)) : null;
-      const opts = [`<option value="">-- Chưa xác định / Chỉ có 1 phu nhân --</option>`];
+      const opts = [`<option value="">-- Chưa xác định / Chỉ có 1 vợ --</option>`];
       if (parentObj) {
         const pw = getMemberWives(parentObj);
         pw.forEach(w => {
-          const label = `${w.name} (${w.role || 'Phu nhân'})`;
+          const label = `${w.name} (${w.role || 'Vợ'})`;
           opts.push(`<option value="${escapeHtmlAttr(w.name)}" ${currentMother === w.name ? 'selected' : ''}>${escapeXml(label)}</option>`);
         });
       }
@@ -11046,7 +11040,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return sibs.length ? 'Con trai ruột' : 'Con trưởng (Con ruột)';
     }
 
-    // Thêm con mới: mặc định Con ruột + mẹ là Chính thất / Phu nhân của cha (người dùng đổi tay thì không ghi đè)
+    // Thêm con mới: mặc định Con ruột + mẹ là Vợ thứ 1 của cha (người dùng đổi tay thì không ghi đè)
     function applyAddChildDefaults() {
       if ((document.getElementById('mEditId')?.value || '').trim()) return;
       const parentId = document.getElementById('mParent')?.value || '';
@@ -19973,7 +19967,7 @@ document.addEventListener('DOMContentLoaded', function () {
       let list = state.members.slice();
       if (kind === 'birth') list = list.filter(m => m.gender !== 'Nữ'); else if (kind === 'merit') list = list.filter(m => !isMemberDeceased(m) && ctMeritAge(m) !== null && ctMeritAge(m) >= 0 && ctMeritAge(m) < 25); else list = list.filter(m => !isMemberDeceased(m));
       if (kind === 'death' || kind === 'visit') {
-        // Phu nhân: vợ còn sống của các Phu quân (kể cả khi chồng đã mất)
+        // Vợ: vợ còn sống của các Chồng (kể cả khi chồng đã mất)
         state.members.forEach(h => {
           if (h.gender === 'Nữ' || !Array.isArray(h.wives)) return;
           h.wives.forEach((w, i) => { if (w && String(w.name || '').trim() && !String(w.death || '').trim() && !String(w.deathYear || '').trim()) list.push(ctWifeRecord(h, w, i)); });
@@ -19982,14 +19976,14 @@ document.addEventListener('DOMContentLoaded', function () {
       q = ctNorm(q);
       return list.filter(m => !q || ctNorm(m.name).includes(q) || ((kind === 'death' || kind === 'visit') && ctNorm(ctKinOf(m)).includes(q))).sort((a, b) => (a.gen - b.gen) || String(a.name).localeCompare(String(b.name), 'vi') || (a.isWife ? 1 : 0) - (b.isWife ? 1 : 0));
     }
-    // Phân loại: Phu quân (con trai) • Nữ tử (con gái) • Phu nhân (vợ)
-    const ctKinOf = m => m.isWife ? 'Phu nhân' : (m.gender === 'Nữ' ? 'Nữ tử' : 'Phu quân');
+    // Phân loại: Chồng (nam đã có vợ) • Con trai (nam chưa lập gia đình) • Con gái • Vợ
+    const ctKinOf = m => m.isWife ? 'Vợ' : (m.gender === 'Nữ' ? 'Con gái' : (getMemberWives(m).length ? 'Chồng' : 'Con trai'));
     const ctParentsText = (m, map) => {
       const father = m && m.parentId != null ? map.get(String(m.parentId)) : null, mother = String((m && m.motherName) || '').trim(), parts = [];
       if (father && father.name) parts.push('ông ' + father.name); if (mother) parts.push('bà ' + mother);
       return parts.join(' & ');
     };
-    // Phu quân: Con của ai + Vợ là gì • Nữ tử: Con của ai + Chồng là gì • Phu nhân: Vợ của ai (chồng là con của ai)
+    // Chồng: Con của ai + Vợ là gì • Con gái: Con của ai + Chồng là gì • Vợ: Vợ của ai (chồng là con của ai)
     function ctPersonLabel(m, map) {
       const b = getMemberBranchNumber(m, map);
       const tail = ` · ${ctKinOf(m)} · Đời ${m.gen}` + (m.birth ? ' · SN ' + m.birth : '') + (b ? ' · Cành ' + b : '');
@@ -20086,9 +20080,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const ctSafeImg = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(v || '')) ? v : '';
 
     /* ---------- Biểu mẫu thông minh: chọn cha → mẹ, chọn người → vợ/chồng, người báo tử phải là người thân ---------- */
-    // Phu nhân (vợ) không phải thành viên riêng trong phả đồ → tạo bản ghi ảo, id dạng "w|<id chồng>|<số thứ tự>"
+    // Vợ không phải thành viên riêng trong phả đồ → tạo bản ghi ảo, id dạng "w|<id chồng>|<số thứ tự>"
     function ctWifeRecord(h, w, i) {
-      return { id: 'w|' + h.id + '|' + i, isWife: true, husbandId: h.id, branchId: h.id, gender: 'Nữ', gen: h.gen, name: w.name, role: w.role || '',
+      return { id: 'w|' + h.id + '|' + i, isWife: true, husbandId: h.id, branchId: h.id, gender: 'Nữ', gen: h.gen, name: w.name, role: `Vợ thứ ${i + 1}`,
         birth: String(w.birthDate || '').slice(0, 4), location: w.origin || '', phone: w.phone || '', avatar: w.avatar || '', motherName: '', parentId: null };
     }
     const ctMemById = id => {
@@ -20124,7 +20118,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const wives = ctWivesOf(f).filter(w => !String(w.death || '').trim());
       sel.disabled = false;
       sel.innerHTML = wives.length
-        ? '<option value="">— Chọn mẹ của cháu —</option>' + wives.map(w => `<option value="${ctEsc(w.name)}">${ctEsc(w.name)} — ${ctEsc(w.role || 'Phu nhân')}</option>`).join('')
+        ? '<option value="">— Chọn mẹ của cháu —</option>' + wives.map((w, i) => `<option value="${ctEsc(w.name)}">${ctEsc(w.name)} — Vợ thứ ${i + 1}</option>`).join('')
         : '<option value="">(Phả đồ chưa có thông tin vợ của người cha này)</option>';
       if (wives.length === 1) sel.value = wives[0].name;
       const kids = state.members.filter(c => String(c.parentId) === String(f.id));
@@ -20142,8 +20136,8 @@ document.addEventListener('DOMContentLoaded', function () {
       const fem = m.gender === 'Nữ', set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
       if (!fem) {
         const ws = ctWivesOf(m);
-        info.innerHTML = ws.length ? `<div class="ct-hint" style="margin:0 0 .3rem">Vợ đã có trong phả đồ (tự điền, không cần khai lại):</div><div class="ct-f">` + ws.map(w => `<div class="ct-prev"><b>${ctEsc(w.name)}</b><span class="tg">${ctEsc(w.role || 'Phu nhân')}</span>${w.origin ? `<br>Quê quán: ${ctEsc(w.origin)}` : ''}${w.phone ? ` · ĐT: ${ctEsc(w.phone)}${phoneActionsHtml(w.phone)}` : ''}</div>`).join('') + '</div>' : '';
-        set('ctW_title', ws.length ? `Khai vợ thứ ${ws.length + 1} (vợ lẽ / Trắc thất)` : 'Khai thông tin vợ (Chính thất / Phu nhân)');
+        info.innerHTML = ws.length ? `<div class="ct-hint" style="margin:0 0 .3rem">Vợ đã có trong phả đồ (tự điền, không cần khai lại):</div><div class="ct-f">` + ws.map(w => `<div class="ct-prev"><b>${ctEsc(w.name)}</b><span class="tg">${ctEsc(w.role || 'Vợ')}</span>${w.origin ? `<br>Quê quán: ${ctEsc(w.origin)}` : ''}${w.phone ? ` · ĐT: ${ctEsc(w.phone)}${phoneActionsHtml(w.phone)}` : ''}</div>`).join('') + '</div>' : '';
+        set('ctW_title', `Khai thông tin vợ thứ ${ws.length + 1}`);
         set('ctW_lbName', 'Họ tên vợ *'); set('ctAvLb_wedding', 'Ảnh vợ (dâu) *'); set('ctW_lbAddr', 'Quê quán vợ'); set('ctW_lbPhone', 'Điện thoại vợ');
       } else {
         const hs = ctHusbandsOf(m);
@@ -20155,7 +20149,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function ctRelatives(d) {
       const out = [], father = ctMemById(d.parentId), living = x => !isMemberDeceased(x);
-      if (d.isWife) {   // Phu nhân: người báo tin là chồng hoặc con của bà
+      if (d.isWife) {   // Vợ: người báo tin là chồng hoặc con của bà
         const h = ctMemById(d.husbandId); if (!h) return out;
         if (living(h)) out.push({ name: h.name, rel: 'Chồng', phone: h.phone || '', memberId: h.id });
         const only = ctWivesOf(h).length <= 1, wn = ctNorm(d.name);
@@ -20411,7 +20405,7 @@ document.addEventListener('DOMContentLoaded', function () {
       let lines;
       if (m.isWife) {
         const h = map.get(String(m.husbandId)), hp = h ? ctParentsText(h, map) : '';
-        lines = [`<b>${ctEsc(m.name)}</b> · <i>Phu nhân</i> · Đời ${ctEsc(m.gen)}${b ? ' · Cành ' + ctEsc(b) : ''}`,
+        lines = [`<b>${ctEsc(m.name)}</b> · <i>Vợ</i> · Đời ${ctEsc(m.gen)}${b ? ' · Cành ' + ctEsc(b) : ''}`,
           h ? 'Vợ của ông ' + ctEsc(h.name) : '', hp ? 'Chồng là con của ' + ctEsc(hp) : ''].filter(Boolean);
       } else {
         const pp = ctParentsText(m, map), sp = ctSpouseText(m);
@@ -20594,7 +20588,7 @@ document.addEventListener('DOMContentLoaded', function () {
       } else if (ctType === 'wedding') {
         const fem = member.gender === 'Nữ', n = fem ? ctHusbandsOf(member).length : ctWivesOf(member).length;
         data = { memberId: member.id, spouseName: ctVal('ctW_name'), spouseAddress: ctVal('ctW_addr'), spouseBirthPlace: ctVal('ctW_bplace'), spouseBirthDate: ctVal('ctW_bdate'), spousePhone: ctVal('ctW_phone'), weddingDate: ctVal('ctW_date'), spouseAvatar: ctVal('ctAv_wedding'),
-          spouseRole: fem ? (n ? `Chồng thứ ${n + 1}` : 'Chồng') : (n ? 'Vợ lẽ (Trắc thất)' : 'Chính thất / Phu nhân') };
+          spouseRole: fem ? (n ? `Chồng thứ ${n + 1}` : 'Chồng') : `Vợ thứ ${n + 1}` };
         if (!data.spouseName) return alert(fem ? 'Vui lòng nhập họ tên chàng rể!' : 'Vui lòng nhập họ tên vợ!');
         if (!data.spouseAvatar) return alert(fem ? 'Vui lòng thêm ảnh chàng rể (bắt buộc) trước khi gửi tin báo hỷ!' : 'Vui lòng thêm ảnh vợ / dâu (bắt buộc) trước khi gửi tin báo hỷ!');
         reporter.name = reporter.name || `Gia đình ${member.name}`; reporter.relation = 'Người khai tin';
@@ -20676,7 +20670,7 @@ document.addEventListener('DOMContentLoaded', function () {
           dischargeUrl: up ? up.directUrl : oldV.dischargeUrl, dischargeView: up ? up.viewUrl : oldV.dischargeView, dischargeId: up ? up.fileId : oldV.dischargeId
         };
         data.parentInfo = [data.fatherName ? 'ông ' + data.fatherName : '', data.motherName ? 'bà ' + data.motherName : ''].filter(Boolean).join(' & ');
-        if (member.isWife) {   // Phu nhân: ghi vợ của ai, chồng là con của ai
+        if (member.isWife) {   // Vợ: ghi vợ của ai, chồng là con của ai
           const hus = mapV.get(String(member.husbandId)), hp = hus ? ctParentsText(hus, mapV) : '';
           data.isWife = true; data.husbandId = member.husbandId; data.wifeName = member.name;
           data.fatherName = ''; data.motherName = ''; data.spouseInfo = hus ? 'Chồng: ông ' + hus.name : '';
@@ -21052,13 +21046,13 @@ document.addEventListener('DOMContentLoaded', function () {
             m.husbands = hs; m.sonInLaw = d.spouseName; m.sonInLawAddress = d.spouseAddress || ''; m.sonInLawPhone = d.spousePhone || ''; m.spouse = d.spouseName;
           } else {
             m.wives = Array.isArray(m.wives) ? m.wives : [];
-            m.wives.push({ name: d.spouseName, role: d.spouseRole || (m.wives.length ? 'Vợ lẽ (Trắc thất)' : 'Chính thất / Phu nhân'), origin: d.spouseAddress || '', phone: d.spousePhone || '', cccd: '', death: '', restingPlace: '', avatar: ctSafeImg(d.spouseAvatar), birthPlace: d.spouseBirthPlace || '', birthDate: d.spouseBirthDate || '', weddingDate: d.weddingDate || '' });
+            m.wives.push({ name: d.spouseName, role: d.spouseRole || `Vợ thứ ${m.wives.length + 1}`, origin: d.spouseAddress || '', phone: d.spousePhone || '', cccd: '', death: '', restingPlace: '', avatar: ctSafeImg(d.spouseAvatar), birthPlace: d.spouseBirthPlace || '', birthDate: d.spouseBirthDate || '', weddingDate: d.weddingDate || '' });
             m.spouse = m.wives.map(w => w.name).join(' • ');
           }
         };
       } else {
         let m;
-        if (d.isWife) {   // Phu nhân: tìm trong danh sách vợ của người chồng
+        if (d.isWife) {   // Vợ: tìm trong danh sách vợ của người chồng
           const hus = find(d.husbandId);
           m = hus && (hus.wives || []).find(x => ctNorm(x.name) === ctNorm(d.wifeName));
         } else m = find(d.memberId);
