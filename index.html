@@ -787,18 +787,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      width: 176px;
-      min-width: 176px;
-      max-width: 176px;
-      height: 186px;
-      min-height: 186px;
-      max-height: 186px;
+      width: 160px;
+      min-width: 160px;
+      max-width: 160px;
+      height: 230px;
+      min-height: 230px;
+      max-height: 230px;
       padding: 8px 8px 7px 8px;
       gap: 2px;
       overflow: hidden;
       vertical-align: top;
       box-sizing: border-box;
     }
+    .member-node-card .node-wife { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex-shrink: 0; }
     .member-node-card .node-name-clamp {
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -3985,6 +3986,17 @@ document.addEventListener('DOMContentLoaded', function () {
   #tab-news.instant-reveal .reveal-img-blur,
   #tab-news.instant-reveal .news-detail-animate{opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important}
 </style>
+<style id="header-flags">
+header.royal-header-bg .hdr-title-row { display:flex; align-items:center; gap:4px; min-width:0; }
+header.royal-header-bg .vflag { display:inline-flex; flex:none; height:14px; width:21px; margin-left:2px; border-left:2px solid #FDE68A; }
+header.royal-header-bg .vflag-than { width:19px; height:19px; margin-right:2px; }
+header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; background-size:800% 100%; background-position:calc(var(--k) * 100% / 7) 0; animation:vflagWave 1.4s ease-in-out infinite !important; animation-delay:calc(var(--k) * -.16s) !important; }
+@keyframes vflagWave { 0%,100% { transform:translateY(calc(var(--k) * -.3px)); } 50% { transform:translateY(calc(var(--k) * .3px)); } }
+@media (min-width:640px) { header.royal-header-bg .hdr-title-row { gap:8px; } header.royal-header-bg .vflag { width:36px; height:24px; } header.royal-header-bg .vflag-than { width:30px; height:30px; margin-right:6px; } }
+.vflag-than i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23C8102E%27%20d%3D%27M2%202L4%200L6%202L8%200L10%202L12%200L14%202L16%200L18%202L20%200L22%202L24%204L22%206L24%208L22%2010L24%2012L22%2014L24%2016L22%2018L24%2020L22%2022L20%2024L18%2022L16%2024L14%2022L12%2024L10%2022L8%2024L6%2022L4%2024L2%2022Z%27/%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2720%27%20height%3D%2720%27%20fill%3D%27%231F4FB5%27/%3E%3Crect%20x%3D%274%27%20y%3D%274%27%20width%3D%2716%27%20height%3D%2716%27%20fill%3D%27%231E8A3C%27/%3E%3Crect%20x%3D%276%27%20y%3D%276%27%20width%3D%2712%27%20height%3D%2712%27%20fill%3D%27%23FFFFFF%27/%3E%3Crect%20x%3D%278%27%20y%3D%278%27%20width%3D%278%27%20height%3D%278%27%20fill%3D%27%23F6C500%27/%3E%3Crect%20x%3D%2710%27%20y%3D%2710%27%20width%3D%274%27%20height%3D%274%27%20fill%3D%27%23C8102E%27/%3E%3C/svg%3E"); }
+.vflag-vn i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M15%204l1.35%204.15h4.36l-3.53%202.56%201.35%204.14L15%2012.29l-3.53%202.56%201.35-4.14-3.53-2.56h4.36z%27/%3E%3C/svg%3E"); }
+.vflag-dang i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cg%20stroke%3D%27%23FFDD00%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20stroke-width%3D%271.6%27%20d%3D%27M13%204.2C19%204%2022.5%209%2019.8%2013.2C17.8%2016.3%2013.6%2016.4%2011.2%2013.8%27/%3E%3Cpath%20stroke-width%3D%272.2%27%20d%3D%27M11%2014L9.3%2015.8%27/%3E%3Cpath%20stroke-width%3D%271.7%27%20d%3D%27M11.5%208.5L19.5%2016%27/%3E%3C/g%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M8.6%208.6l3.6-3.4%202%201.9-1.2%201.1-1-.8-1.6%202.9z%27/%3E%3C/svg%3E"); }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
@@ -4071,15 +4083,21 @@ document.addEventListener('DOMContentLoaded', function () {
         </button>
 
         <div id="headerTextStack" class="min-w-0 flex-1">
-          <div id="headerTaglineText" class="text-[11px] sm:text-base md:text-lg text-amber-300 font-semibold leading-tight whitespace-nowrap">
+          <div class="hdr-title-row"><span class="vflag vflag-than" role="img" aria-label="Cờ thần truyền thống"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></span>
+<div id="headerTaglineText" class="text-[11px] sm:text-base md:text-lg text-amber-300 font-semibold leading-tight whitespace-nowrap">
             Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn
           </div>
-          <h1 class="font-serif-vn text-[17px] sm:text-2xl md:text-3xl font-extrabold red-gold-metallic-title tracking-normal sm:tracking-wide leading-tight" data-text="NGÔ ĐÌNH GIA TỘC">
+</div>
+          <div class="hdr-title-row"><span class="vflag vflag-vn" role="img" aria-label="Quốc kỳ Việt Nam"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></span>
+<h1 class="font-serif-vn text-[17px] sm:text-2xl md:text-3xl font-extrabold red-gold-metallic-title tracking-normal sm:tracking-wide leading-tight" data-text="NGÔ ĐÌNH GIA TỘC">
             DÒNG HỌ NGÔ ĐÌNH
           </h1>
-          <p id="headerAddressText" class="text-[10px] sm:text-xs md:text-sm text-amber-100/90 leading-snug whitespace-nowrap">
+</div>
+          <div class="hdr-title-row"><span class="vflag vflag-dang" role="img" aria-label="Đảng kỳ"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></span>
+<p id="headerAddressText" class="text-[10px] sm:text-xs md:text-sm text-amber-100/90 leading-snug whitespace-nowrap">
             Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh
           </p>
+</div>
         </div>
       </div>
 
@@ -7901,7 +7919,29 @@ document.addEventListener('DOMContentLoaded', function () {
       }, delay);
     }
 
+    const ND_VER_KEY = 'ngodinh_members_ver';
+    let ndFromCache = false, ndMembersSaved = null;
+    async function ndCheckVersion(force) {
+      const res = await fetchFirebaseNode('ngodinh_portal/membersVersion', { timeoutMs: 6000 });
+      const ver = res.ok && res.data ? String(res.data) : '';
+      let old = null;
+      try { old = JSON.parse(localStorage.getItem(ND_VER_KEY) || 'null'); } catch (e) {}
+      // Chỉ người xem (chưa đăng nhập) mới dùng bản lưu; quá 24 giờ thì vẫn tải lại cho chắc
+      const same = !force && !authSession && ver && old && old.v === ver && Date.now() - old.t < 86400000 && (state.members || []).length > 0;
+      return { ver, same };
+    }
+    async function ndBumpVersion() {
+      const now = JSON.stringify(state.members);
+      if (now === ndMembersSaved) return;
+      try {
+        const res = await fetch(`${fbConfig.dbUrl.replace(/\/$/, '')}/ngodinh_portal/membersVersion.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'PUT', body: JSON.stringify(Date.now()) });
+        if (res.ok) ndMembersSaved = now;
+        else console.warn('Không ghi được membersVersion, kiểm tra Firebase Rules:', res.status);
+      } catch (e) { console.warn('Không ghi được membersVersion:', e); }
+    }
+
     async function loadDatabaseSection(sectionKey, force = false) {
+      if (sectionKey === 'members' && authSession && ndFromCache) { dbLazyLoaded.members = false; ndFromCache = false; }
       if (!fbConfig.dbUrl) {
         updateFirebaseStatusUI(false);
         return;
@@ -7929,6 +7969,8 @@ document.addEventListener('DOMContentLoaded', function () {
               useCacheFallback('news');
             }
           } else if (sectionKey === 'members') {
+          const { ver, same } = await ndCheckVersion(force);
+          if (same) { dbLazyLoaded.members = true; ndFromCache = true; updateFirebaseStatusUI(true, 'Đã kết nối database'); return; }
             const legacySkip = !force && fbLegacyRootSkippable();
             const [portalMemRes, rootMemRes, unlinkedRes] = await Promise.all([
               fetchFirebaseNode('ngodinh_portal/members'),
@@ -7955,6 +7997,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 let ndSameMembers = false;
                 try { ndSameMembers = JSON.stringify(state.members || []) === JSON.stringify(mergedMembers); } catch (e) {}
                 state.members = mergedMembers;
+              ndMembersSaved = JSON.stringify(mergedMembers);
+              ndFromCache = false;
+              if (ver && portalMemRes.ok) try { localStorage.setItem(ND_VER_KEY, JSON.stringify({ v: ver, t: Date.now() })); } catch (e) {}
                 if (!ndSameMembers) {
                   persistPortalCache();
                   // Chỉ vẽ ngay phần của tab đang xem; cây phả hệ / thống kê / ngày giỗ vẽ lúc rảnh để không làm đơ tab đang mở
@@ -8123,7 +8168,7 @@ document.addEventListener('DOMContentLoaded', function () {
           const send = () => fetch(membersUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.members) });
           let res = await send();
           if (res.status === 401 && await refreshAuthToken()) res = await send();
-          if (res.ok) { updateFirebaseStatusUI(true, 'Đã kết nối database'); return true; }
+          if (res.ok) { await ndBumpVersion(); updateFirebaseStatusUI(true, 'Đã kết nối database'); return true; }
           updateFirebaseStatusUI(false, 'Lỗi kết nối database (Từ chối ghi dữ liệu)');
           return false;
         } catch (e) {
@@ -8141,6 +8186,7 @@ document.addEventListener('DOMContentLoaded', function () {
           body: JSON.stringify(state)
         });
         if (res.ok) {
+          await ndBumpVersion();
           updateFirebaseStatusUI(true, 'Đã kết nối database');
           return true;
         }
@@ -9478,7 +9524,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const wives = getMemberWives(m);
       // Hiện đủ tất cả các bà, mỗi bà một dòng (tên dài tự xuống dòng)
       const wivesLines = wives.length
-        ? `<div class="w-full shrink-0">${wives.map((w, i) => `<div class="text-[9.5px] ${subTextCls} italic leading-tight break-words">${escapeXml(getWifeLineText(w, i))}</div>`).join('')}</div>`
+        ? `<div class="w-full shrink-0">${wives.map((w, i) => `<div class="text-[9.5px] ${subTextCls} italic leading-tight break-words node-wife">${escapeXml(getWifeLineText(w, i))}</div>`).join('')}</div>`
         : (m.spouse ? `<div class="node-sub-clamp text-[9.5px] ${subTextCls} italic leading-tight" title="${escapeXml(m.spouse)}">+ ${escapeXml(m.spouse)}</div>` : '');
 
       const motherLine = m.motherName
@@ -9524,8 +9570,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* ===== PHẢ ĐỒ: BỐ CỤC GỌN – các anh chị em đứng sát nhau, không bị đẩy ra xa bởi dòng dưới ===== */
-    const TREE_CARD_W = 176;      // phải trùng .member-node-card
-    const TREE_CARD_H = 186;
+    const TREE_CARD_W = 160;      // phải trùng .member-node-card
+    const TREE_CARD_H = 230;
     const TREE_SIB_GAP = 10;      // khoảng cách giữa anh chị em ruột
     const TREE_GROUP_GAP = 26;    // khoảng cách giữa 2 nhóm con của 2 cha mẹ khác nhau
     const TREE_TRACK_STEP = 7;    // khoảng cách giữa các đường nối ngang
@@ -9712,10 +9758,32 @@ document.addEventListener('DOMContentLoaded', function () {
       }).join('');
     }
 
+    /* Khung thẻ có đủ ngay (tìm kiếm, LED vẫn chạy); ruột thẻ: 20 thẻ đầu dựng ngay, còn lại điền dần */
+    let ndLazyOn = false, ndPending = new Map(), ndFillTimer = 0;
+    function ndLazyCard(i, id, make) {
+      if (!ndLazyOn || i < 20) return make();
+      ndPending.set(String(id), make);
+      return '';
+    }
+    function ndFillCard(id) {
+      const make = ndPending.get(String(id));
+      if (!make) return;
+      const card = document.querySelector('#familyTreeContainer .tree-node[data-mid="' + id + '"] .member-node-card');
+      if (card) card.insertAdjacentHTML('afterbegin', make());
+      ndPending.delete(String(id));
+    }
+    function ndFillAll() { Array.from(ndPending.keys()).forEach(ndFillCard); }
+    function ndFillLater() {
+      clearTimeout(ndFillTimer);
+      if (!ndPending.size) return;
+      ndFillTimer = setTimeout(() => { Array.from(ndPending.keys()).slice(0, 10).forEach(ndFillCard); ndFillLater(); }, 80);
+    }
+    window.addEventListener('beforeprint', ndFillAll);
+
     function buildTreeLayoutHtml(rootMembers, search, genFilter, eldestLookup, rootBadgeSuffix = '') {
-      const layout = computeTreeLayout(rootMembers, getSortedChildren, { H: 130, heightOf: m => getTreeCardHeight(m, eldestLookup.has(String(m.id))) });
+      const layout = computeTreeLayout(rootMembers, getSortedChildren, { H: 130, heightOf: () => TREE_CARD_H });
       const metaMap = buildGenealogyMetaMap();
-      const cards = layout.nodes.map(({ m, cx, top, level, h: cardH }) => {
+      const cards = layout.nodes.map(({ m, cx, top, level, h: cardH }, ndIdx) => {
         const matchSearch = !search || vnNorm(m.name).includes(vnNorm(search));
         const matchGen = genFilter === 'all' || String(m.gen) === genFilter;
         const eldestInfo = eldestLookup.get(String(m.id)) || null;
@@ -9737,7 +9805,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         return `<div class="tree-node" data-mid="${m.id}" style="left:${cx - TREE_CARD_W / 2}px;top:${top}px">
           <div onclick="if(!window.__treeWasDragged){ showMemberDetail(${m.id}); scrollToMemberDetail(); }" style="height:${cardH}px;min-height:${cardH}px;max-height:${cardH}px" class="member-node-card cursor-pointer border-2 ${cardThemeClass} ${searchRing} rounded-lg px-1.5 py-1 shadow-sm transition">
-            ${renderMemberTreeCardContent(m, badge, eldestInfo, meta)}
+            ${ndLazyCard(ndIdx, m.id, () => renderMemberTreeCardContent(m, badge, eldestInfo, meta))}
           </div>
         </div>`;
       }).join('');
@@ -10313,10 +10381,14 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       if (roots.length) {
-        const out = buildTreeLayoutHtml(roots, search, genFilter, eldestLookup, rootBadgeSuffix);
+        ndPending.clear(); ndLazyOn = true;
+        let out;
+        try { out = buildTreeLayoutHtml(roots, search, genFilter, eldestLookup, rootBadgeSuffix); }
+        finally { ndLazyOn = false; }
         container.style.width = out.width + 'px';
         container.style.height = out.height + 'px';
         container.innerHTML = out.html;
+        ndFillLater();
       } else {
         container.style.width = '';
         container.style.height = '';
@@ -10426,6 +10498,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Co phả đồ vừa khít một trang A0 ngang (1189 x 841 mm)
     const PRINT_TITLE_MM = 70; // phần tiêu đề, chú thích phía trên sơ đồ
     function preparePrintLayout() {
+      ndFillAll();
       const cont = document.getElementById('familyTreeContainer');
       if (!cont || !cont.offsetWidth) return;
       const MM = 96 / 25.4;
@@ -18774,6 +18847,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Bắt đầu tải tab đầu tiên (Tin tức) ngay, các phần còn lại tải chậm rãi theo thao tác cuộn
     syncFromFirebase();
+
+    // Sau khi trang hiện xong: lúc máy rảnh thì tải phả hệ và dựng sẵn cây
+    window.addEventListener('load', () => setTimeout(() => {
+      const prebuild = () => { if (currentActiveTab !== 'tree' && (state.members || []).length && ndNeedRender('tree')) { renderTree(); ndMarkRendered('tree'); } };
+      Promise.resolve(loadDatabaseSection('members')).catch(() => {}).then(() => fbRunWhenIdle(prebuild, 'tree'));
+    }, 800));
   </script>
 
   <!-- LIGHTBOX PHÓNG TO ẢNH & ĐỐI CHIẾU BẢN DỊCH GIA PHẢ CỔ 1894 -->
@@ -21726,7 +21805,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // === Dòng chảy LED: từ thẻ chọn, nét đứt hiện dần mỗi 0,2 giây một đoạn, cùng lúc lan lên cha và xuống các con, rồi qua thanh ngang tới anh chị em ===
-  var TICK_MS = 37, PERIOD = 22, DASH = 14;      // 14 nét + 8 hở = 22 px mỗi đoạn
+  var TICK_MS = 74, PERIOD = 22, DASH = 14;      // 14 nét + 8 hở = 22 px mỗi đoạn
   function pts(d) {
     var out = [], x = 0, y = 0, re = /([MVH])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g, mm;
     while ((mm = re.exec(d || ''))) {
@@ -22069,29 +22148,31 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. Dòng 1: "Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn"
     // Trên mobile: trải dài trọn vẹn từ mép trái khối chữ đến sát mép phải màn hình (căn đều 2 bên)
     // Trên PC: trải dài đến mép cụm nút bên phải (hoặc rộng tới 540px) và căn đều 2 bên
+    var flagW = isMobile ? 29 : 48;
     var tagTargetW = isMobile
       ? (rightEdgeFull - leftEdge)
       : Math.min(rightEdgeBeforeCtrl - leftEdge, 560);
     fitSingleLineToWidth(
       tag,
-      tagTargetW,
+      tagTargetW - flagW,
       isMobile ? 9.5 : 13,
       isMobile ? 16.5 : 21,
       true
     );
 
     // 2. Dòng 2: "DÒNG HỌ NGÔ ĐÌNH" -> luôn 1 dòng, không đè cụm nút bên phải
-    var h1AvailW = rightEdgeBeforeCtrl - leftEdge;
+    var flagW = isMobile ? 29 : 48;
+    var h1AvailW = rightEdgeBeforeCtrl - leftEdge - flagW;
     fitSingleLineToWidth(
       h1,
       h1AvailW,
-      isMobile ? 13 : 20,
+      isMobile ? 11.5 : 20,
       isMobile ? 21 : 32,
       false
     );
 
     // 3. Dòng 3: "Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh" -> 1 dòng gọn gàng
-    var addrAvailW = rightEdgeBeforeCtrl - leftEdge;
+    var addrAvailW = rightEdgeBeforeCtrl - leftEdge - flagW;
     fitSingleLineToWidth(
       addr,
       addrAvailW,
@@ -22152,7 +22233,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function isRel(n) { var c = n.classList; return c.contains('sel-main') || c.contains('rel-red') || c.contains('rel-green'); }
   function busyNow() { return root.classList.contains('nd-busy'); }
   function stamp() { dirty = true; }                      // chỉ đánh dấu "vừa lướt", gần như không tốn gì
-  function show(it) { if (it.done) return; it.done = true; it.n.classList.remove('tp-hide'); seenIds[it.id] = 1; }
+  function show(it) { if (it.done) return; it.done = true; ndFillCard(it.id); it.n.classList.remove('tp-hide'); seenIds[it.id] = 1; }
 
   // Mỗi nhịp: nếu vừa lướt thì vẽ trước các thẻ đang nằm trong khung nhìn (gần tâm trước), phần còn lại vẽ theo thứ tự từ cụ tổ xuống
   function pickInView(max) {
@@ -22232,34 +22313,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
 <!-- ===== HIỆU ỨNG: SÓNG ÁNH KIM VÀNG CHO TIÊU ĐỀ + HIỆU ỨNG THEO MÙA (nhẹ, không chặn thao tác) ===== -->
 <style id="gold-wave-season-fx">
-  @keyframes goldWaveShine {
-    from { background-position: 0% 0, 0% 0; }
-    to   { background-position: 100% 0, 100% 0; }
-  }
-  /* Dòng khẩu hiệu "Uống Nước Nhớ Nguồn..." + tiêu đề "DÒNG HỌ NGÔ ĐÌNH": vàng ánh kim, có dải sáng chạy như sóng */
-  header.royal-header-bg #headerTextStack #headerTaglineText,
-  header.royal-header-bg #headerTextStack h1.red-gold-metallic-title {
-    background-image:
-      linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 40%, rgba(255,255,240,.95) 50%, rgba(255,255,255,0) 60%, rgba(255,255,255,0) 100%),
-      linear-gradient(90deg, #C8901A 0%, #F2C84B 12.5%, #FFF3B0 25%, #F2C84B 37.5%, #C8901A 50%, #F2C84B 62.5%, #FFF3B0 75%, #F2C84B 87.5%, #C8901A 100%) !important;
-    background-size: 300% 100%, 200% 100% !important;
-    background-repeat: repeat-x, repeat-x !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-    color: transparent !important;
-    text-shadow: none !important;
-    animation: goldWaveShine 8s linear infinite !important;
-    filter: drop-shadow(0 1px 0 rgba(255,244,194,.35)) drop-shadow(0 2px 4px rgba(45,5,5,.85)) drop-shadow(0 0 8px rgba(245,180,40,.28)) !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    header.royal-header-bg #headerTextStack #headerTaglineText,
-    header.royal-header-bg #headerTextStack h1.red-gold-metallic-title {
-      animation: none !important;
-      background-position: 0% 0, 12% 0 !important;
-    }
-  }
-  /* Lớp hiệu ứng mùa: nằm dưới cửa sổ popup, không bắt chuột/chạm */
+  @keyframes goldWaveShine { from { background-position: 200% 0; } to { background-position: 0% 0; } }
+header.royal-header-bg #headerTextStack #headerTaglineText,
+header.royal-header-bg #headerTextStack h1.red-gold-metallic-title,
+header.royal-header-bg #headerTextStack #headerAddressText {
+  background-image: linear-gradient(100deg, #E0A526 0%, #E0A526 15%, #FFFFFF 25%, #E0A526 35%, #E0A526 65%, #FFFFFF 75%, #E0A526 85%, #E0A526 100%) !important;
+  background-size: 200% 100% !important; background-repeat: repeat !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  -webkit-text-fill-color: transparent !important; color: transparent !important; text-shadow: none !important;
+  filter: drop-shadow(0 2px 3px rgba(45,5,5,.85)) !important;
+  animation: goldWaveShine 3s linear infinite !important;
+}
+/* Lớp hiệu ứng mùa: nằm dưới cửa sổ popup, không bắt chuột/chạm */
   #seasonFxCanvas {
     position: fixed; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 35; opacity: .9;
