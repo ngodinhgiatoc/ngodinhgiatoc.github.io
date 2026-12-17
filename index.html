@@ -173,6 +173,8 @@
     @media (max-width: 639px) { #fundSummaryCards { grid-template-columns: 1fr !important; } }
     .fund-order { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 4px;
       border-radius:9999px; background:#8B1E1E; color:#FEF3C7; font-size:10px; font-weight:800; line-height:1; }
+    .fund-order-edit { cursor:pointer; box-shadow:0 0 0 2px rgba(252,211,77,.7); }
+    .fund-order-edit:hover { background:#681212; }
     /* Lá cờ "New" bay phấp phới ở góc trên bên phải ô quỹ */
     .fund-card > .fund-flag { position:absolute; top:0; right:10px; width:36px; height:34px; z-index:3; pointer-events:none;
       filter:drop-shadow(0 2px 2px rgba(92,14,14,.35)); transform-origin:50% 0; animation:fundFlagSway 2.4s ease-in-out infinite; }
@@ -15615,6 +15617,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <div class="font-bold text-stone-800 text-xs sm:text-sm truncate">${i + 1}. ${fundEsc(c.name)} ${isVoluntaryFund(c) ? '<span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full">Tự nguyện</span>' : ''}</div>
             <div class="text-[11px] text-stone-500 truncate">Mã quỹ: <b>${fundEsc(c.tag || '—')}</b> • ${u.txs} giao dịch • ${u.camps} đợt thu${sys ? ' • Quỹ hệ thống' : ''}</div>
           </div>
+          <div class="flex items-center gap-0.5 shrink-0" title="Đổi số thứ tự quỹ">
+            <button type="button" ${i === 0 ? 'disabled' : ''} onclick="moveFundCategoryTo('${fundEsc(c.key)}', ${i})" class="px-1.5 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Đưa lên">▲</button>
+            <select onchange="moveFundCategoryTo('${fundEsc(c.key)}', this.value)" class="border border-amber-300 rounded px-1 py-1 text-[11px] font-bold bg-white text-[#8B1E1E] cursor-pointer" title="Chọn số thứ tự">
+              ${FUND_CATEGORIES.map((_, n) => `<option value="${n + 1}" ${n === i ? 'selected' : ''}>${n + 1}</option>`).join('')}
+            </select>
+            <button type="button" ${i === FUND_CATEGORIES.length - 1 ? 'disabled' : ''} onclick="moveFundCategoryTo('${fundEsc(c.key)}', ${i + 2})" class="px-1.5 py-1 rounded bg-stone-100 hover:bg-stone-200 border border-stone-300 text-[11px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" title="Đưa xuống">▼</button>
+          </div>
           <button type="button" onclick="editFundCategory('${fundEsc(c.key)}')" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer">Sửa</button>
           <button type="button" onclick="deleteFundCategory('${fundEsc(c.key)}')" class="px-2 py-1 rounded border text-[11px] font-bold bg-red-100 hover:bg-red-200 text-red-800 border-red-200 cursor-pointer">Xóa</button>
           ${(u.txs > 0 || u.camps > 0) ? `<button type="button" onclick="deleteFundCategoryCascade('${fundEsc(c.key)}')" title="Xóa quỹ cùng toàn bộ giao dịch và đợt thu của quỹ" class="px-2 py-1 rounded border text-[11px] font-bold bg-red-700 hover:bg-red-800 text-white border-red-900 cursor-pointer whitespace-nowrap">Xóa cả dữ liệu</button>` : ''}
@@ -15738,6 +15747,41 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       resetFundCategoryForm();
       renderFund();
       showNotice(`Đã xóa loại quỹ "${c.name}".`, { type: 'success' });
+    }
+
+    /* Admin đổi số thứ tự quỹ: chuyển quỹ `key` tới vị trí newPos (1..n), các quỹ còn lại tự dồn */
+    let fundOrderBusy = false;
+    async function moveFundCategoryTo(key, newPos) {
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền đổi số thứ tự quỹ!');
+      if (fundOrderBusy) return;
+      const cur = FUND_CATEGORIES.findIndex(x => x.key === key);
+      if (cur < 0) return;
+      const target = Math.max(1, Math.min(FUND_CATEGORIES.length, Math.round(Number(newPos) || 0))) - 1;
+      if (!Number.isFinite(target) || target === cur) { renderFundCategoryManager(); return; }
+      const next = FUND_CATEGORIES.slice();
+      const [moved] = next.splice(cur, 1);
+      next.splice(target, 0, moved);
+      next.forEach((c, i) => { c.order = i + 1; });
+      fundOrderBusy = true;
+      try {
+        const r = await pushFundCategoriesToFirebase(next);
+        if (!r.ok) { alert('Không thể lưu số thứ tự quỹ lên Firebase: ' + r.reason); renderFundCategoryManager(); return; }
+        setFundCategories(next);
+        renderFundCategoryManager();
+        renderFund();
+        showNotice(`Đã chuyển "${moved.name}" lên vị trí số ${target + 1}.`, { type: 'success' });
+      } finally { fundOrderBusy = false; }
+    }
+    function promptFundOrder(key) {
+      if (!isAdminUser()) return;
+      const c = FUND_CATEGORIES.find(x => x.key === key);
+      if (!c) return;
+      const idx = FUND_CATEGORIES.indexOf(c) + 1;
+      const v = window.prompt(`Đổi số thứ tự cho "${c.name}"\nNhập số từ 1 đến ${FUND_CATEGORIES.length} (hiện tại: ${idx}):`, String(idx));
+      if (v === null) return;
+      const n = parseInt(String(v).trim(), 10);
+      if (!(n >= 1 && n <= FUND_CATEGORIES.length)) return alert(`Vui lòng nhập số từ 1 đến ${FUND_CATEGORIES.length}.`);
+      moveFundCategoryTo(key, n);
     }
 
     /* Ghi JSON lên 1 đường dẫn Firebase (có làm mới token + giới hạn thời gian) */
@@ -16333,7 +16377,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <div>
               <div class="flex items-center justify-between gap-1" ${hasNewCamp ? 'style="padding-right:40px"' : ''}>
                 <span class="text-xs font-bold text-stone-700 flex items-center gap-1.5 min-w-0">
-                  <span class="fund-order shrink-0" title="Thứ tự quỹ">${cardIdx + 1}</span>
+                  ${isAdminUser()
+                    ? `<span class="fund-order fund-order-edit shrink-0" title="Admin: bấm để đổi số thứ tự" onclick="event.stopPropagation(); promptFundOrder('${c.key}')">${cardIdx + 1}</span>`
+                    : `<span class="fund-order shrink-0" title="Thứ tự quỹ">${cardIdx + 1}</span>`}
                   <span class="truncate">${c.icon} ${c.name}</span>
                 </span>
                 <span class="flex items-center gap-1 shrink-0">
