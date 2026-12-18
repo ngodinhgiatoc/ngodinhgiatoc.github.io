@@ -1966,6 +1966,35 @@ document.addEventListener('DOMContentLoaded', function () {
 </style>
 
   <style id="mobile-fixes-4">
+  /* ===== BẢNG CHI: màu riêng, dạng thẻ — thấy ngay chi cho việc gì ===== */
+  .fund-chi-card { border: 2px solid #C2410C; box-shadow: 0 8px 22px -6px rgba(154, 52, 18, 0.32); background: #FFFAF5; }
+  .fund-chi-card .fund-subtable-head { background: linear-gradient(135deg, #7C2D12 0%, #C2410C 55%, #9A3412 100%) !important; border-bottom: 3px solid #FBBF24; }
+  .fund-chi-card .fund-subtable-head p { display: block !important; font-size: 11.5px; line-height: 1.35; margin-top: 2px; }
+  .fund-chi-card .fund-subtable-badge { background: #FEF3C7 !important; color: #9A3412 !important; border: 1.5px solid #F59E0B !important; font-weight: 800 !important; box-shadow: 0 1px 4px rgba(0,0,0,.25); white-space: normal; }
+  .chi-list { padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+  .chi-item { display: flex; align-items: flex-start; gap: 10px; background: #FFF4E8; border: 1px solid #FDBA74; border-left: 6px solid #EA580C; border-radius: .85rem; padding: 10px 11px; }
+  .chi-no { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9999px; background: #C2410C; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .chi-main { flex: 1 1 auto; min-width: 0; }
+  .chi-title { font-weight: 800; font-size: .95rem; line-height: 1.35; color: #431407; word-break: break-word; }
+  .chi-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 5px; font-size: 12px; color: #7C2D12; font-weight: 600; }
+  .chi-amt { flex: 0 0 auto; text-align: right; font-weight: 900; font-size: 1.02rem; line-height: 1.25; color: #B91C1C; white-space: nowrap; }
+  .chi-actions { margin-top: 6px; display: flex; gap: 6px; }
+  .chi-empty { padding: 26px 16px; text-align: center; color: #7C2D12; }
+  .chi-empty .chi-empty-ico { font-size: 2.2rem; line-height: 1; }
+  .chi-empty b { display: block; font-size: 1rem; margin-top: 6px; color: #9A3412; }
+  .chi-empty span { display: block; font-size: 12.5px; margin-top: 4px; color: #78350F; }
+  @media (max-width: 420px) {
+    .chi-item { flex-wrap: wrap; }
+    .chi-amt { flex: 1 0 100%; text-align: right; padding-top: 4px; border-top: 1px dashed #FDBA74; font-size: 1.1rem; }
+  }
+  /* "Thời gian thực" và "N khoản • tổng tiền" cùng một hàng */
+  .fund-badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .fund-badge-row .fund-subtable-badge { white-space: nowrap; }
+  @media (max-width: 639px) {
+    .fund-subtable-head .fund-badge-row { width: 100%; flex-wrap: nowrap; }
+    .fund-badge-row .rt-badge { flex: 0 0 auto; }
+    .fund-badge-row .fund-subtable-badge { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: 11px !important; padding: 3px 9px !important; }
+  }
     /* Nhãn "Thời gian thực": nền sáng, chữ đậm nổi bật (hủy hiệu ứng chữ trong suốt kế thừa từ chữ vàng gradient) */
     .rt-badge { background: #ECFDF5 !important; color: #047857 !important; -webkit-text-fill-color: #047857 !important; border: 1.5px solid #10B981 !important; font-weight: 800 !important; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.28); padding: 3px 10px !important; letter-spacing: .01em; }
     .rt-badge * { -webkit-text-fill-color: #047857; }
@@ -5370,33 +5399,31 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           </div>
         </div>
 
-        <div id="fundLedgerCountBadge" class="text-xs font-semibold text-[#8B1E1E] px-1">Hiển thị 0 giao dịch thu/chi</div>
-
         <!-- BẢNG THU: người đã nộp -->
         <div id="fundThuBlock" class="fund-subtable-card">
           <div class="fund-subtable-head">
             <div>
-              <h4 class="font-serif-vn font-bold text-base gold-gradient-text flex flex-wrap items-center gap-2">
-                <span>📜 Bảng Thu — Người Đã Nộp</span>
-                <span class="rt-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-400/50" title="Tự động cập nhật theo thời gian thực ngay khi đối soát xong">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span>Thời gian thực</span>
-                </span>
-              </h4>
+              <h4 class="font-serif-vn font-bold text-base gold-gradient-text">📜 Bảng Thu — Người Đã Nộp</h4>
               <p class="text-[11px] text-amber-100/90">Ai đã nộp, nộp vào quỹ nào, bao nhiêu, ngày nào (tự động cập nhật ngay khi đối soát)</p>
             </div>
-            <div id="fundThuSummary" class="fund-subtable-badge"></div>
+            <div class="fund-badge-row">
+              <span class="rt-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-400/50" title="Tự động cập nhật theo thời gian thực ngay khi đối soát xong">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Thời gian thực</span>
+              </span>
+              <div id="fundThuSummary" class="fund-subtable-badge"></div>
+            </div>
           </div>
           <div id="fundClaimsPanel" class="hidden"></div>
           <div id="fundThuBody"></div>
         </div>
 
         <!-- BẢNG CHI: nguồn chi -->
-        <div id="fundChiBlock" class="fund-subtable-card">
+        <div id="fundChiBlock" class="fund-subtable-card fund-chi-card">
           <div class="fund-subtable-head">
             <div>
-              <h4 class="font-serif-vn font-bold text-base gold-gradient-text">🏮 Bảng Chi — Nguồn Chi</h4>
-              <p class="text-[11px] text-amber-100/90">Khoản chi được lấy từ quỹ nào, chi cho việc gì</p>
+              <h4 class="font-serif-vn font-bold text-base gold-gradient-text">🏮 Bảng Chi — Quỹ Đã Chi Vào Việc Gì</h4>
+              <p class="text-[11px] text-amber-100/90">Mỗi khoản chi được công khai: chi cho việc gì, trích từ quỹ nào, bao nhiêu tiền, ngày nào</p>
             </div>
             <div id="fundChiSummary" class="fund-subtable-badge"></div>
           </div>
@@ -5405,7 +5432,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       </div>
 
       <!-- 2B. THỐNG KÊ ĐÃ NỘP / CHƯA NỘP (5 QUỸ ĐỊNH KỲ & QUỸ CÔNG ĐỨC) -->
-      <div class="fund-section-card p-5 md:p-6 space-y-4">
+      <div id="fundStatSection" class="fund-section-card p-5 md:p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 id="fundStatTitle" class="font-serif-vn text-xl font-bold text-[#8B1E1E]">✅ Thống Kê Đã Nộp &amp; Chưa Nộp</h3>
@@ -15601,13 +15628,25 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pfReplayPaid() { if (window.pfLastPaid) pfSpeakText(pfPaidSentence(window.pfLastPaid), true); }
     /* "Nhấn vào đây để xem danh sách đã nộp" → đóng cửa sổ nộp quỹ, sang tab Quỹ, cuộn tới Bảng Thu */
     function pfGoToPaidList() {
-      pfStopSpeech();
+      try { pfStopSpeech(); } catch (e) {}
       try { pfBannerDismiss(); } catch (e) {}
-      try { const m = document.getElementById('payFundModal'); if (m && m.classList.contains('flex')) closeModal('payFundModal'); } catch (e) {}
+      // Đóng mọi hộp thoại nộp quỹ đang nổi (Chọn ngân hàng & Quét mã QR, Nộp quỹ, Nhắc nộp) rồi ép ẩn hẳn
+      ['payBankModal', 'payFundModal', 'payRemindModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!el.classList.contains('hidden')) { try { closeModal(id); } catch (e) {} }
+        clearTimeout(el._pfT);
+        el.classList.remove('pf-out', 'flex');
+        el.classList.add('hidden');
+      });
+      // Sang tab Quỹ & Thu Chi (nếu chưa ở đó) rồi cuộn tới phần Thống kê Đã nộp & Chưa nộp
       try { if (typeof currentActiveTab === 'undefined' || currentActiveTab !== 'fund') switchTab('fund'); } catch (e) {}
-      const scroll = () => { const el = document.getElementById('fundThuBlock'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-      setTimeout(scroll, 350); setTimeout(scroll, 1100);
       try { refreshFundsRealtimeNow(true); } catch (e) {}
+      const scroll = () => {
+        const el = document.getElementById('fundStatSection') || document.getElementById('fundStatTitle');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      setTimeout(scroll, 120); setTimeout(scroll, 700); setTimeout(scroll, 1500);
     }
     const PF_LINK_STYLE = 'box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .8rem;border-radius:.85rem;border:1.5px solid currentColor;background:rgba(52,211,153,.14);font-weight:700;font-size:.9rem;line-height:1.25;text-align:center;cursor:pointer;color:inherit';
     function pfPaidLinksHtml() {
@@ -16656,9 +16695,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const sum = document.getElementById(isThu ? 'fundThuSummary' : 'fundChiSummary');
       if (!body || !sum) return;
       const total = list.reduce((t, f) => t + parseFundAmount(f.amount), 0);
-      sum.textContent = `${list.length} khoản • ${isThu ? '+' : '-'}${total.toLocaleString('vi-VN')} đ`;
+      if (isThu) sum.textContent = `${list.length} khoản • +${total.toLocaleString('vi-VN')} đ`;
+      else sum.innerHTML = `Tổng đã chi: <b>-${total.toLocaleString('vi-VN')} đ</b> • ${list.length} khoản`;
       if (!list.length) {
-        body.innerHTML = `<div class="p-6 text-center text-stone-500 italic text-xs sm:text-sm">${(Array.isArray(state.funds) && state.funds.length) ? (isThu ? 'Chưa có khoản thu nào phù hợp với điều kiện lọc.' : 'Chưa có khoản chi nào phù hợp với điều kiện lọc.') : 'Chưa có dữ liệu'}</div>`;
+        const hasAny = Array.isArray(state.funds) && state.funds.length;
+        if (isThu) {
+          body.innerHTML = `<div class="p-6 text-center text-stone-500 italic text-xs sm:text-sm">${hasAny ? 'Chưa có khoản thu nào phù hợp với điều kiện lọc.' : 'Chưa có khoản thu nào được ghi nhận.'}</div>`;
+        } else {
+          body.innerHTML = hasAny
+            ? `<div class="chi-empty"><div class="chi-empty-ico">🔎</div><b>Chưa có khoản chi nào phù hợp với điều kiện lọc</b><span>Thử chọn "Tất cả" ở các ô lọc phía trên.</span></div>`
+            : `<div class="chi-empty"><div class="chi-empty-ico">🏮</div><b>Chưa có khoản chi nào</b><span>Mọi khoản chi của quỹ sẽ được công khai tại đây: chi cho việc gì, trích từ quỹ nào, bao nhiêu tiền, ngày nào.</span></div>`;
+        }
         return;
       }
       const limit = fundLedgerLimit[kind] || 30;
@@ -16678,6 +16725,27 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const c = getFundCategoryMeta(normalizeFundCategory(f));
         return `<span class="fund-pill ${c.badgeClass}">${c.icon} ${c.name}</span>`;
       };
+
+      if (!isThu) {
+        const chiItems = shown.map((f, i) => {
+          const c = getFundCategoryMeta(normalizeFundCategory(f));
+          const acts = editable ? `<div class="chi-actions"><button type="button" onclick="openFundModal(${f.id})" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-bold cursor-pointer">Sửa</button><button type="button" onclick="deleteFund(${f.id})" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-[11px] font-bold cursor-pointer">Xóa</button></div>` : '';
+          return `<div class="chi-item">
+            <div class="chi-no">${i + 1}</div>
+            <div class="chi-main">
+              <div class="chi-title">${fundEsc(cleanDesc(f.desc))}</div>
+              <div class="chi-meta"><span>📅 ${fundEsc(f.date || '—')}</span><span class="fund-pill ${c.badgeClass}">Trích từ quỹ: ${c.icon} ${c.name}</span></div>
+              ${acts}
+            </div>
+            <div class="chi-amt">-${fmtN(parseFundAmount(f.amount))}</div>
+          </div>`;
+        }).join('');
+        const moreChi = list.length > shown.length
+          ? `<div class="p-2 text-center"><button type="button" onclick="fundLedgerMore('${kind}')" class="btn-fund btn-fund-gold px-3.5 py-1.5 text-xs">⬇️ Xem thêm (còn ${list.length - shown.length} khoản)</button></div>`
+          : '';
+        body.innerHTML = `<div class="chi-list">${chiItems}</div>${moreChi}`;
+        return;
+      }
 
       const head = isThu
         ? `<th class="text-center w-10">STT</th><th class="text-left">Ngày nộp</th><th class="text-left">Người nộp</th><th class="text-left">Nguồn quỹ</th><th class="text-right">Số tiền thu</th><th class="text-left">Nội dung chuyển khoản</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`
