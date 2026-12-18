@@ -10317,6 +10317,54 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     // Điểm giống nhau giữa chuỗi gõ và tên (không phân biệt dấu, chịu được gõ sai 1–2 ký tự, đảo thứ tự từ)
+    // ===== Xếp hạng tìm kiếm tên: ưu tiên TÊN (từ cuối), rồi tên đệm, cuối cùng mới đến HỌ =====
+    const VI_COLL = new Intl.Collator('vi');
+    function nameStripTitle(n) { return String(n || '').replace(/^(Cụ tự|Cụ|Ông|Bà)\s+/i, '').trim(); }
+    function nameParts(n) {
+      const w = nameStripTitle(n).split(/\s+/).filter(Boolean);
+      return { ho: w.length > 1 ? w[0] : '', mid: w.length > 2 ? w.slice(1, -1).join(' ') : '', given: w.length ? w[w.length - 1] : '' };
+    }
+    // Trả về {score} (nhỏ hơn = đứng trước) hoặc null nếu không khớp
+    function nameSearchRank(rawQ, fullName, fuzzy) {
+      const qn = vnNorm(rawQ);
+      if (!qn) return null;
+      const clean = nameStripTitle(fullName);
+      const wa = clean.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+      const wn = vnNorm(clean).split(' ').filter(Boolean);
+      const qa = String(rawQ).toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+      const qw = qn.split(' ').filter(Boolean);
+      const k = qw.length, n = wn.length;
+      let best = null;
+      const put = v => { if (best === null || v < best) best = v; };
+      for (let i = 0; i + k <= n; i++) {
+        let ok = true, acc = true, exact = true;
+        for (let j = 0; j < k; j++) {
+          const w = wn[i + j], q = qw[j];
+          if (w === q) { if (wa[i + j] !== qa[j]) acc = false; }
+          else if (j === k - 1 && w.indexOf(q) === 0) { acc = false; exact = false; }
+          else { ok = false; break; }
+        }
+        if (!ok) continue;
+        const sub = acc ? 0 : (exact ? 1 : 2);
+        if (i + k === n) put(sub);                    // khớp ở cuối = khớp phần TÊN
+        else if (i > 0) put(4 + sub / 10);            // khớp ở tên đệm
+        else put(5 + sub / 10);                       // khớp ở HỌ (đầu tên)
+      }
+      if (best !== null) return { score: best };
+      if (k === 1 && n && wn[n - 1].indexOf(qn) >= 0) return { score: 3 };   // tên có chứa từ khoá
+      if (vnNorm(fullName).indexOf(qn) >= 0) return { score: 6 };              // nằm đâu đó trong họ tên
+      if (fuzzy !== false) {
+        const sc = treeSuggestScore(qn, vnNorm(fullName));
+        if (sc > 0) return { score: 7 + (100 - sc) / 100 };
+      }
+      return null;
+    }
+    function nameRankCmp(a, b) {
+      if (a.rk.score !== b.rk.score) return a.rk.score - b.rk.score;
+      const pa = nameParts(a.name), pb = nameParts(b.name);
+      return VI_COLL.compare(pa.given, pb.given) || VI_COLL.compare(pa.mid, pb.mid) || VI_COLL.compare(pa.ho, pb.ho) || (Number(a.gen) - Number(b.gen));
+    }
+
     function treeSuggestScore(q, name) {
       if (!q) return 0;
       if (name === q) return 100;
@@ -10393,14 +10441,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         entries.sort((a, b) => Number(a.m.gen) - Number(b.m.gen) || (typeof compareMembersByOrder === 'function' ? compareMembersByOrder(a.m, b.m) : 0));
       } else {
         scope.forEach(m => {
-          const sc = treeSuggestScore(q, vnNorm(m.name));
-          if (sc > 0) entries.push({ m, wife: null, sc });
+          const rk = nameSearchRank(raw, m.name);
+          if (rk) entries.push({ m, wife: null, rk, name: m.name, gen: m.gen });
           treeSuggestWivesOf(m).forEach(w => {
-            const ws = treeSuggestScore(q, vnNorm(w.name));
-            if (ws > 0) entries.push({ m, wife: w, sc: ws });
+            const wr = nameSearchRank(raw, w.name);
+            if (wr) entries.push({ m, wife: w, rk: wr, name: w.name, gen: m.gen });
           });
         });
-        entries.sort((a, b) => b.sc - a.sc || Number(a.m.gen) - Number(b.m.gen));
+        entries.sort(nameRankCmp);
       }
       treeSuggestItems = entries;
       treeSuggestActive = entries.length ? 0 : -1;
@@ -14693,9 +14741,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       });
     }
     /* Tìm theo tên; kéo thêm người thân: chồng ↔ vợ, con chưa lập gia đình → cha, mẹ */
-    function pfSearchPool(pool, q) {
+    function pfSearchPool(pool, q, rawQ) {
       if (!q) return pool.slice(0, 40).map(m => ({ m, i: m.i }));
-      const primary = pool.filter(x => x.key.includes(q));
+      const primary = pool.map(x => ({ x, name: x.name, gen: 0, rk: nameSearchRank(rawQ || q, x.name, false) }))
+        .filter(a => a.rk).sort(nameRankCmp).map(a => a.x);
       const prim = new Set(primary.map(x => x.id));
       const byId = new Map(pool.map(x => [x.id, x]));
       const out = []; const seen = new Set();
@@ -14715,7 +14764,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       updatePayFund();
       const pool = id === 'pfPayer' ? pfPayerPool : pfProxyPool;
       const q = noAccentUpper(inp.value);
-      const hits = pfSearchPool(pool, q);
+      const hits = pfSearchPool(pool, q, inp.value);
       list.innerHTML = hits.length
         ? hits.map(x => { const br = x.m.br, bt = br >= 1 && br <= 4 ? 'Cành ' + br : 'Gốc'; return `<div onmousedown="event.preventDefault();pfComboPick('${id}',${x.i})" class="ts-row ${br >= 1 && br <= 4 ? 'ts-b' + br : 'ts-b0'} ${x.m.wife ? 'ts-wife' : (x.m.male ? 'ts-male' : 'ts-female')}"><span class="ts-ic">${x.m.male ? '♂' : '♀'}</span><span class="ts-body">${escapeHtmlAttr(x.m.label)}</span><span class="ts-chip">${(x.m.wife ? 'Dâu • ' : '') + bt}</span></div>`; }).join('')
         : '<div class="px-3 py-2 text-xs text-stone-500">Không tìm thấy tên phù hợp</div>';
@@ -18997,8 +19046,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const all = kinAllPeople();
         if (browse || !q) arr = all.slice().sort((a, b) => Number(a.gen) - Number(b.gen));
         else {
-          arr = all.map(m => ({ m, sc: treeSuggestScore(q, vnNorm(m.name)) })).filter(x => x.sc > 0)
-            .sort((a, b) => b.sc - a.sc || Number(a.m.gen) - Number(b.m.gen)).slice(0, 30).map(x => x.m);
+          arr = all.map(m => ({ m, name: m.name, gen: m.gen, rk: nameSearchRank(raw, m.name) })).filter(x => x.rk)
+            .sort(nameRankCmp).slice(0, 30).map(x => x.m);
         }
         st.items = arr;
         st.active = arr.length ? 0 : -1;
@@ -23142,6 +23191,66 @@ header.royal-header-bg #headerTextStack #headerAddressText {
   .reveal-on-scroll.is-revealed { transform: translate3d(0, 0, 0); }
   html.low-end-device .reveal-on-scroll { transform: none !important; transition: opacity .12s ease-out !important; }
   .reveal-img-blur { transition: opacity .2s ease-out !important; }
+</style>
+<style id="combo-theme">
+/* ===== Đồng bộ màu cho toàn bộ ô chọn (combobox) theo phong cách đỏ son – vàng đồng – giấy cổ ===== */
+select:not(.lm-native) {
+  -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;
+  background-color: #FFF6DC !important;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%238B1E1E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 8l5 5 5-5'/></svg>"),
+    linear-gradient(180deg, #FFFDF4 0%, #FDEFC8 100%) !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: right .6rem center, 0 0 !important;
+  background-size: 13px 13px, 100% 100% !important;
+  border: 1px solid #C59B27 !important;
+  color: #5C0E0E !important;
+  font-weight: 600;
+  padding-right: 2rem !important;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255,255,255,.85) inset, 0 1px 2px rgba(139,30,30,.08);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+select:not(.lm-native).px-1 { padding-right: 1.6rem !important; }
+select:not(.lm-native):hover:not(:disabled) {
+  border-color: #8B1E1E !important;
+  background-color: #FFF0C2 !important;
+}
+select:not(.lm-native):focus {
+  outline: none !important;
+  border-color: #8B1E1E !important;
+  box-shadow: 0 0 0 3px rgba(139,30,30,.16) !important;
+}
+select:not(.lm-native):disabled { opacity: .55; cursor: not-allowed; filter: grayscale(.25); }
+select option, select optgroup { background: #FFFBF0; color: #4A0B0B; font-weight: 500; }
+select option:checked { background: #F5D78A; color: #5C0E0E; font-weight: 700; }
+select optgroup { font-weight: 800; color: #8B1E1E; }
+
+/* Ô gõ-để-chọn (combobox dạng ô nhập) */
+#treeSearch, .person-picker .pp-input, #pfPayerText, #pfProxyText {
+  background-color: #FFF6DC !important;
+  background-image: linear-gradient(180deg, #FFFDF4 0%, #FDEFC8 100%) !important;
+  border: 1px solid #C59B27 !important;
+  color: #5C0E0E !important;
+  font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255,255,255,.85) inset, 0 1px 2px rgba(139,30,30,.08);
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+#treeSearch::placeholder, .person-picker .pp-input::placeholder, #pfPayerText::placeholder, #pfProxyText::placeholder { color: #A8884A; font-weight: 500; }
+#treeSearch:hover, .person-picker .pp-input:hover, #pfPayerText:hover, #pfProxyText:hover { border-color: #8B1E1E !important; }
+#treeSearch:focus, .person-picker .pp-input:focus, #pfPayerText:focus, #pfProxyText:focus {
+  outline: none !important; border-color: #8B1E1E !important; box-shadow: 0 0 0 3px rgba(139,30,30,.16) !important;
+}
+.person-picker .pp-caret { color: #8B1E1E; }
+
+/* Khung danh sách xổ xuống */
+.tree-suggest, #pfPayerList, #pfProxyList {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FFF6DC 100%) !important;
+  border: 2px solid #C59B27 !important;
+  box-shadow: 0 14px 30px -8px rgba(92,14,14,.38) !important;
+}
+#memberModal select { padding-right: 1.7rem !important; }
 </style>
 </body>
 </html>
