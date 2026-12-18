@@ -4073,6 +4073,37 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 .vflag-vn i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M15%204l1.35%204.15h4.36l-3.53%202.56%201.35%204.14L15%2012.29l-3.53%202.56%201.35-4.14-3.53-2.56h4.36z%27/%3E%3C/svg%3E"); }
 .vflag-dang i { background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2030%2020%27%20preserveAspectRatio%3D%27none%27%3E%3Crect%20width%3D%2730%27%20height%3D%2720%27%20fill%3D%27%23DA251D%27/%3E%3Cg%20stroke%3D%27%23FFDD00%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20stroke-width%3D%271.6%27%20d%3D%27M13%204.2C19%204%2022.5%209%2019.8%2013.2C17.8%2016.3%2013.6%2016.4%2011.2%2013.8%27/%3E%3Cpath%20stroke-width%3D%272.2%27%20d%3D%27M11%2014L9.3%2015.8%27/%3E%3Cpath%20stroke-width%3D%271.7%27%20d%3D%27M11.5%208.5L19.5%2016%27/%3E%3C/g%3E%3Cpath%20fill%3D%27%23FFDD00%27%20d%3D%27M8.6%208.6l3.6-3.4%202%201.9-1.2%201.1-1-.8-1.6%202.9z%27/%3E%3C/svg%3E"); }
 </style>
+
+<style id="fix-kinship-picker">
+  .kin-card { position: relative !important; z-index: 60 !important; overflow: visible !important; }
+  .kin-card .kin-pick { overflow: visible !important; }
+  .kin-card .person-picker { position: relative !important; z-index: 10 !important; }
+  .kin-card .person-picker.pp-open,
+  .kin-card .person-picker:focus-within { z-index: 999 !important; }
+  .kin-card .pp-list {
+    z-index: 1000 !important;
+    pointer-events: auto !important;
+  }
+  .kin-card .pp-list .tree-suggest-item {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<style id="kin-row-layout">
+/* Thẻ xưng hô: mỗi kết quả 1 dòng, 2 ô (trái: A gọi B | phải: Xưng hô) */
+#kinshipResultBox .kin-rows { display: flex !important; flex-direction: column; gap: 8px !important; }
+#kinshipResultBox .kin-res.kin-row { display: grid !important; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: stretch; gap: 0; padding: 0 !important; overflow: hidden; }
+#kinshipResultBox .kin-row .kin-who { padding: 8px 10px !important; font-size: 12px !important; line-height: 1.55 !important; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+#kinshipResultBox .kin-row .kin-line { display: block; }
+#kinshipResultBox .kin-row .kin-call { color: #78716C; margin-left: 2px; }
+#kinshipResultBox .kin-row .kin-tier { font-size: 9.5px !important; padding: 0 5px !important; margin-right: 3px !important; }
+#kinshipResultBox .kin-row .kin-nm svg { width: 12px; height: 12px; }
+#kinshipResultBox .kin-row .kin-ans { border-left: 2px solid var(--tsb); background: rgba(255,255,255,.55); padding: 6px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+#kinshipResultBox .kin-row .kin-ans-lb { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #78716C; line-height: 1.2; }
+#kinshipResultBox .kin-row .kin-term { margin-top: 2px !important; font-size: 1.15rem !important; line-height: 1.25 !important; overflow-wrap: anywhere; }
+@media (max-width: 380px) { #kinshipResultBox .kin-res.kin-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } #kinshipResultBox .kin-row .kin-term { font-size: 1rem !important; } }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- ===== THANH TIẾN TRÌNH LƯU DỮ LIỆU (tự động cho mọi thao tác ghi xuống cơ sở dữ liệu) ===== -->
@@ -8702,7 +8733,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         loadDatabaseSection('news');
       } else if (tabId === 'tree') {
         treeZoom = DEFAULT_TREE_ZOOM;
-        if (ndNeedRender('tree')) { renderTree(); renderKinshipCard(); ndMarkRendered('tree'); }
+        if (ndNeedRender('tree')) { renderTree(); populateKinshipSelectors(); ndMarkRendered('tree'); } else { populateKinshipSelectors(); }
         loadDatabaseSection('members');
         requestAnimationFrame(() => {
           applyTreeZoom();
@@ -15359,7 +15390,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pfWaitText(code, sec) {
       const lv = pfWaitLevel(sec);
       const claimBtn = '<br><button type="button" class="pf-warn-btn" onclick="pfClaimPaid()">✅ Tôi đã chuyển khoản — báo Ban quản lý</button>';
-      if (lv === 0) return { lv, title: '⏳ Chờ đối soát', msg: `Mã <b class="font-mono">${code}</b> — đang chờ ngân hàng báo tiền về (thường dưới 1 phút).` };
+      if (lv === 0) return { lv, title: '⏳ Chờ đối soát', msg: `Mã <b class="font-mono">${code}</b> — đang chờ ngân hàng báo tiền về (tối đa 3 phút).` };
       if (lv === 1) return { lv, title: '🕒 Chưa nhận được tín hiệu từ ngân hàng', msg: `Hãy mở app ngân hàng xem <b>tiền đã bị trừ chưa</b>. Nếu đã trừ tiền: <b>đừng chuyển lại</b>, hệ thống sẽ tự ghi nhận; bấm nút dưới để báo Ban quản lý đối chiếu sao kê.${claimBtn}` };
       return { lv, title: '⚠️ Chưa ghi nhận được giao dịch', msg: `Quá 15 phút chưa thấy tiền về cho mã <b class="font-mono">${code}</b>. Nếu app ngân hàng báo <b>đã chuyển thành công</b>, <b>không chuyển lại</b> — hãy bấm nút dưới, Ban quản lý sẽ đối chiếu với sao kê MB Bank rồi xác nhận. Nếu app báo lỗi/chưa trừ tiền: giao dịch chưa thực hiện, có thể tạo mã mới.${claimBtn} <button type="button" class="pf-warn-btn" style="background:#57534e" onclick="pfCopyReport()">📋 Sao chép nội dung báo</button>` };
     }
@@ -19096,14 +19127,25 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return base;
     }
 
+    let _kinOptionsSig = '';
     function populateKinshipSelectors() {
       const sel1 = document.getElementById('kinshipPerson1');
       const sel2 = document.getElementById('kinshipPerson2');
       if (!sel1 || !sel2) return;
+      const people = kinAllPeople();
+      const sig = people.length + '|' + people.map(m =>
+        m.isWife
+          ? `W:${m.id}:${m.gen}:${m.name}:${m.husband ? m.husband.id : ''}`
+          : `M:${m.id}:${m.gen}:${m.name}:${m.gender}`
+      ).join(';');
+      if (sig === _kinOptionsSig && sel1.options.length > 1 && sel2.options.length > 1) {
+        return;
+      }
+      _kinOptionsSig = sig;
       const prev1 = sel1.value;
       const prev2 = sel2.value;
 
-      const optionsHtml = '<option value="">Nhập tên...</option>' + kinAllPeople().map(m => m.isWife
+      const optionsHtml = '<option value="">Nhập tên...</option>' + people.map(m => m.isWife
         ? `<option value="${m.id}">Đời ${m.gen} • ${wifeShowName(m.name)} (vợ ông: ${husbandPlainName(m.husband)})</option>`
         : `<option value="${m.id}">Đời ${m.gen} • ${m.name} (${m.gender})</option>`
       ).join('');
@@ -19186,28 +19228,60 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         } else if (ev.key === 'Enter') { ev.preventDefault(); if (n) choose(Math.max(0, st.active)); }
         else if (ev.key === 'Escape') { close(); inp.blur(); }
       });
-      // Điện thoại: chạm để cuộn danh sách KHÔNG được coi là chọn. Chỉ chọn khi nhấc tay mà không trượt.
-      let sx = 0, sy = 0, moved = false;
-      list.addEventListener('touchstart', ev => { st.touching = true; moved = false; const t = ev.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
-      list.addEventListener('touchmove', ev => { const t = ev.touches[0]; if (Math.abs(t.clientX - sx) > 8 || Math.abs(t.clientY - sy) > 8) moved = true; }, { passive: true });
-      const endTouch = () => { setTimeout(() => { st.touching = false; }, 350); };
+      // Điện thoại & máy tính: chọn mượt, chống mất click do blur/scroll
+      let sx = 0, sy = 0, moved = false, choosing = false;
+      const doChoose = (idx) => {
+        if (choosing) return;
+        choosing = true;
+        choose(idx);
+        setTimeout(() => { choosing = false; }, 250);
+      };
+      list.addEventListener('touchstart', ev => {
+        st.touching = true; moved = false;
+        if (ev.touches && ev.touches[0]) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }
+      }, { passive: true });
+      list.addEventListener('touchmove', ev => {
+        if (ev.touches && ev.touches[0]) {
+          if (Math.abs(ev.touches[0].clientX - sx) > 10 || Math.abs(ev.touches[0].clientY - sy) > 10) moved = true;
+        }
+      }, { passive: true });
+      const endTouch = () => { setTimeout(() => { st.touching = false; }, 400); };
       list.addEventListener('touchend', ev => {
         const b = ev.target.closest('.tree-suggest-item');
-        endTouch();
-        if (!b || moved) return;
-        ev.preventDefault();           // chặn click ảo phát sinh sau touchend
-        choose(Number(b.dataset.i));
+        if (!b || moved) { endTouch(); return; }
+        ev.preventDefault();
+        ev.stopPropagation();
+        const idx = Number(b.getAttribute('data-i'));
+        st.touching = false;
+        doChoose(idx);
       });
       list.addEventListener('touchcancel', endTouch);
-      // Chuột: giữ focus ô nhập, chọn khi bấm
-      list.addEventListener('mousedown', ev => { if (ev.target.closest('.tree-suggest-item')) ev.preventDefault(); });
+      list.addEventListener('pointerdown', ev => {
+        const b = ev.target.closest('.tree-suggest-item');
+        if (!b) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        st.touching = true;
+      });
+      list.addEventListener('mousedown', ev => {
+        if (ev.target.closest('.tree-suggest-item')) ev.preventDefault();
+      });
       list.addEventListener('click', ev => {
         const b = ev.target.closest('.tree-suggest-item');
         if (!b) return;
-        choose(Number(b.dataset.i));
+        ev.preventDefault();
+        ev.stopPropagation();
+        st.touching = false;
+        doChoose(Number(b.getAttribute('data-i')));
       });
       // Chạm ra ngoài thì đóng danh sách
-      document.addEventListener('pointerdown', ev => { if (!wrap.contains(ev.target) && list.style.display === 'block') { st.touching = false; inp.blur(); close(); } });
+      document.addEventListener('pointerdown', ev => {
+        if (!wrap.contains(ev.target) && list.style.display === 'block') {
+          st.touching = false;
+          inp.blur();
+          close();
+        }
+      });
       st.sync();
     }
 
@@ -19243,14 +19317,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         : (sp === upper ? '<span class="kin-tier up">Bậc trên</span>' : '<span class="kin-tier down">Bậc dưới</span>');
       const cardFor = (sp, li) => {
         const term = getKinshipCallExt(sp, li, memberMap).term;
-        return `<div class="kin-res ts-b${kinBranchNum(sp)}">
-            <div class="kin-who"><span class="kin-pair">${tier(sp)}${nm(sp)}</span> gọi <span class="kin-pair">${tier(li)}${nm(li)}</span> là:</div>
-            <div class="kin-term font-serif-vn">${escapeXml(term)}</div>
+        return `<div class="kin-res kin-row ts-b${kinBranchNum(sp)}">
+            <div class="kin-who">
+              <div class="kin-line"><span class="kin-pair">${tier(sp)}${nm(sp)}</span> <span class="kin-call">gọi</span></div>
+              <div class="kin-line"><span class="kin-pair">${tier(li)}${nm(li)}</span> <span class="kin-call">là:</span></div>
+            </div>
+            <div class="kin-ans">
+              <div class="kin-ans-lb">Xưng hô</div>
+              <div class="kin-term font-serif-vn">${escapeXml(term)}</div>
+            </div>
           </div>`;
       };
 
       box.innerHTML = `
-        <div class="kin-res-grid grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="kin-res-grid kin-rows">
           ${cardFor(upper, lower)}
           ${cardFor(lower, upper)}
         </div>
