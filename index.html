@@ -5409,7 +5409,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 id="fundStatTitle" class="font-serif-vn text-xl font-bold text-[#8B1E1E]">✅ Thống Kê Đã Nộp &amp; Chưa Nộp</h3>
-            <p id="fundStatSubtitle" class="text-xs text-stone-500 mt-0.5">Quỹ định kỳ tính theo nam đinh còn sống trong phả đồ; quỹ tự nguyện thống kê số người đã đóng góp theo từng năm.</p>
+            <p id="fundStatSubtitle" class="text-xs text-stone-500 mt-0.5">Tông khoản, Xây dựng, Khuyến học, Thăm hỏi, Tín dụng: chỉ tính nam đinh còn sống; các quỹ còn lại tính tất cả người còn sống (nam, nữ, con dâu), trừ người đã mất.</p>
           </div>
           <div class="act-row flex flex-wrap items-center gap-2">
             <select id="fundStatYear" onchange="renderFundPayStats()" aria-label="Năm thống kê" class="border border-[#C59B27] rounded-xl px-3 py-2 bg-white text-xs font-bold text-[#8B1E1E] shadow-xs focus:outline-none"></select>
@@ -8156,10 +8156,18 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
     function fundRecordTs(f, dateStr) {
       const cands = [f.ts, f.timestamp, f.paidAt, f.createdAt, f.time, f.datetime, f.transactionTime, f.transactionDate, f.date, dateStr];
-      for (const c of cands) { const v = fundParseTime(c); if (v) return v; }
-      const n = Number(f.id);
-      if (Number.isFinite(n) && n > 1e12) return n;
-      return fundPushIdTs(f.id);
+      let v = 0;
+      for (const c of cands) { v = fundParseTime(c); if (v) break; }
+      if (!v) { const n = Number(f.id); v = (Number.isFinite(n) && n > 1e12) ? n : fundPushIdTs(f.id); }
+      if (!v) return 0;
+      // Giờ phải thuộc đúng ngày đang hiển thị ở cột "Ngày nộp": nếu lệch ngày thì giữ giờ-phút, đưa về ngày của sổ quỹ
+      const dv = fundDateValue(dateStr);
+      if (dv) {
+        const d = new Date(v);
+        const cur = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+        if (cur !== dv) v = new Date(Math.floor(dv / 10000), Math.floor((dv % 10000) / 100) - 1, dv % 100, d.getHours(), d.getMinutes(), d.getSeconds()).getTime();
+      }
+      return v;
     }
     function normalizeFundRecord(f, idx = 0) {
       const desc = String(f.desc ?? f.description ?? f.content ?? f.noi_dung ?? f.title ?? f.memo ?? '').trim();
@@ -16416,7 +16424,33 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const ab = abbrevPayerName(m.name);
         if (ab && ab !== full && ab.indexOf(' ') > 0) entries.push({ m, key: ab, type: 1 });
       });
-      return { all, byId, entries };
+      // Con dâu: tên vợ ghi trong hồ sơ nam đinh (người nộp là con dâu thì không có hồ sơ thành viên riêng)
+      const wives = [];
+      all.filter(m => m.gender !== 'Nữ').forEach(m => {
+        let names = [];
+        try { names = (typeof getMemberWives === 'function' ? getMemberWives(m) : []).map(w => String((w && w.name) || '').trim()); } catch (e) { names = []; }
+        if (!names.filter(Boolean).length && m.spouse) names = String(m.spouse).split(/[•;]/).map(s => s.trim());
+        names.filter(Boolean).forEach(nm => {
+          const full = noAccentUpper(nm);
+          if (!full || full.indexOf(' ') < 0) return;
+          wives.push({ m, wife: nm, key: full, type: 0 });
+          const ab = abbrevPayerName(nm);
+          if (ab && ab !== full && ab.indexOf(' ') > 0) wives.push({ m, wife: nm, key: ab, type: 1 });
+        });
+      });
+      return { all, byId, entries, wives };
+    }
+    /* Đối chiếu tên con dâu trong nội dung chuyển khoản: none | one | many */
+    function matchWifePayer(desc, idx) {
+      const T = ' ' + noAccentUpper(desc) + ' ';
+      const cands = [];
+      (idx.wives || []).forEach(e => { const pos = T.indexOf(' ' + e.key + ' '); if (pos >= 0) cands.push({ e, pos }); });
+      if (!cands.length) return { status: 'none', list: [] };
+      cands.sort((a, b) => a.pos - b.pos || a.e.type - b.e.type || b.e.key.length - a.e.key.length);
+      const best = cands[0];
+      const same = cands.filter(c => c.pos === best.pos && c.e.type === best.e.type && c.e.key === best.e.key);
+      const list = Array.from(new Map(same.map(c => [String(c.e.m.id) + '|' + c.e.wife, { wife: c.e.wife, husband: c.e.m }])).values());
+      return { status: list.length === 1 ? 'one' : 'many', list };
     }
     /* Trả về: none | exact | abbr | ambiguous (trùng tên viết tắt). Người nộp là tên xuất hiện đầu tiên. */
     function matchPayer(desc, idx) {
@@ -16431,10 +16465,44 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return { status: members.length === 1 ? (best.e.type === 0 ? 'exact' : 'abbr') : 'ambiguous', members };
     }
 
+    /* Diện thống kê:
+       - Tông khoản, Xây dựng, Khuyến học, Thăm hỏi, Tín dụng: chỉ nam đinh còn sống.
+       - Các quỹ còn lại: TẤT CẢ người còn sống (nam, nữ, con dâu), trừ người đã mất. */
+    /* Quỹ Tông khoản, Xây dựng, Khuyến học, Thăm hỏi, Tín dụng: chỉ nam còn sống (đúng quy tắc danh sách người nộp ở pfFundRule).
+       Mọi quỹ khác: tất cả người còn sống (nam, nữ, con dâu), trừ người đã mất. */
+    function fundStatScopeAll(c) { return pfFundRule(c && c.key) !== 'male'; }
+    function isWifeDeceased(w) { return Boolean(w && ((w.death && String(w.death).trim()) || (w.deathYear && String(w.deathYear).trim()))); }
+    function isEligibleAnyAlive(m) {
+      if (!m || !m.name || /^Chưa rõ/i.test(m.name)) return false;
+      if (m.isWife) return !m.dead;
+      return !isMemberDeceased(m);
+    }
+    function fundWifeKey(husbandId, wifeName) { return 'w:' + husbandId + '|' + noAccentUpper(wifeName); }
+    function fundPeopleLabel(m, idx) {      // cột "Con ông": con dâu thì ghi "Vợ ông ..."
+      if (m && m.isWife) return 'Vợ ông ' + m.husbandName;
+      const dad = idx.byId.get(String(m && m.parentId));
+      return dad ? dad.name : '';
+    }
+
     /* Thống kê theo năm ('all' = mọi năm) cho từng nguồn quỹ */
     function computeFundPayStats(year) {
       const idx = buildPayerIndex();
-      const eligible = idx.all.filter(isEligiblePayer);
+      const eligible = idx.all.filter(isEligiblePayer);                 // nam đinh còn sống (quỹ định kỳ)
+      // Con dâu: lấy từ mục "Vợ" trong hồ sơ nam đinh (không có hồ sơ thành viên riêng)
+      const femaleKeys = new Set(idx.all.filter(m => m.gender === 'Nữ').map(m => noAccentUpper(m.name)));
+      const wifeMap = new Map();
+      idx.all.filter(h => h.gender !== 'Nữ').forEach(h => {
+        let ws = [];
+        try { ws = getMemberWives(h) || []; } catch (e) { ws = []; }
+        ws.forEach(w => {
+          const nm = String((w && w.name) || '').trim();
+          if (!nm || femaleKeys.has(noAccentUpper(nm))) return;
+          const key = fundWifeKey(h.id, nm);
+          if (wifeMap.has(key)) return;
+          wifeMap.set(key, { id: key, name: nm, gender: 'Nữ', gen: h.gen, isWife: true, husbandId: h.id, husbandName: h.name, dead: isWifeDeceased(w) });
+        });
+      });
+      const everyone = idx.all.filter(isEligibleAnyAlive).concat(Array.from(wifeMap.values()).filter(isEligibleAnyAlive));   // tất cả người còn sống
       const out = {};
       FUND_CATEGORIES.forEach(c => { out[c.key] = { cat: c, paid: new Map(), unmatched: [], ambiguous: [], totalThu: 0, opening: 0, records: 0 }; });
       (state.funds || []).forEach(f => {
@@ -16447,28 +16515,77 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         o.totalThu += amt;
         o.records++;
         const mt = matchPayer(f.desc, idx);
-        if (mt.status === 'none') { o.unmatched.push({ f, mt }); return; }
-        if (mt.status === 'ambiguous') { o.ambiguous.push({ f, mt }); return; }
-        const m = mt.members[0];
-        const key = String(m.id);
+        let person = null;
+        if (mt.status === 'exact' || mt.status === 'abbr') person = mt.members[0];
+        else if (mt.status === 'ambiguous') { o.ambiguous.push({ f, mt }); return; }
+        else {
+          const wm = matchWifePayer(f.desc, idx);                         // không khớp thành viên nào → thử khớp con dâu
+          if (wm.status === 'one') person = wifeMap.get(fundWifeKey(wm.list[0].husband.id, wm.list[0].wife)) || null;
+          if (!person) { o.unmatched.push({ f, mt }); return; }
+        }
+        const key = String(person.id);
         let e = o.paid.get(key);
-        if (!e) { e = { m, total: 0, count: 0, last: '' }; o.paid.set(key, e); }
+        if (!e) { e = { m: person, total: 0, count: 0, last: '' }; o.paid.set(key, e); }
         e.total += amt; e.count++;
         if (fundDateValue(f.date) >= fundDateValue(e.last)) e.last = f.date;
       });
       const byGenName = (a, b) => ((a.m || a).gen || 0) - ((b.m || b).gen || 0) || String((a.m || a).name).localeCompare(String((b.m || b).name), 'vi');
       Object.values(out).forEach(o => {
+        const scopeAll = fundStatScopeAll(o.cat);                         // quỹ không thuộc nhóm "chỉ nam còn sống" → tất cả người còn sống
+        const inScope = scopeAll ? isEligibleAnyAlive : isEligiblePayer;
+        o.scopeAll = scopeAll;
+        o.pop = scopeAll ? everyone : eligible;
         const paidAll = Array.from(o.paid.values());
-        o.paidEligible = paidAll.filter(e => isEligiblePayer(e.m)).sort(byGenName);
-        o.paidOthers = paidAll.filter(e => !isEligiblePayer(e.m));
-        o.unpaid = eligible.filter(m => !o.paid.has(String(m.id))).sort(byGenName);
+        o.paidEligible = paidAll.filter(e => inScope(e.m)).sort(byGenName);
+        o.paidOthers = paidAll.filter(e => !inScope(e.m));
+        o.unpaid = o.pop.filter(m => !o.paid.has(String(m.id))).sort(byGenName);
       });
-      return { out, eligible, idx };
+      return { out, eligible, everyone, idx };
     }
 
     function fundMemberSub(m, idx) {
+      if (m && m.isWife) return `Con dâu • vợ ông ${m.husbandName}, Đời ${m.gen || '?'}`;
       const dad = idx.byId.get(String(m.parentId));
       return `Đời ${m.gen || '?'}${dad ? ` • con ông ${dad.name}` : ''}`;
+    }
+
+    /* Họ tên đầy đủ: nội dung chuyển khoản chỉ ghi tên viết tắt (VD "TT HIEN"), còn họ tên đầy đủ nằm trong giao dịch tạo trên web theo mã 6 số */
+    const FUND_TXP_LS = 'ngodinh_fund_txpayer';
+    const fundTxPayerCache = (() => { try { return JSON.parse(localStorage.getItem(FUND_TXP_LS) || '{}') || {}; } catch (e) { return {}; } })();
+    const fundTxPayerBusy = new Set(), fundTxPayerMiss = new Set();
+    let fundTxPayerTimer = null;
+    function fundTxCodeOf(f) {
+      const c = String((f && f.payCode) || '').trim();
+      if (/^\d{6}$/.test(c)) return c;
+      const m = String((f && f.desc) || '').match(/(?:^|[^0-9])(\d{6})(?![0-9])/);
+      return m ? m[1] : '';
+    }
+    function fundTxPayerGet(f) {
+      const code = fundTxCodeOf(f);
+      if (!code) return null;
+      if (fundTxPayerCache[code]) return fundTxPayerCache[code];
+      if (!fundTxPayerBusy.has(code) && !fundTxPayerMiss.has(code)) fundTxPayerFetch(code);
+      return null;
+    }
+    async function fundTxPayerFetch(code) {
+      fundTxPayerBusy.add(code);
+      try {
+        const r = await fetch(fbPublicUrl(`${FUND_TX_ROOT}/${code}`));
+        const rec = r.ok ? await r.json() : null;
+        if (rec && rec.payer) {
+          fundTxPayerCache[code] = { payer: String(rec.payer), proxy: String(rec.proxy || '') };
+          try {
+            const keys = Object.keys(fundTxPayerCache);
+            if (keys.length > 300) keys.slice(0, keys.length - 300).forEach(k => delete fundTxPayerCache[k]);
+            localStorage.setItem(FUND_TXP_LS, JSON.stringify(fundTxPayerCache));
+          } catch (e) {}
+        } else fundTxPayerMiss.add(code);
+      } catch (e) { fundTxPayerMiss.add(code); }
+      finally {
+        fundTxPayerBusy.delete(code);
+        clearTimeout(fundTxPayerTimer);
+        fundTxPayerTimer = setTimeout(() => { try { if (typeof renderFund === 'function') renderFund(); } catch (e) {} }, 400);
+      }
     }
 
     /* ---- Ô "Người nộp" trong Bảng Thu ---- */
@@ -16481,6 +16598,21 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return compact
           ? `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight truncate" title="${fundEsc(m.name + (sub ? ' • ' + sub : ''))}">${fundEsc(m.name)}${sub ? ` <span class="font-normal text-[11px] text-stone-500">(${fundEsc(sub)})</span>` : ''}</div>`
           : `<div class="font-bold text-[#8B1E1E] leading-tight">${fundEsc(m.name)}</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(sub)}</div>`;
+      }
+      const wm = matchWifePayer(f.desc, idx);
+      if (wm.status === 'one') {
+        const w = wm.list[0], h = w.husband;
+        const sub = `Con dâu • vợ ông ${h.name}, Đời ${h.gen || '?'}`;
+        return `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight" title="${fundEsc(w.wife + ' • ' + sub)}">${fundEsc(w.wife)}</div><div class="text-[11px] text-stone-500 font-normal leading-tight">${fundEsc(sub)}</div>`;
+      }
+      const txp = fundTxPayerGet(f);
+      if (txp && txp.payer) {
+        const proxyLine = txp.proxy && txp.proxy !== txp.payer ? `<div class="font-normal text-[11px] text-stone-500 leading-tight">Nộp hộ: ${fundEsc(txp.proxy)}</div>` : '';
+        return `<div class="font-bold text-stone-900 text-xs sm:text-sm leading-tight">👤 ${fundEsc(txp.payer)}</div>${proxyLine}`;
+      }
+      if (wm.status === 'many') {
+        const names = wm.list.map(w => w.wife + ' (vợ ông ' + w.husband.name + ', Đời ' + (w.husband.gen || '?') + ')').join(' / ');
+        return `<div class="font-semibold text-amber-800 text-xs leading-tight" title="${fundEsc(names)}">Trùng tên viết tắt (con dâu)</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(names)}</div>`;
       }
       if (mt.status === 'ambiguous') {
         const names = mt.members.map(m => m.name + ' (Đời ' + (m.gen || '?') + ')').join(' / ');
@@ -16555,7 +16687,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <tr>
           <td class="text-center text-stone-500 font-semibold">${i + 1}</td>
           <td class="text-stone-700 font-medium">📅 ${fundEsc(f.date || '—')}${fundTimeHtml(f)}</td>
-          <td class="max-w-[230px] truncate">${fundPayerCellHtml(f, idx, true)}</td>
+          <td class="max-w-[230px]">${fundPayerCellHtml(f, idx, true)}</td>
           <td>${badge(f)}</td>
           <td class="text-right font-extrabold ${amtCls}">${sign}${fmtN(parseFundAmount(f.amount))}</td>
           <td class="fund-desc-cell text-stone-600" title="${fundEsc(f.desc)}">${fundEsc(cleanDesc(f.desc))}</td>
@@ -16604,17 +16736,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       ySel.innerHTML = years.map(y => `<option value="${y}">Năm ${y}</option>`).join('') + '<option value="all">Tất cả các năm</option>';
       ySel.value = (prev && (prev === 'all' || years.includes(prev))) ? prev : curYear;
       const year = ySel.value;
-      const { out, eligible } = computeFundPayStats(year);
+      const { out, eligible, everyone } = computeFundPayStats(year);
       const yearLabel = year === 'all' ? 'Tất cả các năm' : `Năm ${year}`;
       const fmtN = n => Number(n || 0).toLocaleString('vi-VN') + ' đ';
 
-      // Quỹ định kỳ (tính theo nam đinh) và quỹ tự nguyện (đếm số người) — lấy theo danh mục quỹ hiện có
-      const PERIODIC = FUND_CATEGORIES.filter(c => !isVoluntaryFund(c));
-      const VOLUNTARY = FUND_CATEGORIES.filter(isVoluntaryFund);
-      const emptyStat = () => ({ paid: new Map(), paidEligible: [], paidOthers: [], unmatched: [], ambiguous: [], totalThu: 0, records: 0 });
+      // Quỹ định kỳ: nam đinh còn sống. Các quỹ còn lại: tất cả người còn sống (nam, nữ, con dâu), trừ người đã mất
+      const PERIODIC = FUND_CATEGORIES.filter(c => !fundStatScopeAll(c));   // chỉ nam đinh còn sống
+      const VOLUNTARY = FUND_CATEGORIES.filter(fundStatScopeAll);          // tất cả người còn sống
+      const emptyStat = () => ({ paid: new Map(), pop: [], paidEligible: [], paidOthers: [], unpaid: [], unmatched: [], ambiguous: [], totalThu: 0, records: 0 });
       const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       setTxt('fundStatTitle', `✅ Thống Kê Đã Nộp & Chưa Nộp (${FUND_CATEGORIES.length} Quỹ Dòng Họ)`);
-      setTxt('fundStatSubtitle', `${PERIODIC.length} quỹ định kỳ tính theo nam đinh còn sống trong phả đồ` + (VOLUNTARY.length ? `; ${VOLUNTARY.map(c => c.name).join(', ')} thống kê số người đã đóng góp theo từng năm.` : '.'));
+      setTxt('fundStatSubtitle', (PERIODIC.length ? `${PERIODIC.map(c => c.name).join(', ')}: chỉ tính nam đinh còn sống` : '') + (PERIODIC.length && VOLUNTARY.length ? '; ' : '') + (VOLUNTARY.length ? `${VOLUNTARY.map(c => c.name).join(', ')}: tính tất cả người còn sống (nam, nữ, con dâu), trừ người đã mất.` : '.'));
 
       const countVolPeople = (statObj) => {
         if (!statObj) return 0;
@@ -16631,11 +16763,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       const volInfo = VOLUNTARY.map(meta => {
         const o = out[meta.key] || emptyStat();
-        const people = countVolPeople(o);
-        const pct = eligible.length ? Math.min(100, Math.round(people / eligible.length * 100)) : (people > 0 ? 100 : 0);
+        const people = o.paidEligible.length;
+        const popN = (o.pop || []).length;
+        const pct = popN ? Math.min(100, Math.round(people / popN * 100)) : 0;
         const breakdown = yearsFromCurrent.map(y => {
           const stY = (yearOut[y] && yearOut[y][meta.key]) || emptyStat();
-          return { year: y, people: countVolPeople(stY), records: stY.records || 0, totalThu: stY.totalThu || 0 };
+          return { year: y, people: (stY.paidEligible || []).length, records: stY.records || 0, totalThu: stY.totalThu || 0 };
         });
         return { meta, o, people, pct, breakdown };
       });
@@ -16655,27 +16788,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <th class="px-3 py-2.5 text-right whitespace-nowrap">Tiền đã thu (${yearLabel})</th>
             </tr></thead>
             <tbody class="divide-y divide-amber-200 bg-white">
-              ${PERIODIC.map((c, idx) => {
+              ${FUND_CATEGORIES.map((c, idx) => {
                 const o = out[c.key];
-                const pct = eligible.length ? Math.round(o.paidEligible.length / eligible.length * 100) : 0;
-                return `<tr onclick="selectFundStat('${c.key}')" class="cursor-pointer hover:bg-amber-50 transition">
+                const popN = o.pop.length;
+                const pct = popN ? Math.round(o.paidEligible.length / popN * 100) : 0;
+                const badge = o.scopeAll ? 'Tất cả' : 'Nam đinh';
+                return `<tr onclick="selectFundStat('${c.key}')" class="cursor-pointer hover:bg-amber-50 transition ${o.scopeAll ? 'bg-amber-50/40' : ''}">
                   <td class="px-3 py-2 text-center font-bold text-stone-500">${idx + 1}</td>
-                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${fundEsc(c.icon)} ${fundEsc(c.name)}</td>
+                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${fundEsc(c.icon)} ${fundEsc(c.name)} <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1">${badge}</span></td>
                   <td class="px-3 py-2 text-center font-bold text-emerald-700">${o.paidEligible.length}</td>
                   <td class="px-3 py-2 text-center font-bold text-red-700">${o.unpaid.length}</td>
                   <td class="px-3 py-2 text-center font-semibold text-stone-700">${pct}%</td>
                   <td class="px-3 py-2 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(o.totalThu)}</td>
                 </tr>`;
               }).join('')}
-              ${volInfo.map((v, i) => `
-                <tr onclick="selectFundStat('${v.meta.key}')" class="cursor-pointer hover:bg-amber-50 transition bg-amber-50/40">
-                  <td class="px-3 py-2 text-center font-bold text-stone-500">${PERIODIC.length + i + 1}</td>
-                  <td class="px-3 py-2 font-bold text-stone-800 whitespace-nowrap">${fundEsc(v.meta.icon)} ${fundEsc(v.meta.name)} <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1">Tự nguyện</span></td>
-                  <td class="px-3 py-2 text-center font-bold text-emerald-700">${v.people}</td>
-                  <td class="px-3 py-2 text-center font-semibold text-stone-400">—</td>
-                  <td class="px-3 py-2 text-center font-semibold text-amber-800">Tự nguyện</td>
-                  <td class="px-3 py-2 text-right font-extrabold text-[#8B1E1E] whitespace-nowrap">${fmtN(v.o.totalThu)}</td>
-                </tr>`).join('')}
             </tbody>
             <tfoot><tr class="bg-amber-100/80 border-t-2 border-[#C59B27]">
               <td class="px-3 py-2.5" colspan="5"><span class="font-extrabold text-[#8B1E1E]">Tổng cộng ${FUND_CATEGORIES.length} quỹ (${yearLabel})</span></td>
@@ -16683,47 +16809,24 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             </tr></tfoot>
           </table>
         </div>
-        <p class="text-[11px] text-stone-500 mt-1.5">Chạm vào từng quỹ để cuộn nhanh tới bảng chi tiết bên dưới. Tổng số nam đinh còn sống diện đóng quỹ định kỳ: <strong>${eligible.length}</strong> người.</p>`;
+        <p class="text-[11px] text-stone-500 mt-1.5">Chạm vào từng quỹ để cuộn nhanh tới bảng chi tiết bên dưới. Diện thống kê: ${PERIODIC.length ? `nam đinh còn sống <strong>${eligible.length}</strong> người` : ''}${PERIODIC.length && VOLUNTARY.length ? '; ' : ''}${VOLUNTARY.length ? `tất cả người còn sống (nam, nữ, con dâu) <strong>${everyone.length}</strong> người` : ''}.</p>`;
 
       // ---- Thẻ chi tiết từng quỹ ----
       const extraAll = [];
-      PERIODIC.forEach(c => {
+      FUND_CATEGORIES.forEach(c => {
         const o = out[c.key];
         o.ambiguous.forEach(x => extraAll.push({ cat: c, f: x.f, note: 'Trùng tên viết tắt: ' + x.mt.members.map(m => m.name).join(' / ') }));
         o.unmatched.forEach(x => extraAll.push({ cat: c, f: x.f, note: 'Không khớp được tên trong phả đồ' }));
-        o.paidOthers.forEach(e => extraAll.push({ cat: c, f: { date: e.last, desc: e.m.name, amount: e.total }, note: 'Người nộp không thuộc diện thống kê (nữ / đã mất)' }));
+        o.paidOthers.forEach(e => extraAll.push({ cat: c, f: { date: e.last, desc: e.m.name, amount: e.total }, note: o.scopeAll ? 'Người nộp đã mất (không thuộc diện thống kê)' : 'Người nộp không thuộc diện nam đinh còn sống (nữ / con dâu / đã mất)' }));
       });
+      const volByKey = new Map(volInfo.map(v => [v.meta.key, v]));
 
-      const volCardsHtml = volInfo.map((v, i) => `
-        <div id="fundStatCard_${v.meta.key}" class="rounded-2xl border border-[#C59B27] bg-gradient-to-r from-[#FFFDF9] via-[#FFF9EC] to-[#FDF4DE] p-4 shadow-sm space-y-2.5 transition hover:shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-[#8B1E1E] text-sm sm:text-base">${PERIODIC.length + i + 1}. ${fundEsc(v.meta.icon)} ${fundEsc(v.meta.name)} — ${yearLabel}</div>
-            <div class="text-xs sm:text-sm text-stone-700">Tiền đã thu: <strong class="text-emerald-700 font-extrabold">${fmtN(v.o.totalThu)}</strong></div>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-stone-700 mb-1.5">
-              <span>Đã đóng góp: <strong class="text-emerald-700">${v.people}</strong> người (${v.o.records || 0} lượt) • Hình thức: <strong class="text-amber-800">Tự nguyện (không tính chưa nộp)</strong></span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[#8B1E1E] font-bold">${v.people} người</span>
-            </div>
-            <div class="h-2.5 rounded-full bg-stone-200/90 overflow-hidden border border-amber-200/70">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-600 transition-all duration-300" style="width:${v.pct}%"></div>
-            </div>
-          </div>
-          ${v.breakdown.length ? `
-          <div class="pt-2 border-t border-amber-200/80 flex flex-wrap items-center gap-1.5 text-[11px]">
-            <span class="font-bold text-stone-600 mr-1">📅 Theo từng năm (tính từ năm ${curYear}):</span>
-            ${v.breakdown.map(item => `
-              <button type="button" onclick="document.getElementById('fundStatYear').value='${item.year}'; renderFundPayStats();"
-                class="px-2.5 py-1 rounded-lg border transition cursor-pointer ${String(year) === String(item.year) ? 'bg-[#8B1E1E] text-amber-100 border-[#8B1E1E] font-bold shadow-2xs' : 'bg-white/90 hover:bg-amber-100 text-stone-700 border-amber-300 font-semibold'}">
-                Năm ${item.year}: <strong class="${String(year) === String(item.year) ? 'text-amber-300' : 'text-emerald-700'}">${item.people}</strong> người (${Number(item.totalThu).toLocaleString('vi-VN')} đ)
-              </button>
-            `).join('')}
-          </div>` : ''}
-        </div>`).join('');
-
-      dtEl.innerHTML = PERIODIC.map((meta, index) => {
+      dtEl.innerHTML = FUND_CATEGORIES.map((meta, index) => {
         const o = out[meta.key];
-        const pct = eligible.length ? Math.round(o.paidEligible.length / eligible.length * 100) : 0;
+        const popN = o.pop.length;
+        const pct = popN ? Math.round(o.paidEligible.length / popN * 100) : 0;
+        const v = volByKey.get(meta.key);
+        const scopeTxt = o.scopeAll ? 'tất cả người còn sống (nam, nữ, con dâu — trừ người đã mất)' : 'nam đinh còn sống';
         return `
           <div id="fundStatCard_${meta.key}" class="rounded-2xl border border-[#C59B27] bg-gradient-to-r from-[#FFFDF9] via-[#FFF9EC] to-[#FDF4DE] p-4 shadow-sm space-y-2.5 transition hover:shadow-md">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -16732,15 +16835,26 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             </div>
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-stone-700 mb-1.5">
-                <span>Đã nộp <strong class="text-emerald-700">${o.paidEligible.length}</strong>/${eligible.length} người • Chưa nộp <strong class="text-red-700">${o.unpaid.length}</strong> người</span>
+                <span>Đã nộp <strong class="text-emerald-700">${o.paidEligible.length}</strong>/${popN} người • Chưa nộp <strong class="text-red-700">${o.unpaid.length}</strong> người</span>
                 <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[#8B1E1E] font-bold">${pct}%</span>
               </div>
               <div class="h-2.5 rounded-full bg-stone-200/90 overflow-hidden border border-amber-200/70">
                 <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-700 transition-all duration-300" style="width:${pct}%"></div>
               </div>
+              <div class="text-[11px] text-stone-500 mt-1">Diện thống kê: ${scopeTxt}</div>
             </div>
+            ${v && v.breakdown.length ? `
+            <div class="pt-2 border-t border-amber-200/80 flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="font-bold text-stone-600 mr-1">📅 Theo từng năm (tính từ năm ${curYear}):</span>
+              ${v.breakdown.map(item => `
+                <button type="button" onclick="document.getElementById('fundStatYear').value='${item.year}'; renderFundPayStats();"
+                  class="px-2.5 py-1 rounded-lg border transition cursor-pointer ${String(year) === String(item.year) ? 'bg-[#8B1E1E] text-amber-100 border-[#8B1E1E] font-bold shadow-2xs' : 'bg-white/90 hover:bg-amber-100 text-stone-700 border-amber-300 font-semibold'}">
+                  Năm ${item.year}: <strong class="${String(year) === String(item.year) ? 'text-amber-300' : 'text-emerald-700'}">${item.people}</strong> người (${Number(item.totalThu).toLocaleString('vi-VN')} đ)
+                </button>
+              `).join('')}
+            </div>` : ''}
           </div>`;
-      }).join('') + volCardsHtml + (extraAll.length ? `
+      }).join('') + (extraAll.length ? `
         <details class="rounded-xl border border-amber-300 bg-amber-50/80">
           <summary class="px-3.5 py-2.5 text-xs font-bold text-amber-900 cursor-pointer">⚠️ Giao dịch chưa khớp được người nộp (${extraAll.length})</summary>
           <ul class="divide-y divide-amber-200 text-xs max-h-[220px] overflow-y-auto">
@@ -16830,29 +16944,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       });
       const grandBalance = grandThu - grandChi;
 
-      // 1A. Thẻ KPI Tổng hợp toàn họ
+      // 1A. (đã bỏ khung Tổng tồn quỹ toàn dòng họ: các thẻ quỹ bên dưới đã đủ)
       const masterKpiEl = document.getElementById('fundMasterKpi');
-      if (masterKpiEl) {
-        masterKpiEl.innerHTML = `
-          <div class="royal-border bg-gradient-to-r from-[#8B1E1E] via-[#741616] to-[#580E0E] text-amber-100 rounded-2xl p-3 md:p-5 shadow-md">
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4 items-center">
-              <div class="col-span-2 md:col-span-1">
-                <div class="text-[11px] md:text-xs uppercase tracking-wide md:tracking-wider text-amber-200/90 font-semibold">Tổng Tồn Quỹ Toàn Dòng Họ (${FUND_CATEGORIES.length} Quỹ)</div>
-                <div class="text-[1.65rem] leading-tight sm:text-3xl font-extrabold text-amber-300 mt-0.5 md:mt-1">${fmt(grandBalance)}</div>
-                <div class="text-[10.5px] md:text-[11px] text-amber-200/80 mt-0.5 md:mt-1">Số dư thực tế hiện có tại thủ quỹ dòng họ</div>
-              </div>
-              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-2.5 md:p-3.5">
-                <div class="text-[11px] md:text-xs text-emerald-300 font-semibold">Tổng Thu Lũy Kế</div>
-                <div class="text-[15px] md:text-xl font-bold text-white mt-0.5 leading-tight">+ ${fmt(grandThu)}</div>
-              </div>
-              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-2.5 md:p-3.5">
-                <div class="text-[11px] md:text-xs text-rose-300 font-semibold">Tổng Đã Chi Lũy Kế</div>
-                <div class="text-[15px] md:text-xl font-bold text-white mt-0.5 leading-tight">- ${fmt(grandChi)}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      if (masterKpiEl) { masterKpiEl.innerHTML = ''; masterKpiEl.style.display = 'none'; }
 
       // 1B. 6 Thẻ số dư từng loại quỹ (1 hàng trên máy tính) kèm 2 nút Nộp quỹ / Nộp quỹ hộ
       const activeCatFilter = (document.getElementById('filterFundCategory')?.value) || 'all';
@@ -17127,7 +17221,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             return Math.min(60, Math.max(10, w + 3));
           });
           const moneyCols = headers.map((h, i) => (/VNĐ|tiền|thu|chi|lệch|dự kiến/i.test(String(h)) && !/lượt|tỷ lệ|nguồn/i.test(String(h))) ? i : -1).filter(i => i >= 0);
-          const centerCols = headers.map((h, i) => (/STT|Hạng|Năm|Đời|Ngày|Tháng|Mã|Tỷ lệ|Số lượt|Số lần|Số nam|Đã nộp|Chưa nộp|Còn sống|Tình trạng/i.test(String(h))) ? i : -1).filter(i => i >= 0);
+          const centerCols = headers.map((h, i) => (/STT|Hạng|Năm|Đời|Ngày|Tháng|Mã|Tỷ lệ|Số lượt|Số lần|Số nam|Số người|Đã nộp|Chưa nộp|Còn sống|Tình trạng/i.test(String(h))) ? i : -1).filter(i => i >= 0);
           applyRoyalSheetStyle(ws, { titleRows: 0, headerRowIdx: 0, colWidths: widths, centerCols, moneyCols });
           return ws;
         };
@@ -17141,7 +17235,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const thu = thuItems.reduce((t, f) => t + parseFundAmount(f.amount), 0);
           const chi = chiItems.reduce((t, f) => t + parseFundAmount(f.amount), 0);
           const thisYear = (statsByYear[curYear] || computeFundPayStats(curYear)).out[c.key];
-          const vol = isVoluntaryFund(c);
+          const vol = fundStatScopeAll(c);
           const camp = getCollectionCampaigns().find(x => x && x.category === c.key && String(x.year) === curYear);
           return {
             'STT': i + 1, 'Nguồn quỹ': c.name, 'Mã quỹ': FUND_TRANSFER_CODES[c.key] || '', 'Mục đích sử dụng': c.purpose,
@@ -17151,8 +17245,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             ['Thu năm ' + curYear + ' (VNĐ)']: thisYear.totalThu,
             ['Đợt thu ' + curYear + ' (VNĐ/người)']: camp ? Number(camp.amount) || 0 : '',
             ['Đã nộp năm ' + curYear + ' (người)']: thisYear.paidEligible.length,
-            ['Chưa nộp năm ' + curYear + ' (người)']: vol ? '' : thisYear.unpaid.length,
-            ['Tỷ lệ nộp năm ' + curYear + ' (%)']: vol || !eligible.length ? '' : Math.round(thisYear.paidEligible.length / eligible.length * 100)
+            ['Chưa nộp năm ' + curYear + ' (người)']: thisYear.unpaid.length,
+            ['Tỷ lệ nộp năm ' + curYear + ' (%)']: thisYear.pop.length ? Math.round(thisYear.paidEligible.length / thisYear.pop.length * 100) : '',
+            'Diện thống kê': vol ? 'Tất cả người còn sống (nam, nữ, con dâu)' : 'Nam đinh còn sống'
           };
         });
         const gThu = perFund.reduce((t, r) => t + r['Tổng thu (VNĐ)'], 0), gChi = perFund.reduce((t, r) => t + r['Tổng chi (VNĐ)'], 0);
@@ -17162,7 +17257,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           ['THỐNG KÊ QUỸ DÒNG HỌ NGÔ ĐÌNH'],
           ['Ngày xuất', new Date().toLocaleString('vi-VN')],
           ['Người xuất', who(getAccountInfo())],
-          ['Số nam còn sống (diện thống kê nộp quỹ)', eligible.length],
+          ['Số nam đinh còn sống (Tông khoản, Xây dựng, Khuyến học, Thăm hỏi, Tín dụng)', eligible.length, 'Số người còn sống: nam, nữ, con dâu (các quỹ còn lại)', statsAll.everyone.length],
           []
         ]);
         XLSX.utils.sheet_add_json(wsTQ, [...perFund, total], { header: tqHeaders, origin: 'A6' });
@@ -17211,12 +17306,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const mt = opening ? { status: 'opening', members: [] } : matchPayer(f.desc, idx);
           const m = (mt.status === 'exact' || mt.status === 'abbr') ? mt.members[0] : null;
           const dad = m ? idx.byId.get(String(m.parentId)) : null;
-          const statusTxt = { opening: 'Số dư chuyển sang', exact: 'Khớp họ tên đầy đủ', abbr: 'Khớp tên viết tắt', ambiguous: 'Trùng tên viết tắt', none: 'Chưa xác định' }[mt.status];
+          const wm = (!opening && mt.status === 'none') ? matchWifePayer(f.desc, idx) : { status: 'none', list: [] };
+          const wf = wm.status === 'one' ? wm.list[0] : null;
+          const statusTxt = wf ? 'Khớp con dâu' : { opening: 'Số dư chuyển sang', exact: 'Khớp họ tên đầy đủ', abbr: 'Khớp tên viết tắt', ambiguous: 'Trùng tên viết tắt', none: 'Chưa xác định' }[mt.status];
           return {
             'STT': i + 1, 'Ngày': fmtDate(f.date), 'Năm': extractFundYear(f.date), 'Nộp vào quỹ': catName(normalizeFundCategory(f)),
-            'Người nộp': m ? m.name : (mt.status === 'ambiguous' ? mt.members.map(x => x.name).join(' / ') : ''),
-            'Đời': m ? (m.gen || '') : '', 'Con ông': dad ? dad.name : '',
-            'Nam còn sống': m ? (isEligiblePayer(m) ? 'Có' : 'Không') : '',
+            'Người nộp': m ? m.name : (wf ? wf.wife : (mt.status === 'ambiguous' ? mt.members.map(x => x.name).join(' / ') : '')),
+            'Đời': m ? (m.gen || '') : (wf ? (wf.husband.gen || '') : ''), 'Con ông': dad ? dad.name : (wf ? 'Vợ ông ' + wf.husband.name : ''),
+            'Nam còn sống': m ? (isEligiblePayer(m) ? 'Có' : 'Không') : (wf ? 'Không (con dâu)' : ''),
             'Kết quả đối chiếu': statusTxt, 'Nội dung giao dịch': f.desc, 'Số tiền (VNĐ)': parseFundAmount(f.amount)
           };
         });
@@ -17240,29 +17337,27 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             const hasData = o.records > 0 || hasCamp;
             if (!hasData) return;
             o.paidEligible.forEach(e => {
-              const dad = idx.byId.get(String(e.m.parentId));
-              paidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': e.m.name, 'Đời': e.m.gen || '', 'Con ông': dad ? dad.name : '', 'Số lần nộp': e.count, 'Tổng tiền đã nộp (VNĐ)': e.total, 'Ngày nộp gần nhất': fmtDate(e.last) });
+              paidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': e.m.name, 'Đời': e.m.gen || '', 'Con ông': fundPeopleLabel(e.m, idx), 'Số lần nộp': e.count, 'Tổng tiền đã nộp (VNĐ)': e.total, 'Ngày nộp gần nhất': fmtDate(e.last) });
             });
-            if (!isVoluntaryFund(c)) {
+            {
               o.unpaid.forEach(m => {
-                const dad = idx.byId.get(String(m.parentId));
-                unpaidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': m.name, 'Đời': m.gen || '', 'Con ông': dad ? dad.name : '', 'Tình trạng': 'Chưa nộp' });
+                unpaidRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Họ và tên': m.name, 'Đời': m.gen || '', 'Con ông': fundPeopleLabel(m, idx), 'Tình trạng': 'Chưa nộp' });
               });
-              const gens = Array.from(new Set(st.eligible.map(m => Number(m.gen) || 0))).sort((p, q) => p - q);
+              const gens = Array.from(new Set(o.pop.map(m => Number(m.gen) || 0))).sort((p, q) => p - q);
               gens.forEach(g => {
-                const el = st.eligible.filter(m => (Number(m.gen) || 0) === g);
+                const el = o.pop.filter(m => (Number(m.gen) || 0) === g);
                 const pd = el.filter(m => o.paid.has(String(m.id))).length;
-                genRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Đời': g, 'Số nam còn sống': el.length, 'Đã nộp': pd, 'Chưa nộp': el.length - pd, 'Tỷ lệ nộp (%)': el.length ? Math.round(pd / el.length * 100) : 0 });
+                genRows.push({ 'Năm': y, 'Nguồn quỹ': c.name, 'Đời': g, 'Số người thuộc diện': el.length, 'Đã nộp': pd, 'Chưa nộp': el.length - pd, 'Tỷ lệ nộp (%)': el.length ? Math.round(pd / el.length * 100) : 0 });
               });
             }
             o.ambiguous.forEach(x => pushUnmatched(y, c, x.f, 'Trùng tên viết tắt: ' + x.mt.members.map(m => m.name).join(' / ')));
             o.unmatched.forEach(x => pushUnmatched(y, c, x.f, 'Không khớp được tên trong phả đồ'));
-            o.paidOthers.forEach(e => pushUnmatched(y, c, { date: e.last, desc: e.m.name, amount: e.total }, 'Người nộp không thuộc diện thống kê (nữ / đã mất)'));
+            o.paidOthers.forEach(e => pushUnmatched(y, c, { date: e.last, desc: e.m.name, amount: e.total }, o.scopeAll ? 'Người nộp đã mất (không thuộc diện thống kê)' : 'Người nộp không thuộc diện nam đinh còn sống (nữ / con dâu / đã mất)'));
           });
         });
         add('Da_Nop_Theo_Quy', paidRows, ['Năm', 'Nguồn quỹ', 'Họ và tên', 'Đời', 'Con ông', 'Số lần nộp', 'Tổng tiền đã nộp (VNĐ)', 'Ngày nộp gần nhất']);
         add('Chua_Nop_Theo_Quy', unpaidRows, ['Năm', 'Nguồn quỹ', 'Họ và tên', 'Đời', 'Con ông', 'Tình trạng']);
-        add('Ty_Le_Nop_Theo_Doi', genRows, ['Năm', 'Nguồn quỹ', 'Đời', 'Số nam còn sống', 'Đã nộp', 'Chưa nộp', 'Tỷ lệ nộp (%)']);
+        add('Ty_Le_Nop_Theo_Doi', genRows, ['Năm', 'Nguồn quỹ', 'Đời', 'Số người thuộc diện', 'Đã nộp', 'Chưa nộp', 'Tỷ lệ nộp (%)']);
 
         // ---------- 8. TOP NGƯỜI NỘP (mọi năm) ----------
         const topMap = new Map();
@@ -17274,8 +17369,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           });
         });
         const topRows = Array.from(topMap.values()).sort((x, y) => y.total - x.total).map((t, i) => {
-          const dad = idx.byId.get(String(t.m.parentId));
-          const row = { 'Hạng': i + 1, 'Họ và tên': t.m.name, 'Đời': t.m.gen || '', 'Con ông': dad ? dad.name : '', 'Tổng số lần nộp': t.count, 'Tổng tiền đã nộp (VNĐ)': t.total };
+          const row = { 'Hạng': i + 1, 'Họ và tên': t.m.name, 'Đời': t.m.gen || '', 'Con ông': fundPeopleLabel(t.m, idx), 'Tổng số lần nộp': t.count, 'Tổng tiền đã nộp (VNĐ)': t.total };
           FUND_CATEGORIES.forEach(c => { row[c.shortName + ' (VNĐ)'] = t.by[c.key] || 0; });
           return row;
         });
@@ -17285,16 +17379,16 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const campRows = getCollectionCampaigns().filter(Boolean).map((c, i) => {
           const y = String(c.year);
           const st = statsByYear[y] || computeFundPayStats(y);
-          const o = st.out[c.category] || { paidEligible: [], unpaid: [], totalThu: 0 };
+          const o = st.out[c.category] || { pop: [], paidEligible: [], unpaid: [], totalThu: 0 };
           const per = Number(c.amount) || 0;
-          const expected = per * st.eligible.length;
+          const expected = per * o.pop.length;
           return {
             'STT': i + 1, 'Năm': y, 'Nguồn quỹ': catName(c.category), 'Mã quỹ': FUND_TRANSFER_CODES[c.category] || '', 'Số tiền mỗi người (VNĐ)': per,
-            'Số nam còn sống': st.eligible.length, 'Đã nộp (người)': o.paidEligible.length, 'Chưa nộp (người)': o.unpaid.length,
+            'Số người thuộc diện': o.pop.length, 'Đã nộp (người)': o.paidEligible.length, 'Chưa nộp (người)': o.unpaid.length,
             'Dự kiến thu (VNĐ)': expected, 'Thực thu của quỹ trong năm (VNĐ)': o.totalThu, 'Tỷ lệ hoàn thành (%)': expected ? Math.round(o.totalThu / expected * 100) : 0
           };
         });
-        add('Dot_Thu', campRows, ['STT', 'Năm', 'Nguồn quỹ', 'Mã quỹ', 'Số tiền mỗi người (VNĐ)', 'Số nam còn sống', 'Đã nộp (người)', 'Chưa nộp (người)', 'Dự kiến thu (VNĐ)', 'Thực thu của quỹ trong năm (VNĐ)', 'Tỷ lệ hoàn thành (%)']);
+        add('Dot_Thu', campRows, ['STT', 'Năm', 'Nguồn quỹ', 'Mã quỹ', 'Số tiền mỗi người (VNĐ)', 'Số người thuộc diện', 'Đã nộp (người)', 'Chưa nộp (người)', 'Dự kiến thu (VNĐ)', 'Thực thu của quỹ trong năm (VNĐ)', 'Tỷ lệ hoàn thành (%)']);
 
         // ---------- 10. CHƯA XÁC ĐỊNH ----------
         add('Chua_Xac_Dinh_Nguoi_Nop', unmatchedRows, ['Năm', 'Nguồn quỹ', 'Ngày', 'Nội dung giao dịch', 'Số tiền (VNĐ)', 'Lý do']);
@@ -17302,11 +17396,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         // ---------- 11. GHI CHÚ ----------
         const noteRows = [
           ['Ghi chú phương pháp thống kê'],
-          ['1. Diện thống kê nộp quỹ: nam, còn sống (không có ngày/năm mất) trong phả đồ.'],
+          ['1. Diện thống kê nộp quỹ: quỹ Tông khoản, Xây dựng, Khuyến học, Thăm hỏi, Tín dụng chỉ tính nam đinh còn sống; các quỹ còn lại tính tất cả người còn sống (nam, nữ, con dâu). Người đã mất (có ngày/năm mất) không thuộc diện.'],
           ['2. Người nộp được xác định từ nội dung giao dịch: khớp họ tên đầy đủ hoặc tên viết tắt (họ + tên đệm viết tắt, giữ nguyên Tên). Tên xuất hiện đầu tiên là người nộp, tên sau (nếu có) là người nộp hộ.'],
           ['3. Tên viết tắt trùng nhau giữa nhiều người được liệt vào sheet Chua_Xac_Dinh_Nguoi_Nop để kiểm tra thủ công.'],
           ['4. Khoản "tồn quỹ / chuyển sang" là số dư, không tính là người nộp.'],
-          ['5. Quỹ Công đức là tự nguyện nên không thống kê "chưa nộp".'],
+          ['5. Con dâu được xác định từ mục "Vợ" trong hồ sơ nam đinh; người nộp là con dâu ở quỹ chỉ tính nam đinh được ghi nhận nhưng không tính vào diện thống kê.'],
           ['6. Các sheet Chua_Nop_Theo_Quy / Ty_Le_Nop_Theo_Doi chỉ lập cho quỹ và năm đã có đợt thu hoặc đã có khoản thu.'],
           ['Ngày xuất: ' + new Date().toLocaleString('vi-VN')]
         ];
@@ -20483,7 +20577,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <div>
             <label for="fcMode" class="block font-bold text-stone-700 mb-1">Hình thức thu</label>
             <select id="fcMode" class="w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-stone-800">
-              <option value="periodic">Định kỳ (tính theo nam đinh)</option>
+              <option value="periodic">Định kỳ</option>
               <option value="voluntary">Tự nguyện (đếm số người)</option>
             </select>
           </div>
