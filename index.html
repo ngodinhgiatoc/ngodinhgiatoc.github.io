@@ -1431,6 +1431,23 @@ document.addEventListener('DOMContentLoaded', function () {
     /* Thanh tìm kiếm nằm dưới thẻ Xưng hô: nổi trên sơ đồ, danh sách đầy đủ cuộn được */
     .tree-toolbar { position: relative; z-index: 40; }
     .tree-suggest { max-height: 60vh; }
+    /* Dòng gợi ý có màu theo Cành (cùng bảng màu thẻ phả đồ): nam = chấm đặc, nữ = chấm nhạt, dâu = viền đứt */
+    .tree-suggest .tree-suggest-item { display: flex; align-items: center; gap: 10px; margin: 3px 0; padding: 8px 10px; border-left: 4px solid var(--tsb); background: var(--tsbg); transition: background .15s, transform .15s; }
+    .tree-suggest .tree-suggest-item:hover, .tree-suggest .tree-suggest-item.active { background: var(--tsbg2); box-shadow: inset 0 0 0 1px var(--tsb); }
+    .tree-suggest .tree-suggest-item .ts-body { flex: 1 1 auto; min-width: 0; }
+    .tree-suggest .tree-suggest-item .tree-suggest-name { color: var(--tstx); }
+    .ts-ic { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; line-height: 1; color: #fff; background: var(--tsb); border: 2px solid var(--tsb); }
+    .ts-female .ts-ic { background: #fff; color: var(--tsb); }
+    .ts-wife .ts-ic { background: #fff; color: var(--tsb); border-style: dashed; }
+    .ts-chip { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; white-space: nowrap; color: var(--tstx); background: var(--tsbg2); border: 1px solid var(--tsb); }
+    .ts-row { display: flex; align-items: center; gap: 10px; margin: 3px 4px; padding: 7px 10px; border-left: 4px solid var(--tsb); border-radius: .6rem; background: var(--tsbg); cursor: pointer; font-size: 12px; transition: background .15s; }
+    .ts-row:hover { background: var(--tsbg2); box-shadow: inset 0 0 0 1px var(--tsb); }
+    .ts-row .ts-body { flex: 1 1 auto; min-width: 0; font-weight: 600; color: var(--tstx); line-height: 1.3; }
+    .ts-b0 { --tsb:#A8A29E; --tsbg:#FAF8F4; --tsbg2:#EFEAE0; --tstx:#57534E; }
+    .ts-b1 { --tsb:#D99A12; --tsbg:#FFF8DC; --tsbg2:#FCEBB0; --tstx:#7A4F05; }
+    .ts-b2 { --tsb:#E0583A; --tsbg:#FFF1EC; --tsbg2:#FFDACD; --tstx:#8E2614; }
+    .ts-b3 { --tsb:#2F9E5A; --tsbg:#EEFAF2; --tsbg2:#CFEFDA; --tstx:#0F5430; }
+    .ts-b4 { --tsb:#3B7BE0; --tsbg:#EEF4FE; --tsbg2:#D2E2FB; --tstx:#173C8C; }
 
     /* Thẻ Báo tin: nháy sáng bằng opacity của lớp phủ (GPU) thay vì animate box-shadow gây giật */
     #ctReportCard { position: relative; }
@@ -10346,6 +10363,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       );
     }
 
+    // Hiển thị con dâu: "Bà <tên>" + "vợ ông: <tên chồng>"
+    function wifeShowName(n) { n = String(n || '').trim(); return /^(Bà|Cụ bà)\s/i.test(n) ? n : 'Bà ' + n; }
+    function husbandPlainName(h) { return String((h && h.name) || '').replace(/^(Cụ tự|Cụ|Ông|Bà)\s+/i, '').trim(); }
+
     function treeSuggestWivesOf(m) {
       if (!m || m.gender === 'Nữ') return [];
       let wives = Array.isArray(m.wives) ? m.wives : [];
@@ -10395,15 +10416,21 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const brTxt = br <= 4 ? 'Cành ' + br : 'Gốc';
           let name, meta;
           if (e.wife) {
-            name = e.wife.name;
-            meta = 'Vợ của ' + m.name + ' • Đời ' + m.gen + ' • ' + brTxt;
+            name = wifeShowName(e.wife.name);
+            meta = 'vợ ông: ' + husbandPlainName(m) + ' • Đời ' + m.gen + ' • ' + brTxt;
           } else {
             const par = m.parentId ? memberMap.get(String(m.parentId)) : null;
             name = m.name;
             meta = 'Đời ' + m.gen + ' • ' + brTxt + ' • ' + m.gender + (par ? ' • con ' + par.name.replace(/^(Cụ tự|Cụ|Ông|Bà)\s+/i, '') : '');
           }
-          return '<button type="button" role="option" class="tree-suggest-item' + (i === 0 ? ' active' : '') + '" onclick="pickTreeSuggest(' + i + ')">' +
-            '<span class="tree-suggest-name">' + escapeXml(name) + '</span><span class="tree-suggest-meta">' + escapeXml(meta) + '</span></button>';
+          const bCls = br >= 1 && br <= 4 ? 'ts-b' + br : 'ts-b0';
+          const kind = e.wife ? 'ts-wife' : (m.gender === 'Nữ' ? 'ts-female' : 'ts-male');
+          const icon = m.gender === 'Nữ' || e.wife ? '♀' : '♂';
+          const chip = (e.wife ? 'Dâu • ' : '') + brTxt;
+          return '<button type="button" role="option" class="tree-suggest-item ' + bCls + ' ' + kind + (i === 0 ? ' active' : '') + '" onclick="pickTreeSuggest(' + i + ')">' +
+            '<span class="ts-ic">' + icon + '</span>' +
+            '<span class="ts-body"><span class="tree-suggest-name">' + escapeXml(name) + '</span><span class="tree-suggest-meta">' + escapeXml(meta) + '</span></span>' +
+            '<span class="ts-chip">' + escapeXml(chip) + '</span></button>';
         }).join('');
       }
       box.style.display = 'block';
@@ -14620,7 +14647,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         wivesOf.set(String(m.id), ws);
       });
       rows.forEach(r => {
-        if (r.kind === 'wife') { r.label = `${r.name} (Vợ ông ${r.husband.name})`; return; }
+        if (r.kind === 'wife') { r.label = `${wifeShowName(r.name)} (vợ ông: ${husbandPlainName(r.husband)})`; return; }
         const m = r.src;
         const ws = wivesOf.get(String(m.id)) || [];
         ws.forEach(w => r.rel.push(w.id));
@@ -14650,7 +14677,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const make = keep => {
         const arr = [...rows.values()].filter(keep)
           .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-          .map(r => ({ id: r.id, name: r.name, label: r.label, key: noAccentUpper(r.name), rel: r.rel }));
+          .map(r => ({ id: r.id, name: r.name, label: r.label, key: noAccentUpper(r.name), rel: r.rel, br: getBranchOrder(r.kind === 'wife' ? r.husband : r.src), male: r.male, wife: r.kind === 'wife' }));
         arr.forEach((x, i) => { x.i = i; });
         return arr;
       };
@@ -14690,7 +14717,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const q = noAccentUpper(inp.value);
       const hits = pfSearchPool(pool, q);
       list.innerHTML = hits.length
-        ? hits.map(x => `<div onmousedown="event.preventDefault();pfComboPick('${id}',${x.i})" class="px-3 py-2 text-xs cursor-pointer hover:bg-amber-100 border-b border-amber-100 last:border-b-0">${escapeHtmlAttr(x.m.label)}</div>`).join('')
+        ? hits.map(x => { const br = x.m.br, bt = br >= 1 && br <= 4 ? 'Cành ' + br : 'Gốc'; return `<div onmousedown="event.preventDefault();pfComboPick('${id}',${x.i})" class="ts-row ${br >= 1 && br <= 4 ? 'ts-b' + br : 'ts-b0'} ${x.m.wife ? 'ts-wife' : (x.m.male ? 'ts-male' : 'ts-female')}"><span class="ts-ic">${x.m.male ? '♂' : '♀'}</span><span class="ts-body">${escapeHtmlAttr(x.m.label)}</span><span class="ts-chip">${(x.m.wife ? 'Dâu • ' : '') + bt}</span></div>`; }).join('')
         : '<div class="px-3 py-2 text-xs text-stone-500">Không tìm thấy tên phù hợp</div>';
       list.classList.remove('hidden');
     }
@@ -18811,119 +18838,99 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     function getKinshipCall(speaker, listener, memberMap) {
       if (speaker.id === listener.id) {
-        return { term: 'Bản thân / Chính mình', note: 'Cùng một thành viên trong phả đồ' };
+        return { term: 'Bản thân', note: 'Cùng một người' };
       }
       const diff = Number(speaker.gen) - Number(listener.gen);
-      const isListenerMale = listener.gender === 'Nam';
+      const male = listener.gender === 'Nam';
       const chainSpeaker = getAncestorChain(speaker.id, memberMap);
       const chainListener = getAncestorChain(listener.id, memberMap);
       const isDirectAncestor = chainSpeaker.some(n => n.id === listener.id);
       const isDirectDescendant = chainListener.some(n => n.id === speaker.id);
+      const kin = isDirectAncestor || isDirectDescendant ? 'Trực hệ' : 'Họ hàng';
 
-      // Listener thuộc đời trên (Speaker gọi Listener)
+      // Người nghe thuộc đời trên
       if (diff === 1) {
-        if (isDirectAncestor) {
-          return {
-            term: isListenerMale ? 'Bố / Cha (Thân phụ)' : 'Mẹ (Thân mẫu)',
-            note: 'Quan hệ trực hệ cách 1 đời'
-          };
-        }
+        if (isDirectAncestor) return { term: male ? 'Bố' : 'Mẹ', note: 'Trực hệ' };
         const speakerParent = memberMap.get(String(speaker.parentId)) || speaker;
-        const sen = getSeniority(listener, speakerParent, memberMap);
-        return {
-          term: isListenerMale
-            ? (sen === 'upper' ? 'Bác (Bác trai)' : 'Chú')
-            : (sen === 'upper' ? 'Bác (Bác gái)' : 'Cô'),
-          note: sen === 'upper' ? 'Cành / vai trên so với thân phụ' : 'Cành / vai dưới so với thân phụ'
-        };
+        const upper = getSeniority(listener, speakerParent, memberMap) === 'upper';
+        return { term: male ? (upper ? 'Bác' : 'Chú') : (upper ? 'Bá' : 'Cô'), note: 'Họ hàng' };
       }
       if (diff === 2) {
-        if (isDirectAncestor) {
-          return {
-            term: isListenerMale ? 'Ông nội' : 'Bà nội',
-            note: 'Quan hệ trực hệ cách 2 đời'
-          };
-        }
+        if (isDirectAncestor) return { term: male ? 'Ông' : 'Bà', note: 'Trực hệ' };
         const speakerGrandParent = chainSpeaker[2] || chainSpeaker[chainSpeaker.length - 1];
-        const sen = getSeniority(listener, speakerGrandParent, memberMap);
-        return {
-          term: isListenerMale
-            ? (sen === 'upper' ? 'Ông bác' : 'Ông chú')
-            : (sen === 'upper' ? 'Bà bác' : 'Bà cô'),
-          note: sen === 'upper' ? 'Vai trên so với ông nội' : 'Vai dưới so với ông nội'
-        };
+        const upper = getSeniority(listener, speakerGrandParent, memberMap) === 'upper';
+        return { term: male ? (upper ? 'Ông bác' : 'Ông chú') : (upper ? 'Bà bá' : 'Bà cô'), note: 'Họ hàng' };
       }
-      if (diff === 3) {
-        return {
-          term: isListenerMale ? 'Cụ ông' : 'Cụ bà',
-          note: isDirectAncestor ? 'Trực hệ cách 3 đời' : 'Hàng Cụ trong họ cách 3 đời'
-        };
-      }
-      if (diff === 4) {
-        return {
-          term: isListenerMale ? 'Kỵ ông (Cụ kỵ)' : 'Kỵ bà (Cụ kỵ)',
-          note: isDirectAncestor ? 'Trực hệ cách 4 đời' : 'Hàng Kỵ trong họ cách 4 đời'
-        };
-      }
-      if (diff >= 5) {
-        return {
-          term: `Tiên tổ (${diff} đời trên)`,
-          note: `Cách nhau ${diff} thế hệ trong dòng họ`
-        };
-      }
+      if (diff === 3) return { term: male ? 'Cụ ông' : 'Cụ bà', note: kin };
+      if (diff === 4) return { term: male ? 'Kỵ ông' : 'Kỵ bà', note: kin };
+      if (diff === 5) return { term: 'Cụ tổ', note: kin };
+      if (diff === 6) return { term: 'Kỵ tổ', note: kin };
+      if (diff >= 7) return { term: 'Tiên tổ đời ' + listener.gen, note: kin };
 
-      // Listener thuộc đời dưới (Speaker gọi Listener)
+      // Người nghe thuộc đời dưới
       if (diff === -1) {
-        if (isDirectDescendant) {
-          return {
-            term: isListenerMale ? 'Con trai' : 'Con gái',
-            note: 'Quan hệ trực hệ cách 1 đời'
-          };
-        }
-        return {
-          term: isListenerMale ? 'Cháu (Cháu trai)' : 'Cháu (Cháu gái)',
-          note: 'Hàng con cháu kém 1 đời'
-        };
+        if (isDirectDescendant) return { term: male ? 'Con trai' : 'Con gái', note: 'Trực hệ' };
+        return { term: male ? 'Cháu trai' : 'Cháu gái', note: 'Họ hàng' };
       }
-      if (diff === -2) {
-        return {
-          term: isDirectDescendant
-            ? (isListenerMale ? 'Cháu nội (Cháu trai)' : 'Cháu nội (Cháu gái)')
-            : (isListenerMale ? 'Cháu (Hàng cháu)' : 'Cháu (Hàng cháu)'),
-          note: 'Cách nhau 2 đời'
-        };
-      }
-      if (diff === -3) {
-        return {
-          term: 'Chắt',
-          note: 'Hàng Chắt (cách 3 đời)'
-        };
-      }
-      if (diff === -4) {
-        return {
-          term: 'Chút (Chít)',
-          note: 'Hàng Chút (cách 4 đời)'
-        };
-      }
-      if (diff <= -5) {
-        return {
-          term: `Hậu duệ (${Math.abs(diff)} đời dưới)`,
-          note: `Cách nhau ${Math.abs(diff)} thế hệ`
-        };
-      }
+      if (diff === -2) return { term: male ? 'Cháu trai' : 'Cháu gái', note: kin };
+      if (diff === -3) return { term: 'Chắt', note: kin };
+      if (diff === -4) return { term: 'Chút', note: kin };
+      if (diff <= -5) return { term: 'Hậu duệ', note: kin };
 
-      // Cùng thế hệ (diff === 0)
-      const sen = getSeniority(listener, speaker, memberMap);
-      if (sen === 'upper') {
-        return {
-          term: isListenerMale ? 'Anh (Anh họ / Anh ruột)' : 'Chị (Chị họ / Chị ruột)',
-          note: 'Cùng đời — vai trên theo cành/tuổi'
-        };
+      // Cùng đời
+      const upper = getSeniority(listener, speaker, memberMap) === 'upper';
+      return { term: upper ? (male ? 'Anh' : 'Chị') : (male ? 'Em trai' : 'Em gái'), note: 'Cùng đời' };
+    }
+
+    // ---- Con dâu trong thẻ Xưng hô: coi như "người đứng ở vị trí của chồng" nhưng là nữ ----
+    function kinWifeObj(h, w, i) {
+      return { id: 'w:' + h.id + ':' + i, name: String(w.name).trim(), gen: h.gen, gender: 'Nữ', parentId: h.parentId, isWife: true, husband: h };
+    }
+    function kinAllPeople() {
+      const out = [];
+      state.members.forEach(m => {
+        out.push(m);
+        treeSuggestWivesOf(m).forEach((w, i) => out.push(kinWifeObj(m, w, i)));
+      });
+      return out;
+    }
+    function kinFindPerson(val) {
+      const v = String(val === undefined || val === null ? '' : val);
+      if (v.indexOf('w:') === 0) {
+        const parts = v.split(':');
+        const h = state.members.find(m => String(m.id) === parts[1]);
+        if (!h) return null;
+        const idx = Number(parts[2]);
+        const w = treeSuggestWivesOf(h)[idx];
+        return w ? kinWifeObj(h, w, idx) : null;
       }
-      return {
-        term: isListenerMale ? 'Em (Em trai)' : 'Em (Em gái)',
-        note: 'Cùng đời — vai dưới theo cành/tuổi'
-      };
+      return state.members.find(m => String(m.id) === v) || null;
+    }
+    function kinBase(p) { return p && p.isWife ? p.husband : p; }
+    function kinLabel(p) { return p.isWife ? wifeShowName(p.name) + ' (vợ ông: ' + husbandPlainName(p.husband) + ')' : p.name; }
+
+    function getKinshipCallExt(sp, li, memberMap) {
+      if (!sp.isWife && !li.isWife) return getKinshipCall(sp, li, memberMap);
+      if (sp.id === li.id) return getKinshipCall(sp, li, memberMap);
+      const spB = kinBase(sp), liB = kinBase(li);
+      if (sp.isWife && li.isWife && spB.id === liB.id) return { term: 'Chị / Em', note: 'Cùng chồng' };
+      if (sp.isWife && !li.isWife && liB.id === spB.id) return { term: 'Chồng', note: 'Vợ chồng' };
+      if (!sp.isWife && li.isWife && liB.id === spB.id) return { term: 'Vợ', note: 'Vợ chồng' };
+      // Người nói là con dâu: xưng hô như chồng. Người nghe là con dâu: tính theo vị trí chồng, giới tính nữ
+      if (!li.isWife) return getKinshipCall(spB, li, memberMap);
+      const liProxy = Object.assign({}, liB, { gender: 'Nữ' });
+      const base = getKinshipCall(spB, liProxy, memberMap);
+      const diff = Number(spB.gen) - Number(liB.gen);
+      const isDesc = getAncestorChain(liB.id, memberMap).some(n => String(n.id) === String(spB.id));
+      const isAnc = getAncestorChain(spB.id, memberMap).some(n => String(n.id) === String(liB.id));
+      const t = String(base.term || '');
+      if (diff === 0) return { term: /^Chị/.test(t) ? 'Chị dâu' : 'Em dâu', note: 'Cùng đời' };
+      if (diff === -1) return { term: isDesc ? 'Con dâu' : 'Cháu dâu', note: 'Con dâu' };
+      if (diff === -2) return { term: 'Cháu dâu', note: 'Con dâu' };
+      if (diff === -3) return { term: 'Chắt dâu', note: 'Con dâu' };
+      if (diff === 1) return isAnc ? { term: 'Mẹ', note: 'Trực hệ' } : { term: /^Cô/.test(t) ? 'Thím' : 'Bác gái', note: 'Họ hàng' };
+      if (diff === 2 && !isAnc) return { term: /^Bà cô/.test(t) ? 'Bà thím' : 'Bà bác', note: 'Họ hàng' };
+      return base;
     }
 
     function populateKinshipSelectors() {
@@ -18933,20 +18940,21 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const prev1 = sel1.value;
       const prev2 = sel2.value;
 
-      const optionsHtml = state.members.map(m =>
-        `<option value="${m.id}">Đời ${m.gen} • ${m.name} (${m.gender})</option>`
+      const optionsHtml = kinAllPeople().map(m => m.isWife
+        ? `<option value="${m.id}">Đời ${m.gen} • ${wifeShowName(m.name)} (vợ ông: ${husbandPlainName(m.husband)})</option>`
+        : `<option value="${m.id}">Đời ${m.gen} • ${m.name} (${m.gender})</option>`
       ).join('');
       sel1.innerHTML = optionsHtml;
       sel2.innerHTML = optionsHtml;
 
-      if (prev1 && state.members.some(m => String(m.id) === String(prev1))) {
+      if (prev1 && kinFindPerson(prev1)) {
         sel1.value = prev1;
       } else {
         const truongHo = state.members.find(m => m.id === 30) || state.members[0];
         if (truongHo) sel1.value = truongHo.id;
       }
 
-      if (prev2 && state.members.some(m => String(m.id) === String(prev2))) {
+      if (prev2 && kinFindPerson(prev2)) {
         sel2.value = prev2;
       } else {
         const secondPerson = state.members.find(m => m.id === 26) || state.members[1] || state.members[0];
@@ -18986,16 +18994,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const render = (raw, browse) => {
         const q = vnNorm(raw);
         let arr;
-        if (browse || !q) arr = state.members.slice().sort((a, b) => Number(a.gen) - Number(b.gen));
+        const all = kinAllPeople();
+        if (browse || !q) arr = all.slice().sort((a, b) => Number(a.gen) - Number(b.gen));
         else {
-          arr = state.members.map(m => ({ m, sc: treeSuggestScore(q, vnNorm(m.name)) })).filter(x => x.sc > 0)
-            .sort((a, b) => b.sc - a.sc || Number(a.m.gen) - Number(b.m.gen)).slice(0, 10).map(x => x.m);
+          arr = all.map(m => ({ m, sc: treeSuggestScore(q, vnNorm(m.name)) })).filter(x => x.sc > 0)
+            .sort((a, b) => b.sc - a.sc || Number(a.m.gen) - Number(b.m.gen)).slice(0, 30).map(x => x.m);
         }
         st.items = arr;
         st.active = arr.length ? 0 : -1;
         list.innerHTML = arr.length ? arr.map((m, i) =>
-          '<button type="button" role="option" class="tree-suggest-item' + (i === 0 ? ' active' : '') + (String(m.id) === sel.value ? ' current' : '') + '" data-i="' + i + '">' +
-          '<span class="tree-suggest-name">' + escapeXml(m.name) + '</span><span class="tree-suggest-meta">Đời ' + m.gen + ' • ' + m.gender + '</span></button>').join('')
+          { const br = getBranchOrder(kinBase(m)); const brTxt = (m.isWife ? 'Dâu • ' : '') + (br <= 4 ? 'Cành ' + br : 'Gốc');
+            return '<button type="button" role="option" class="tree-suggest-item ' + (br <= 4 ? 'ts-b' + br : 'ts-b0') + (m.isWife ? ' ts-wife' : (m.gender === 'Nữ' ? ' ts-female' : ' ts-male')) + (i === 0 ? ' active' : '') + (String(m.id) === sel.value ? ' current' : '') + '" data-i="' + i + '">' +
+            '<span class="ts-ic">' + (m.gender === 'Nữ' ? '♀' : '♂') + '</span>' +
+            '<span class="ts-body"><span class="tree-suggest-name">' + escapeXml(m.isWife ? wifeShowName(m.name) : m.name) + '</span><span class="tree-suggest-meta">' + (m.isWife ? 'vợ ông: ' + escapeXml(husbandPlainName(m.husband)) + ' • Đời ' + m.gen : 'Đời ' + m.gen + ' • ' + m.gender) + '</span></span>' +
+            '<span class="ts-chip">' + brTxt + '</span></button>'; }).join('')
           : '<div class="tree-suggest-empty">Không có ai tên gần giống "' + escapeXml(raw) + '"</div>';
         list.style.display = 'block';
       };
@@ -19034,19 +19046,19 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const box = document.getElementById('kinshipResultBox');
       if (!sel1 || !sel2 || !box) return;
 
-      const p1 = state.members.find(m => String(m.id) === String(sel1.value));
-      const p2 = state.members.find(m => String(m.id) === String(sel2.value));
+      const p1 = kinFindPerson(sel1.value);
+      const p2 = kinFindPerson(sel2.value);
       if (!p1 || !p2) {
         box.innerHTML = '<div class="p-4 text-center text-sm text-stone-500 italic">Chưa có dữ liệu</div>';
         return;
       }
 
       const memberMap = new Map(state.members.map(m => [String(m.id), m]));
-      const call1to2 = getKinshipCall(p1, p2, memberMap);
-      const call2to1 = getKinshipCall(p2, p1, memberMap);
+      const call1to2 = getKinshipCallExt(p1, p2, memberMap);
+      const call2to1 = getKinshipCallExt(p2, p1, memberMap);
       const genGap = Math.abs(Number(p1.gen) - Number(p2.gen));
-      const branch1 = getBranchOrder(p1, memberMap);
-      const branch2 = getBranchOrder(p2, memberMap);
+      const branch1 = getBranchOrder(kinBase(p1), memberMap);
+      const branch2 = getBranchOrder(kinBase(p2), memberMap);
       const branchText = (branch1 === branch2 && branch1 <= 4)
         ? `Cùng thuộc Cành ${branch1}`
         : `Cành ${branch1 <= 4 ? branch1 : 'Gốc'} ↔ Cành ${branch2 <= 4 ? branch2 : 'Gốc'}`;
@@ -19059,14 +19071,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="kin-res-grid grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="kin-res rounded-xl bg-[#FDF6E7] border border-amber-300 p-3.5">
             <div class="kin-who text-xs text-stone-600">
-              <strong class="text-stone-900">${p1.name}</strong> (Đời ${p1.gen}) gọi <strong class="text-stone-900">${p2.name}</strong> (Đời ${p2.gen}) là:
+              <strong class="text-stone-900">${kinLabel(p1)}</strong> (Đời ${p1.gen}) gọi <strong class="text-stone-900">${kinLabel(p2)}</strong> (Đời ${p2.gen}) là:
             </div>
             <div class="kin-term font-serif-vn text-xl font-extrabold text-[#8B1E1E] mt-1">👉 ${call1to2.term}</div>
             <div class="kin-note text-[11px] text-stone-500 mt-0.5">${call1to2.note}</div>
           </div>
           <div class="kin-res rounded-xl bg-[#F4FBF7] border border-emerald-300 p-3.5">
             <div class="kin-who text-xs text-stone-600">
-              <strong class="text-stone-900">${p2.name}</strong> (Đời ${p2.gen}) gọi <strong class="text-stone-900">${p1.name}</strong> (Đời ${p1.gen}) là:
+              <strong class="text-stone-900">${kinLabel(p2)}</strong> (Đời ${p2.gen}) gọi <strong class="text-stone-900">${kinLabel(p1)}</strong> (Đời ${p1.gen}) là:
             </div>
             <div class="kin-term font-serif-vn text-xl font-extrabold text-emerald-800 mt-1">👈 ${call2to1.term}</div>
             <div class="kin-note text-[11px] text-stone-500 mt-0.5">${call2to1.note}</div>
