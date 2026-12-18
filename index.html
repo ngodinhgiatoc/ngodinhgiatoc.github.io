@@ -2849,6 +2849,20 @@ document.addEventListener('DOMContentLoaded', function () {
       font-size: 9.5px !important;
     }
   }
+  /* Nút thao tác sổ quỹ trên điện thoại: to, dễ bấm; số nút lẻ thì nút cuối dàn đủ 2 bên */
+  @media (max-width: 639px) {
+    #fundLedgerActionsRow .fund-icon-top-btn:not(.hidden) {
+      min-height: 58px !important;
+      padding: 0.6rem 0.5rem !important;
+      border-radius: 0.9rem !important;
+    }
+    #fundLedgerActionsRow .fund-icon-top-btn .fl-ic { font-size: 1.4rem !important; }
+    #fundLedgerActionsRow .fund-icon-top-btn .fl-lb { font-size: 12.5px !important; letter-spacing: 0 !important; }
+    #fundLedgerActionsRow .fund-icon-top-btn.fl-span2:not(.hidden) { grid-column: 1 / -1 !important; }
+  }
+  @media (max-width: 375px) {
+    #fundLedgerActionsRow .fund-icon-top-btn .fl-lb { font-size: 11.5px !important; }
+  }
 
   /* 2. Dòng chữ "Uống Nước Nhớ Nguồn • Gia Tộc Trường Tồn" thẳng 1 hàng và không bị chìm dưới Icon User */
   header.royal-header-bg #headerMainRow { flex-wrap: nowrap !important; }
@@ -5399,7 +5413,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           </div>
           <div class="act-row flex flex-wrap items-center gap-2">
             <select id="fundStatYear" onchange="renderFundPayStats()" aria-label="Năm thống kê" class="border border-[#C59B27] rounded-xl px-3 py-2 bg-white text-xs font-bold text-[#8B1E1E] shadow-xs focus:outline-none"></select>
-            <button type="button" onclick="exportFundExcel()" class="btn-fund btn-fund-gold px-3.5 py-2 text-xs">📊 Xuất Excel thống kê</button>
+            <button id="btnExportFundStatsExcel" type="button" onclick="exportFundExcel()" class="hidden btn-fund btn-fund-gold px-3.5 py-2 text-xs">📊 Xuất Excel thống kê</button>
           </div>
         </div>
         <div id="fundStatOverview"></div>
@@ -7039,6 +7053,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return Boolean(authSession && authSession.idToken && info && (info.isAdmin || info.canEditFund));
     }
 
+    // Số nút hiển thị lẻ → nút cuối dàn đủ chiều ngang để 2 bên cân đối; không còn nút nào → ẩn cả hàng
+    function balanceFundLedgerActions() {
+      const row = document.getElementById('fundLedgerActionsRow');
+      if (!row) return;
+      const vis = Array.from(row.querySelectorAll('.fund-icon-top-btn')).filter(b => !b.classList.contains('hidden'));
+      row.querySelectorAll('.fund-icon-top-btn').forEach(b => b.classList.remove('fl-span2'));
+      if (vis.length % 2 === 1) vis[vis.length - 1].classList.add('fl-span2');
+      if (vis.length === 0) row.style.setProperty('display', 'none', 'important'); else row.style.removeProperty('display');
+    }
     function canExportFundExcel() {
       const info = getAccountInfo();
       return Boolean(authSession && authSession.idToken && info && (info.isAdmin || info.canExportFundExcel));
@@ -7165,7 +7188,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (btnCreateCampaign) btnCreateCampaign.classList.toggle('hidden', !isAdmin);
       document.getElementById('btnAddFund').classList.toggle('hidden', !allowFundEdit);
       const btnExportFund = document.getElementById('btnExportFundExcel');
-      if (btnExportFund) btnExportFund.classList.remove('hidden');
+      if (btnExportFund) btnExportFund.classList.toggle('hidden', !allowFundExport);   // chỉ Admin và tài khoản được Admin phân quyền xuất Excel
+      const btnExportFundStats = document.getElementById('btnExportFundStatsExcel');
+      if (btnExportFundStats) btnExportFundStats.classList.toggle('hidden', !allowFundExport);
+      balanceFundLedgerActions();
+      setTimeout(balanceFundLedgerActions, 0);
 
       const btnAddArchive = document.getElementById('btnAddArchive');
       if (btnAddArchive) btnAddArchive.classList.toggle('hidden', !isAdmin);
@@ -8105,6 +8132,35 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return 'tong_khoan';
     }
 
+    /* Thời điểm (ms) của một khoản thu/chi, dùng để xếp "mới nhất lên đầu" trong cùng một ngày.
+       Thử lần lượt: các trường thời gian có sẵn → giờ ghi trong chuỗi ngày → mã ID (số ms, hoặc khoá tự sinh của Firebase vốn mã hoá giờ tạo). */
+    function fundParseTime(v) {
+      if (v == null || v === '') return 0;
+      if (typeof v === 'number') return v > 1e12 ? v : (v > 1e9 ? v * 1000 : 0);
+      const s = String(v).trim();
+      if (/^\d{10,13}$/.test(s)) return fundParseTime(Number(s));
+      let m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?[\s,]+(\d{1,2})\/(\d{1,2})\/(\d{4})/);          // 21:55:03 18/12/2026
+      if (m) return new Date(+m[6], +m[5] - 1, +m[4], +m[1], +m[2], +(m[3] || 0)).getTime();
+      m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);             // 18/12/2026 21:55
+      if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime();
+      if (/\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(s)) { const p = Date.parse(s); return isNaN(p) ? 0 : p; }
+      return 0;
+    }
+    function fundPushIdTs(id) {
+      const s = String(id == null ? '' : id);
+      if (s.length !== 20) return 0;
+      const A = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+      let n = 0;
+      for (let i = 0; i < 8; i++) { const k = A.indexOf(s.charAt(i)); if (k < 0) return 0; n = n * 64 + k; }
+      return (n > 1.4e12 && n < 4.1e12) ? n : 0;
+    }
+    function fundRecordTs(f, dateStr) {
+      const cands = [f.ts, f.timestamp, f.paidAt, f.createdAt, f.time, f.datetime, f.transactionTime, f.transactionDate, f.date, dateStr];
+      for (const c of cands) { const v = fundParseTime(c); if (v) return v; }
+      const n = Number(f.id);
+      if (Number.isFinite(n) && n > 1e12) return n;
+      return fundPushIdTs(f.id);
+    }
     function normalizeFundRecord(f, idx = 0) {
       const desc = String(f.desc ?? f.description ?? f.content ?? f.noi_dung ?? f.title ?? f.memo ?? '').trim();
       const rawType = String(f.type ?? f.loai ?? f.transactionType ?? f.transferType ?? 'thu').trim().toLowerCase();
@@ -8115,6 +8171,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const date = String(f.date ?? f.ngay ?? f.transactionDate ?? f.createdAt ?? '').trim() || new Date().toLocaleDateString('vi-VN');
       return {
         id: f.id ?? (Date.now() + idx),
+        ts: fundRecordTs(f, date),
         date,
         category,
         rawCategory: String(rawCat || ''),
@@ -15454,19 +15511,69 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         setTimeout(() => { try { ac.close(); } catch (e) {} }, 1200);
       } catch (e) {}
     }
+    /* Đọc tiếng Việt: ưu tiên giọng tiếng Việt có sẵn trong máy; máy không có giọng Việt (hoặc giọng không phát ra tiếng)
+       thì tự chuyển sang giọng đọc trực tuyến (phát bằng thẻ audio, cần mạng). */
+    let pfSpeakTok = 0, pfAudioEl = null;
+    const PF_SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+    function pfStopSpeech() {
+      pfSpeakTok++;
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      try { if (pfAudioEl) { pfAudioEl.onended = null; pfAudioEl.onerror = null; pfAudioEl.pause(); } } catch (e) {}
+    }
+    function pfSplitSpeech(text) {
+      const out = [];
+      String(text).split(/(?<=[.!?])\s+/).forEach(sen => {
+        let rest = sen.trim();
+        while (rest.length > 170) {                       // mỗi đoạn tối đa ~170 ký tự cho dịch vụ đọc trực tuyến
+          let cut = Math.max(rest.lastIndexOf(' vào quỹ ', 170), rest.lastIndexOf(' lúc ', 170), rest.lastIndexOf(', ', 170), rest.lastIndexOf(' ', 170));
+          if (cut < 40) cut = 170;
+          out.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+        }
+        if (rest) out.push(rest);
+      });
+      return out;
+    }
+    function pfSpeakLocal(text, tok, onFail) {
+      try {
+        const ss = window.speechSynthesis, v = pfVoice();
+        if (!ss || !v) { onFail && onFail(); return; }
+        let started = false;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'vi-VN'; u.voice = v; u.rate = 0.95; u.pitch = 1; u.volume = 1;
+        u.onstart = () => { started = true; };
+        u.onerror = () => { if (!started && tok === pfSpeakTok) onFail && onFail(); };
+        ss.speak(u);
+        setTimeout(() => {                                 // máy nhận lệnh nhưng không phát tiếng → chuyển giọng trực tuyến
+          if (!started && tok === pfSpeakTok) { try { ss.cancel(); } catch (e) {} onFail && onFail(); }
+        }, 1600);
+      } catch (e) { onFail && onFail(); }
+    }
+    function pfSpeakRemote(text, tok, onFail) {
+      const parts = pfSplitSpeech(text);
+      if (!parts.length) return;
+      if (!pfAudioEl) pfAudioEl = new Audio();
+      const a = pfAudioEl;
+      let i = 0, failed = false;
+      const play = () => {
+        if (tok !== pfSpeakTok || i >= parts.length) return;
+        a.onerror = () => { if (!failed && i === 0) { failed = true; onFail && onFail(); } else { i++; play(); } };
+        a.onended = () => { i++; play(); };
+        a.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=' + encodeURIComponent(parts[i]);
+        const p = a.play();
+        if (p && p.catch) p.catch(() => { if (!failed && i === 0) { failed = true; onFail && onFail(); } });
+      };
+      play();
+    }
     function pfSpeakText(text, withChime) {
       try {
-        if (!('speechSynthesis' in window)) return;
-        const ss = window.speechSynthesis;
-        ss.cancel();
+        pfStopSpeech();
+        const tok = pfSpeakTok;
         if (withChime) pfChime();
-        const go = () => {
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'vi-VN'; u.rate = 0.95; u.pitch = 1; u.volume = 1;
-          const v = pfVoice(); if (v) u.voice = v;
-          ss.speak(u);
-        };
-        setTimeout(go, withChime ? 650 : 0);
+        setTimeout(() => {
+          if (tok !== pfSpeakTok) return;
+          if (pfVoice()) pfSpeakLocal(text, tok, () => pfSpeakRemote(text, tok));
+          else pfSpeakRemote(text, tok, () => pfSpeakLocal(text, tok));
+        }, withChime ? 650 : 0);
       } catch (e) {}
     }
     function pfPaidSentence(rec) {
@@ -15486,7 +15593,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pfReplayPaid() { if (window.pfLastPaid) pfSpeakText(pfPaidSentence(window.pfLastPaid), true); }
     /* "Nhấn vào đây để xem danh sách đã nộp" → đóng cửa sổ nộp quỹ, sang tab Quỹ, cuộn tới Bảng Thu */
     function pfGoToPaidList() {
-      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      pfStopSpeech();
       try { pfBannerDismiss(); } catch (e) {}
       try { const m = document.getElementById('payFundModal'); if (m && m.classList.contains('flex')) closeModal('payFundModal'); } catch (e) {}
       try { if (typeof currentActiveTab === 'undefined' || currentActiveTab !== 'fund') switchTab('fund'); } catch (e) {}
@@ -15494,9 +15601,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       setTimeout(scroll, 350); setTimeout(scroll, 1100);
       try { refreshFundsRealtimeNow(true); } catch (e) {}
     }
-    const PF_LINK_STYLE = 'display:inline-block;margin:.25rem .5rem 0 0;padding:.2rem .6rem;border-radius:.5rem;border:1px solid currentColor;background:rgba(255,255,255,.6);font-weight:700;font-size:inherit;cursor:pointer;color:inherit';
+    const PF_LINK_STYLE = 'box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .8rem;border-radius:.85rem;border:1.5px solid currentColor;background:rgba(52,211,153,.14);font-weight:700;font-size:.9rem;line-height:1.25;text-align:center;cursor:pointer;color:inherit';
     function pfPaidLinksHtml() {
-      return `<div><button type="button" onclick="pfGoToPaidList()" style="${PF_LINK_STYLE}">👉 Nhấn vào đây để xem danh sách đã nộp</button><button type="button" onclick="pfReplayPaid()" style="${PF_LINK_STYLE}">🔊 Nghe lại</button></div>`;
+      return `<div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.65rem"><button type="button" onclick="pfGoToPaidList()" style="${PF_LINK_STYLE}">👉 Nhấn vào đây để xem danh sách đã nộp</button><button type="button" onclick="pfReplayPaid()" style="${PF_LINK_STYLE}">🔊 Nghe lại</button></div>`;
     }
     /* Mở khoá âm thanh ở lần chạm đầu tiên của người dùng (trình duyệt chỉ cho phát tiếng sau khi người dùng đã tương tác) */
     (function pfUnlockAudioOnce() {
@@ -15508,6 +15615,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             window.speechSynthesis.speak(u); pfVoice();
             window.speechSynthesis.onvoiceschanged = () => { pfVoice(); };
           }
+        } catch (e) {}
+        try {                                              // "mở khoá" thẻ audio dùng cho giọng đọc trực tuyến
+          if (!pfAudioEl) pfAudioEl = new Audio();
+          pfAudioEl.src = PF_SILENT_WAV; const pp = pfAudioEl.play(); if (pp && pp.catch) pp.catch(() => {});
         } catch (e) {}
         ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlock, true));
       };
@@ -16399,6 +16510,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       renderFund();
     }
 
+    function fundTimeHtml(f) {
+      const v = Number(f && f.ts) || 0;
+      if (!v) return '';
+      const d = new Date(v);
+      if (isNaN(d.getTime())) return '';
+      const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+      return `<div class="text-[10.5px] text-stone-500 font-normal leading-tight">🕒 ${hh}:${mm}</div>`;
+    }
     function renderLedgerBlock(kind, list, idx, editable) {
       const isThu = kind === 'thu';
       const body = document.getElementById(isThu ? 'fundThuBody' : 'fundChiBody');
@@ -16435,7 +16554,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const rows = shown.map((f, i) => isThu ? `
         <tr>
           <td class="text-center text-stone-500 font-semibold">${i + 1}</td>
-          <td class="text-stone-700 font-medium">📅 ${fundEsc(f.date || '—')}</td>
+          <td class="text-stone-700 font-medium">📅 ${fundEsc(f.date || '—')}${fundTimeHtml(f)}</td>
           <td class="max-w-[230px] truncate">${fundPayerCellHtml(f, idx, true)}</td>
           <td>${badge(f)}</td>
           <td class="text-right font-extrabold ${amtCls}">${sign}${fmtN(parseFundAmount(f.amount))}</td>
@@ -16715,20 +16834,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const masterKpiEl = document.getElementById('fundMasterKpi');
       if (masterKpiEl) {
         masterKpiEl.innerHTML = `
-          <div class="royal-border bg-gradient-to-r from-[#8B1E1E] via-[#741616] to-[#580E0E] text-amber-100 rounded-2xl p-5 shadow-md">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              <div>
-                <div class="text-xs uppercase tracking-wider text-amber-200/90 font-semibold">Tổng Tồn Quỹ Toàn Dòng Họ (${FUND_CATEGORIES.length} Quỹ)</div>
-                <div class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-1">${fmt(grandBalance)}</div>
-                <div class="text-[11px] text-amber-200/80 mt-1">Số dư thực tế hiện có tại thủ quỹ dòng họ</div>
+          <div class="royal-border bg-gradient-to-r from-[#8B1E1E] via-[#741616] to-[#580E0E] text-amber-100 rounded-2xl p-3 md:p-5 shadow-md">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-4 items-center">
+              <div class="col-span-2 md:col-span-1">
+                <div class="text-[11px] md:text-xs uppercase tracking-wide md:tracking-wider text-amber-200/90 font-semibold">Tổng Tồn Quỹ Toàn Dòng Họ (${FUND_CATEGORIES.length} Quỹ)</div>
+                <div class="text-[1.65rem] leading-tight sm:text-3xl font-extrabold text-amber-300 mt-0.5 md:mt-1">${fmt(grandBalance)}</div>
+                <div class="text-[10.5px] md:text-[11px] text-amber-200/80 mt-0.5 md:mt-1">Số dư thực tế hiện có tại thủ quỹ dòng họ</div>
               </div>
-              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-3.5">
-                <div class="text-xs text-emerald-300 font-semibold">Tổng Thu Lũy Kế</div>
-                <div class="text-xl font-bold text-white mt-0.5">+ ${fmt(grandThu)}</div>
+              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-2.5 md:p-3.5">
+                <div class="text-[11px] md:text-xs text-emerald-300 font-semibold">Tổng Thu Lũy Kế</div>
+                <div class="text-[15px] md:text-xl font-bold text-white mt-0.5 leading-tight">+ ${fmt(grandThu)}</div>
               </div>
-              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-3.5">
-                <div class="text-xs text-rose-300 font-semibold">Tổng Đã Chi Lũy Kế</div>
-                <div class="text-xl font-bold text-white mt-0.5">- ${fmt(grandChi)}</div>
+              <div class="bg-black/20 border border-amber-300/25 rounded-xl p-2.5 md:p-3.5">
+                <div class="text-[11px] md:text-xs text-rose-300 font-semibold">Tổng Đã Chi Lũy Kế</div>
+                <div class="text-[15px] md:text-xl font-bold text-white mt-0.5 leading-tight">- ${fmt(grandChi)}</div>
               </div>
             </div>
           </div>
@@ -16825,7 +16944,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const payIdx = buildPayerIndex();
       const ledgerSig = [filterCat, filterType, filterYear, filterSearch].join('|');
       if (ledgerSig !== fundLedgerSig) { fundLedgerSig = ledgerSig; fundLedgerLimit = { thu: 30, chi: 30 }; }
-      const sortDesc = (x, y) => (fundDateValue(y.date) - fundDateValue(x.date)) || (Number(y.id) - Number(x.id)) || 0;
+      // Mới nhất lên đầu: ngày → giờ ghi nhận (ts) → mã ID. Khoản không có giờ thì xếp theo mã ID (khoá Firebase tăng dần theo thời gian)
+      const sortDesc = (x, y) => (fundDateValue(y.date) - fundDateValue(x.date))
+        || ((Number(y.ts) || 0) - (Number(x.ts) || 0))
+        || ((Number(y.id) || 0) - (Number(x.id) || 0))
+        || String(y.id == null ? '' : y.id).localeCompare(String(x.id == null ? '' : x.id));
       const thuList = filteredFunds.filter(f => f.type === 'thu').sort(sortDesc);
       const chiList = filteredFunds.filter(f => f.type !== 'thu').sort(sortDesc);
       const thuBlockEl = document.getElementById('fundThuBlock');
