@@ -15372,6 +15372,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           if (rec.status === 'paid') {
             stopPayTxnWatch();
             pfClearLocal(code);
+            pfAnnouncePaid(rec);
             updatePayFund();
             await refreshFundsRealtimeNow(true);
             setTimeout(() => refreshFundsRealtimeNow(true), 1200);
@@ -15383,6 +15384,135 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       pfTxnTick = setInterval(renderPayStatus, 1000);
       renderPayStatus();
     }
+
+
+    /* ===== LOA THÔNG BÁO KHI NHẬN ĐƯỢC TIỀN (giọng đọc có sẵn của trình duyệt, tiếng Việt) =====
+       Chỉ phát ở máy của người vừa chuyển khoản, đúng lúc giao dịch của họ chuyển sang 'paid'.
+       Mỗi mã giao dịch chỉ đọc 1 lần (nhớ trong localStorage) để không lặp khi tải lại trang. */
+    const PF_SPOKEN_LS = 'ngodinh_pf_spoken';
+    let pfAudioUnlocked = false, pfVoiceCache = null;
+
+    function pfNumWords(n) {
+      n = Math.max(0, Math.round(Number(n) || 0));
+      if (n === 0) return 'không';
+      const D = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+      const triple = (x, full) => {
+        const h = Math.floor(x / 100), t = Math.floor((x % 100) / 10), u = x % 10, out = [];
+        if (h > 0 || full) out.push(D[h] + ' trăm');
+        if (t === 0) { if (u > 0 && (h > 0 || full)) out.push('lẻ'); }
+        else if (t === 1) out.push('mười');
+        else out.push(D[t] + ' mươi');
+        if (u > 0) {
+          if (u === 1 && t > 1) out.push('mốt');
+          else if (u === 5 && t > 0) out.push('lăm');
+          else out.push(D[u]);
+        }
+        return out.join(' ');
+      };
+      const units = ['', ' nghìn', ' triệu', ' tỷ'];
+      const groups = [];
+      let x = n;
+      while (x > 0) { groups.push(x % 1000); x = Math.floor(x / 1000); }
+      const parts = [];
+      for (let i = groups.length - 1; i >= 0; i--) {
+        if (groups[i] === 0) continue;
+        const full = i < groups.length - 1;          // nhóm không phải đầu tiên thì đọc đủ "không trăm"
+        parts.push(triple(groups[i], full) + (units[i] !== undefined ? units[i] : ''));
+      }
+      return parts.join(' ');
+    }
+    function pfTimeWords(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const h = d.getHours(), m = d.getMinutes();
+      return `${h} giờ${m ? ' ' + m + ' phút' : ''}, ngày ${d.getDate()} tháng ${d.getMonth() + 1}`;
+    }
+    function pfSpokenList() { try { return JSON.parse(localStorage.getItem(PF_SPOKEN_LS) || '[]') || []; } catch (e) { return []; } }
+    function pfMarkSpoken(code) {
+      try { const a = pfSpokenList(); if (a.indexOf(code) < 0) a.push(code); localStorage.setItem(PF_SPOKEN_LS, JSON.stringify(a.slice(-40))); } catch (e) {}
+    }
+    function pfVoice() {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const vs = window.speechSynthesis.getVoices() || [];
+        const vi = vs.filter(v => /^vi/i.test(v.lang || '') || /vietnam/i.test(v.name || ''));
+        if (vi.length) pfVoiceCache = vi.find(v => v.localService) || vi[0];
+        return pfVoiceCache;
+      } catch (e) { return null; }
+    }
+    function pfChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        const ac = new AC(), now = ac.currentTime;
+        [880, 1320].forEach((f, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+          g.gain.setValueAtTime(0.0001, now + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.25, now + i * 0.16 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.5);
+          o.start(now + i * 0.16); o.stop(now + i * 0.16 + 0.55);
+        });
+        setTimeout(() => { try { ac.close(); } catch (e) {} }, 1200);
+      } catch (e) {}
+    }
+    function pfSpeakText(text, withChime) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const ss = window.speechSynthesis;
+        ss.cancel();
+        if (withChime) pfChime();
+        const go = () => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'vi-VN'; u.rate = 0.95; u.pitch = 1; u.volume = 1;
+          const v = pfVoice(); if (v) u.voice = v;
+          ss.speak(u);
+        };
+        setTimeout(go, withChime ? 650 : 0);
+      } catch (e) {}
+    }
+    function pfPaidSentence(rec) {
+      const amt = pfNumWords(rec.paidAmount || rec.amount || 0);
+      return `Dòng họ Ngô Đình đã nhận được ${amt} đồng vào quỹ ${rec.fundName || ''} lúc ${pfTimeWords(rec.paidAt || Date.now())}. Nhấn vào đây để xem danh sách đã nộp.`;
+    }
+    /* Gọi khi giao dịch của chính người nộp chuyển sang 'paid' */
+    function pfAnnouncePaid(rec) {
+      try {
+        if (!rec || rec.status !== 'paid' || !rec.code) return;
+        window.pfLastPaid = rec;
+        if (pfSpokenList().indexOf(rec.code) >= 0) return;   // đã đọc rồi
+        pfMarkSpoken(rec.code);
+        pfSpeakText(pfPaidSentence(rec), true);
+      } catch (e) {}
+    }
+    function pfReplayPaid() { if (window.pfLastPaid) pfSpeakText(pfPaidSentence(window.pfLastPaid), true); }
+    /* "Nhấn vào đây để xem danh sách đã nộp" → đóng cửa sổ nộp quỹ, sang tab Quỹ, cuộn tới Bảng Thu */
+    function pfGoToPaidList() {
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      try { pfBannerDismiss(); } catch (e) {}
+      try { const m = document.getElementById('payFundModal'); if (m && m.classList.contains('flex')) closeModal('payFundModal'); } catch (e) {}
+      try { if (typeof currentActiveTab === 'undefined' || currentActiveTab !== 'fund') switchTab('fund'); } catch (e) {}
+      const scroll = () => { const el = document.getElementById('fundThuBlock'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      setTimeout(scroll, 350); setTimeout(scroll, 1100);
+      try { refreshFundsRealtimeNow(true); } catch (e) {}
+    }
+    const PF_LINK_STYLE = 'display:inline-block;margin:.25rem .5rem 0 0;padding:.2rem .6rem;border-radius:.5rem;border:1px solid currentColor;background:rgba(255,255,255,.6);font-weight:700;font-size:inherit;cursor:pointer;color:inherit';
+    function pfPaidLinksHtml() {
+      return `<div><button type="button" onclick="pfGoToPaidList()" style="${PF_LINK_STYLE}">👉 Nhấn vào đây để xem danh sách đã nộp</button><button type="button" onclick="pfReplayPaid()" style="${PF_LINK_STYLE}">🔊 Nghe lại</button></div>`;
+    }
+    /* Mở khoá âm thanh ở lần chạm đầu tiên của người dùng (trình duyệt chỉ cho phát tiếng sau khi người dùng đã tương tác) */
+    (function pfUnlockAudioOnce() {
+      const unlock = () => {
+        if (pfAudioUnlocked) return; pfAudioUnlocked = true;
+        try {
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN';
+            window.speechSynthesis.speak(u); pfVoice();
+            window.speechSynthesis.onvoiceschanged = () => { pfVoice(); };
+          }
+        } catch (e) {}
+        ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlock, true));
+      };
+      ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
+    })();
 
     /* Mốc thời gian chờ đối soát. Trang web KHÔNG thể biết tiền có thật sự đi hay không (chỉ Termux đọc tin nhắn ngân hàng mới biết),
        nên không bao giờ báo "thất bại" — chỉ báo trung thực: đang chờ → chưa nhận được tín hiệu → cần báo Ban quản lý. */
@@ -15413,7 +15543,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           cls = 'pf-status rounded-lg border border-emerald-400 bg-emerald-50 px-2 py-1.5 text-[11px] leading-snug text-emerald-900 text-left';
           const amt = Number(r.paidAmount || r.amount || 0).toLocaleString('vi-VN');
           html = `<div class="font-bold text-xs">✅ Đã nhận ${amt} đ (${fundEsc(r.fundName)})</div>
-                  <div class="mt-0.5">Mã <span class="font-mono font-bold">${r.code}</span>${r.paidAtText ? ' · ' + fundEsc(r.paidAtText) : ''}. Xin cảm tạ!</div>`;
+                  <div class="mt-0.5">Mã <span class="font-mono font-bold">${r.code}</span>${r.paidAtText ? ' · ' + fundEsc(r.paidAtText) : ''}. Xin cảm tạ!</div>${pfPaidLinksHtml()}`;
         } else if (r.status === 'claimed') {
           cls = 'pf-status rounded-lg border border-sky-400 bg-sky-50 px-2 py-1.5 text-[11px] leading-snug text-sky-900 text-left';
           html = `<div class="font-bold text-xs">📨 Đã gửi báo Ban quản lý</div><div class="mt-0.5">Mã <span class="font-mono font-bold">${r.code}</span> — đang chờ Ban quản lý đối chiếu sao kê và xác nhận. Quý vị không cần chuyển lại.</div>`;
@@ -15469,8 +15599,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const base = 'position:relative;border-radius:.9rem;padding:.7rem 2rem .7rem .8rem;font-size:.78rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);';
       el.style.display = 'block';
       if (rec.status === 'paid') {
-        el.innerHTML = `<div style="${base}background:#ECFDF5;border:2px solid #34D399;color:#064E3B">${btn}<b>✅ Đã chuyển khoản thành công ${Number(rec.paidAmount || rec.amount || 0).toLocaleString('vi-VN')} đ vào ${fundEsc(rec.fundName)}</b><br>Mã giao dịch <b>${rec.code}</b>${rec.paidAtText ? ' · ' + fundEsc(rec.paidAtText) : ''}. Xin cảm tạ tấm lòng của quý vị.</div>`;
+        el.innerHTML = `<div style="${base}background:#ECFDF5;border:2px solid #34D399;color:#064E3B">${btn}<b>✅ Đã chuyển khoản thành công ${Number(rec.paidAmount || rec.amount || 0).toLocaleString('vi-VN')} đ vào ${fundEsc(rec.fundName)}</b><br>Mã giao dịch <b>${rec.code}</b>${rec.paidAtText ? ' · ' + fundEsc(rec.paidAtText) : ''}. Xin cảm tạ tấm lòng của quý vị.${pfPaidLinksHtml()}</div>`;
         pfBannerStop();
+        pfAnnouncePaid(rec);
         try { refreshFundsRealtimeNow(true); } catch (e) {}
       } else if (rec.status === 'claimed') {
         el.innerHTML = `<div style="${base}background:#F0F9FF;border:2px solid #38BDF8;color:#0C4A6E">${btn}<b>📨 Đã gửi báo Ban quản lý</b> — mã <b>${rec.code}</b> (${fundEsc(rec.fundName)}, ${Number(rec.amount || 0).toLocaleString('vi-VN')} đ). Đang chờ đối chiếu sao kê và xác nhận; không cần chuyển lại.</div>`;
