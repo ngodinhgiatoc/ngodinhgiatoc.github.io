@@ -5,14 +5,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Dòng Họ Ngô Đình — Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh</title>
-  <meta name="description" content="Cổng thông tin điện tử Dòng họ Ngô Đình — Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh. Tra cứu gia phả 10 đời, phả đồ cổ 1894, tin tức sự kiện, lịch giỗ họ, quỹ thu chi và thư viện ảnh." />
+  <meta name="description" content="Cổng thông tin điện tử Dòng họ Ngô Đình — Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh. Tra cứu gia phả nhiều đời, phả đồ cổ 1894, tin tức sự kiện, lịch giỗ họ, quỹ thu chi và thư viện ảnh." />
   <meta name="keywords" content="Dòng họ Ngô Đình, Gia phả Ngô Đình, Ngô Đình Phúc Hoà, Gia phả Bắc Ninh, Phả đồ 1894, Cổng thông tin dòng họ Ngô Đình" />
   <meta name="robots" content="index, follow" />
   <link id="canonicalLink" rel="canonical" href="https://ngodinhgiatoc.github.io/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Cổng Thông Tin Dòng Họ Ngô Đình" />
   <meta id="ogTitleMeta" property="og:title" content="Cổng Thông Tin Dòng Họ Ngô Đình — Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh" />
-  <meta id="ogDescMeta" property="og:description" content="Tra cứu gia phả 10 đời, tư liệu phả đồ cổ 1894, tin tức sự kiện, lịch giỗ lễ tiết, quỹ công đức và thư viện ảnh Dòng họ Ngô Đình." />
+  <meta id="ogDescMeta" property="og:description" content="Tra cứu gia phả nhiều đời, tư liệu phả đồ cổ 1894, tin tức sự kiện, lịch giỗ lễ tiết, quỹ công đức và thư viện ảnh Dòng họ Ngô Đình." />
   <meta id="ogUrlMeta" property="og:url" content="https://ngodinhgiatoc.github.io/" />
   <meta property="og:image" content="https://ngodinhgiatoc.github.io/logo.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -27,7 +27,7 @@
     "description": "Cổng thông tin điện tử Dòng họ Ngô Đình — Làng Phúc Hoà, TDP. Thống Nhất, P. Hiệp Hoà, TP. Bắc Ninh."
   }
   </script>
-  <meta name="claude:search" content="Cổng thông tin của dòng họ Ngô Đình ở làng Phúc Hoà, Bắc Ninh. Xem tin tức, phả đồ gia phả 10 đời có thu phóng và kéo thả, thống kê thành viên, quỹ và lịch lễ tiết. Giao diện kiểu giấy cổ đỏ vàng; tương tự trang gia phả hay cây phả hệ dòng họ." />
+  <meta name="claude:search" content="Cổng thông tin của dòng họ Ngô Đình ở làng Phúc Hoà, Bắc Ninh. Xem tin tức, phả đồ gia phả nhiều đời có thu phóng và kéo thả, thống kê thành viên, quỹ và lịch lễ tiết. Giao diện kiểu giấy cổ đỏ vàng; tương tự trang gia phả hay cây phả hệ dòng họ." />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="shortcut icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
@@ -1520,10 +1520,33 @@ document.addEventListener('DOMContentLoaded', function () {
     .kin-res .kin-who strong { color: #1C1917; }
     .kin-res .kin-nm { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
     .kin-res .kin-nm svg { width: 14px; height: 14px; flex: 0 0 auto; }
+    .kin-res .kin-jump { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+    .kin-res .kin-jump:hover strong { text-decoration: underline; }
     .kin-res .kin-term { font-weight: 800; font-size: 1.25rem; margin-top: 4px; color: var(--tstx); }
     .kin-empty { padding: 14px; text-align: center; font-size: 13px; color: #78716C; font-style: italic; }
     .pp-list { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
-    .kin-card { position: relative; z-index: 40; }
+    .kin-card { position: relative; z-index: 50; }
+    .kin-card:focus-within { z-index: 80; }
+    .kin-card .person-picker { position: relative; z-index: 2; }
+    /* Ô đang mở danh sách (hoặc đang focus) phải nổi trên ô kia, nếu không ô "Đối tượng 2" đè lên danh sách của ô 1 */
+    .person-picker.pp-open, .person-picker:focus-within,
+    .kin-card .person-picker.pp-open, .kin-card .person-picker:focus-within { z-index: 90; }
+    /* Ô chọn người: chữ nhỏ, thấp hơn */
+    .kin-card .person-picker .pp-input { font-size: 12px !important; line-height: 1.25 !important; padding-top: 6px !important; padding-bottom: 6px !important; border-radius: .65rem !important; }
+    .kin-card .person-picker .pp-caret { font-size: 10px; }
+    .kin-card .kin-pick label { font-size: 10px !important; margin-bottom: 3px !important; }
+    .kin-card .kin-pick { gap: 8px !important; }
+    .kin-card .pp-list .tree-suggest-name { font-size: 12.5px; }
+    /* Nhãn bậc: Bậc trên / Bậc dưới / Ngang hàng */
+    .kin-res .kin-tier { display: inline-block; font-size: 10px; font-weight: 800; line-height: 1.5; padding: 0 6px; margin-right: 4px; border-radius: 9999px; vertical-align: middle; border: 1px solid; white-space: nowrap; }
+    .kin-res .kin-pair { display: inline-block; }
+    /* Khung kết quả xưng hô: mỏng gọn, khi chưa chọn thì chỉ cao bằng 1 dòng chữ */
+    #kinshipResultBox { padding: 8px !important; border-radius: .85rem !important; }
+    #kinshipResultBox > * + * { margin-top: 0 !important; }
+    #kinshipResultBox .kin-empty { padding: 4px 8px !important; font-size: 12px !important; line-height: 1.3; }
+    .kin-tier.up { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    .kin-tier.down { background: #DCFCE7; color: #166534; border-color: #4ADE80; }
+    .kin-tier.peer { background: #E7E5E4; color: #44403C; border-color: #A8A29E; }
     .pp-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #8B1E1E; pointer-events: none; }
     .tree-suggest-item.current .tree-suggest-name::after { content: " ✓"; color: #047857; }
     .pp-list { max-height: 300px; }
@@ -4327,7 +4350,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       <div class="tree-toolbar royal-border bg-[#FFFDF9] rounded-2xl p-3 sm:p-4 flex flex-wrap items-center gap-2 no-print">
         <div class="tree-search-wrap">
-          <input type="text" id="treeSearch" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="renderTree(); showTreeSuggest()" onfocus="showTreeSuggest()" onkeydown="treeSearchKey(event)" placeholder="🔍 Tìm tên thành viên..." class="w-full px-3 py-2 pr-8 text-xs sm:text-sm border border-amber-300 rounded-xl bg-white focus:outline-none focus:border-[#8B1E1E]">
+          <input type="text" id="treeSearch" name="tree-member-q" autocomplete="off" data-lpignore="true" data-form-type="other" autocapitalize="off" spellcheck="false" enterkeyhint="search" oninput="renderTree(); showTreeSuggest()" onfocus="showTreeSuggest()" onkeydown="treeSearchKey(event)" placeholder="🔍 Tìm tên thành viên..." class="w-full px-3 py-2 pr-8 text-xs sm:text-sm border border-amber-300 rounded-xl bg-white focus:outline-none focus:border-[#8B1E1E]">
           <button type="button" id="treeSearchClear" class="tree-search-clear" aria-label="Xóa" onclick="clearTreeSearch()">✕</button>
           <div id="treeSuggest" class="tree-suggest" role="listbox"></div>
         </div>
@@ -4339,7 +4362,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <option value="4">Cành 4</option>
         </select>
         <select id="genFilter" onchange="renderTree()" class="tree-tb-select px-2.5 sm:px-3 py-2 text-xs sm:text-sm border border-amber-300 rounded-xl bg-white">
-          <option value="all">Tất cả 10 đời</option>
+          <option value="all">Tất cả đời</option>
           <option value="1">Đời thứ 1 (Thủy Tổ)</option>
           <option value="2">Đời thứ 2 (4 Cành)</option>
           <option value="3">Đời thứ 3</option>
@@ -4547,7 +4570,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <span class="hide-m">Thống Kê Toàn Diện &amp; Phân Tích Cơ Cấu Gia Tộc</span><span class="show-m">Thống Kê Dòng Họ</span>
           </h2>
           <p class="st-desc text-xs md:text-sm text-stone-600 mt-0.5">
-            Tự động tổng hợp thời gian thực từ phả đồ 10 đời • Dữ liệu cập nhật ngay khi thêm/sửa/xóa thành viên
+            Tự động tổng hợp thời gian thực từ phả đồ <span class="nd-gen-text">nhiều đời</span> • Dữ liệu cập nhật ngay khi thêm/sửa/xóa thành viên
           </p>
         </div>
         <div class="st-filters flex flex-wrap items-center gap-2.5 no-print">
@@ -8520,7 +8543,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return alert('Vui lòng đăng nhập tài khoản Trưởng họ (truongho) trước khi ghi dữ liệu lên Firebase!');
       }
       await pushToFirebase();
-      alert('Đã ghi trực tiếp toàn bộ phả đồ 10 đời (4 Cành) lên Firebase Database thành công!');
+      alert('Đã ghi trực tiếp toàn bộ phả đồ ' + ndGenText() + ' (4 Cành) lên Firebase Database thành công!');
     }
 
     // Chuẩn hoá họ tên: "ngô   đông DƯƠNG" -> "Ngô Đông Dương" (hỗ trợ tiếng Việt có dấu)
@@ -8558,8 +8581,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         desc: 'Cập nhật tin tức, hoạt động dòng họ, thông báo lễ tiết và sự kiện hiếu hỉ của Dòng họ Ngô Đình tại Làng Phúc Hoà, Bắc Ninh.'
       },
       tree: {
-        title: 'Phả Đồ Gia Phả 10 Đời — Cổng Thông Tin Dòng Họ Ngô Đình',
-        desc: 'Sơ đồ cây phả hệ gia phả 10 đời Dòng họ Ngô Đình (4 Cành) hỗ trợ thu phóng, tìm kiếm thành viên và tra cứu xưng hô huyết thống.'
+        get title() { return 'Phả Đồ Gia Phả ' + ndGenText(true) + ' — Cổng Thông Tin Dòng Họ Ngô Đình'; },
+        get desc() { return 'Sơ đồ cây phả hệ gia phả ' + ndGenText() + ' Dòng họ Ngô Đình (4 Cành) hỗ trợ thu phóng, tìm kiếm thành viên và tra cứu xưng hô huyết thống.'; }
       },
       origin: {
         title: 'Nguồn Cội & Phả Đồ Cổ 1894 — Cổng Thông Tin Dòng Họ Ngô Đình',
@@ -9878,8 +9901,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     /* ===== PHẢ ĐỒ: BỐ CỤC GỌN – các anh chị em đứng sát nhau, không bị đẩy ra xa bởi dòng dưới ===== */
     const TREE_CARD_W = 160;      // phải trùng .member-node-card
     const TREE_CARD_H = 230;
-    const TREE_SIB_GAP = 10;      // khoảng cách giữa anh chị em ruột
-    const TREE_GROUP_GAP = 26;    // khoảng cách giữa 2 nhóm con của 2 cha mẹ khác nhau
+    const TREE_SIB_GAP = 32;      // khoảng cách giữa anh chị em ruột (đủ chỗ cho viền sáng/hiệu ứng, không chồng nhau)
+    const TREE_GROUP_GAP = 60;    // khoảng cách giữa 2 nhóm con của 2 cha mẹ khác nhau
     const TREE_TRACK_STEP = 7;    // khoảng cách giữa các đường nối ngang
     const TREE_PAD = 12;
 
@@ -10764,7 +10787,51 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (!ev.target.closest || !ev.target.closest('.tree-search-wrap')) hideTreeSuggest();
     });
 
+    // Số đời hiện có = đời lớn nhất trong dữ liệu (cụ tổ = đời 1). Có đời 12, 13... tự tính ra.
+    function ndGenCount() {
+      let mx = 0;
+      (state.members || []).forEach(m => { const g = Number(m.gen); if (g > mx) mx = g; });
+      return mx;
+    }
+    function ndGenText(cap) {
+      const n = ndGenCount();
+      return n ? n + (cap ? ' Đời' : ' đời') : (cap ? 'Nhiều Đời' : 'nhiều đời');
+    }
+    let ndLastGenText = null;
+    function ndApplyGenText() {
+      const t = ndGenText();
+      if (t === ndLastGenText) return;
+      ndLastGenText = t;
+      document.querySelectorAll('.nd-gen-text').forEach(el => { el.textContent = t; });
+      const cs = document.querySelector('meta[name="claude:search"]');
+      if (cs) cs.setAttribute('content', cs.getAttribute('content').replace(/(?:\d+|nhiều) đời/, t));
+      // Tiêu đề trang + mô tả theo tab đang mở
+      try {
+        const cur = document.querySelector('.tab-section:not(.hidden)');
+        const id = cur && cur.id ? cur.id.replace(/^tab-/, '') : 'news';
+        if (typeof syncTabUrlAndSeo === 'function') syncTabUrlAndSeo(id, true);
+      } catch (e) {}
+    }
+
+    // Danh sách lọc theo Đời: tự dựng theo số đời lớn nhất trong dữ liệu (cụ tổ = đời 1)
+    function rebuildGenFilter() {
+      ndApplyGenText();
+      const sel = document.getElementById('genFilter');
+      if (!sel) return;
+      const gens = (state.members || []).map(m => Number(m.gen)).filter(n => n > 0);
+      const maxG = Math.max(10, gens.length ? Math.max(...gens) : 0);
+      if (sel.options.length === maxG + 1 && sel.options[0].text === 'Tất cả ' + maxG + ' đời') return;
+      const prev = sel.value || 'all';
+      const note = { 1: ' (Thủy Tổ)', 2: ' (4 Cành)' };
+      let html = '<option value="all">Tất cả ' + maxG + ' đời</option>';
+      for (let g = 1; g <= maxG; g++) html += '<option value="' + g + '">Đời thứ ' + g + (note[g] || '') + '</option>';
+      sel.innerHTML = html;
+      sel.value = prev;
+      if (sel.value !== prev) sel.value = 'all';
+    }
+
     function renderTree() {
+      rebuildGenFilter();
       const searchEl = document.getElementById('treeSearch');
       const genEl = document.getElementById('genFilter');
       const branchEl = document.getElementById('treeBranchFilter');
@@ -18910,6 +18977,28 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function kinBranchNum(m) { const b = getBranchOrder(kinBase(m)); return b >= 1 && b <= 4 ? b : 0; }
     function kinShortName(p) { return p.isWife ? wifeShowName(p.name) : p.name; }
 
+    // Dòng "vợ: ..." trong danh sách chọn: nam hiện các bà vợ, dâu hiện chồng
+    function kinSpouseLine(m) {
+      let t = '';
+      if (m.isWife) t = 'vợ ông: ' + husbandPlainName(m.husband);
+      else {
+        const ws = treeSuggestWivesOf(m).map(w => wifeShowName(w.name).replace(/^(Cụ bà|Bà)\s+/i, ''));
+        if (ws.length) t = 'vợ: ' + ws.join(', ');
+      }
+      return t ? '<span class="tree-suggest-meta" style="color:var(--tstx);font-weight:600">' + escapeXml(t) + '</span>' : '';
+    }
+    // Bấm tên trong kết quả → nhảy xuống sơ đồ phả hệ, chớp đỏ thẻ người đó
+    function kinJumpToTree(val) {
+      const p = kinFindPerson(val); if (!p) return;
+      const base = kinBase(p);
+      const inp = document.getElementById('treeSearch');
+      if (inp) inp.value = p.isWife ? p.name : p.name;
+      const clr = document.getElementById('treeSearchClear'); if (clr) clr.style.display = 'block';
+      renderTree();
+      focusTreeMemberWithRedHighlight(base.id, false);
+      setTimeout(() => { const vp = document.getElementById('treeViewport'); if (vp) vp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    }
+
     function getKinshipCall(speaker, listener, memberMap) {
       if (speaker.id === listener.id) {
         return { term: 'Bản thân', note: 'Cùng một người' };
@@ -19035,7 +19124,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       sel.style.display = 'none';
       const wrap = document.createElement('div');
       wrap.className = 'tree-search-wrap person-picker';
-      wrap.innerHTML = '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="pp-input w-full px-3 py-2.5 pr-8 text-sm border border-amber-300 rounded-xl bg-white font-medium focus:outline-none focus:border-[#8B1E1E]" placeholder="Nhập tên..." enterkeyhint="search">' +
+      wrap.innerHTML = '<input type="text" name="kin-q-' + selId + '" autocomplete="off" data-lpignore="true" data-form-type="other" autocapitalize="off" spellcheck="false" class="pp-input w-full px-3 py-2.5 pr-8 text-sm border border-amber-300 rounded-xl bg-white font-medium focus:outline-none focus:border-[#8B1E1E]" placeholder="Nhập tên..." enterkeyhint="search">' +
         '<span class="pp-caret" aria-hidden="true">▾</span><div class="tree-suggest pp-list" role="listbox"></div>';
       sel.parentNode.insertBefore(wrap, sel);
       const inp = wrap.querySelector('.pp-input');
@@ -19043,9 +19132,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const st = { sel, wrap, inp, list, items: [], active: -1 };
       personPickers[selId] = st;
 
-      const optText = () => (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '');
+      const optText = () => (sel.value && sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '');
       st.sync = () => { if (document.activeElement !== inp) inp.value = optText(); };
-      const close = () => { list.style.display = 'none'; };
+      const close = () => { list.style.display = 'none'; wrap.classList.remove('pp-open'); };
       const choose = i => {
         const m = st.items[i];
         if (!m) return;
@@ -19070,10 +19159,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           { const br = getBranchOrder(kinBase(m)); const brTxt = (m.isWife ? 'Dâu • ' : '') + (br <= 4 ? 'Cành ' + br : 'Gốc');
             return '<button type="button" role="option" class="tree-suggest-item ' + (br <= 4 ? 'ts-b' + br : 'ts-b0') + (m.isWife ? ' ts-wife' : (m.gender === 'Nữ' ? ' ts-female' : ' ts-male')) + (i === 0 ? ' active' : '') + (String(m.id) === sel.value ? ' current' : '') + '" data-i="' + i + '">' +
             '<span class="ts-ic">' + kinIconSvg(kinPersonKind(m), 16) + '</span>' +
-            '<span class="ts-body"><span class="tree-suggest-name">' + escapeXml(m.isWife ? wifeShowName(m.name) : m.name) + '</span><span class="tree-suggest-meta">' + (m.isWife ? 'vợ ông: ' + escapeXml(husbandPlainName(m.husband)) + ' • Đời ' + m.gen : 'Đời ' + m.gen + ' • ' + m.gender) + '</span></span>' +
+            '<span class="ts-body"><span class="tree-suggest-name">' + escapeXml(kinShortName(m)) + '</span>' + kinSpouseLine(m) + '<span class="tree-suggest-meta">Đời ' + m.gen + ' • ' + (br <= 4 ? 'Cành ' + br : 'Cành Gốc') + '</span></span>' +
             '<span class="ts-chip">' + brTxt + '</span></button>'; }).join('')
           : '<div class="tree-suggest-empty">Không có ai tên gần giống "' + escapeXml(raw) + '"</div>';
         list.style.display = 'block';
+        wrap.classList.add('pp-open');
       };
       inp.addEventListener('focus', () => { render('', true); const cur = list.querySelector('.current'); if (cur) list.scrollTop = Math.max(0, cur.offsetTop - 60); setTimeout(() => { try { inp.select(); } catch (e) {} }, 0); });
       // Chạm lại vào ô đang focus mà danh sách đã đóng → mở lại
@@ -19143,36 +19233,32 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
 
       const memberMap = new Map(state.members.map(m => [String(m.id), m]));
-      const genGap = Math.abs(Number(p1.gen) - Number(p2.gen));
-      const branch1 = getBranchOrder(kinBase(p1), memberMap);
-      const branch2 = getBranchOrder(kinBase(p2), memberMap);
-      const branchText = (branch1 === branch2 && branch1 <= 4)
-        ? `Cùng thuộc Cành ${branch1}`
-        : `Cành ${branch1 <= 4 ? branch1 : 'Gốc'} ↔ Cành ${branch2 <= 4 ? branch2 : 'Gốc'}`;
-
-      const nm = m => '<span class="kin-nm" style="color:' + KIN_BR_COLOR[kinBranchNum(m)] + '">' + kinIconSvg(kinPersonKind(m), 14) +
+      const nm = m => '<span class="kin-nm kin-jump" data-kj="' + escapeXml(String(m.id)) + '" role="button" tabindex="0" title="Bấm để xem trên phả đồ" style="color:' + KIN_BR_COLOR[kinBranchNum(m)] + '">' + kinIconSvg(kinPersonKind(m), 14) +
         '<strong style="color:#1C1917">' + escapeXml(kinShortName(m)) + '</strong></span>';
-      // Bậc trên: "A gọi B là X". Bậc dưới: "B xưng hô với A là X"
+      // Bậc trên = đời nhỏ hơn (cụ tổ là đời 1). Cùng đời → "Ngang hàng"
+      const g1 = Number(p1.gen), g2 = Number(p2.gen);
+      const samePeer = !(Number.isFinite(g1) && Number.isFinite(g2)) || g1 === g2;
+      const upper = (samePeer || g1 < g2) ? p1 : p2, lower = upper === p1 ? p2 : p1;
+      const tier = sp => samePeer ? '<span class="kin-tier peer">Ngang hàng</span>'
+        : (sp === upper ? '<span class="kin-tier up">Bậc trên</span>' : '<span class="kin-tier down">Bậc dưới</span>');
       const cardFor = (sp, li) => {
         const term = getKinshipCallExt(sp, li, memberMap).term;
-        const up = Number(sp.gen) <= Number(li.gen);
-        const bn = kinBranchNum(sp);
-        return `<div class="kin-res ts-b${bn}">
-            <div class="kin-who">${nm(sp)} ${up ? 'gọi' : 'xưng hô với'} ${nm(li)} là:</div>
+        return `<div class="kin-res ts-b${kinBranchNum(sp)}">
+            <div class="kin-who"><span class="kin-pair">${tier(sp)}${nm(sp)}</span> gọi <span class="kin-pair">${tier(li)}${nm(li)}</span> là:</div>
             <div class="kin-term font-serif-vn">${escapeXml(term)}</div>
           </div>`;
       };
 
       box.innerHTML = `
-        <div class="kin-info flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 border-b border-amber-200/80 pb-2">
-          <span>Chênh lệch: <strong class="text-[#8B1E1E]">${genGap === 0 ? 'Cùng đời' : genGap + ' đời'}</strong></span>
-          <span><strong class="text-stone-800">${branchText}</strong></span>
-        </div>
         <div class="kin-res-grid grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${cardFor(p1, p2)}
-          ${cardFor(p2, p1)}
+          ${cardFor(upper, lower)}
+          ${cardFor(lower, upper)}
         </div>
       `;
+      box.querySelectorAll('.kin-jump').forEach(el => {
+        el.addEventListener('click', () => kinJumpToTree(el.getAttribute('data-kj')));
+        el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); kinJumpToTree(el.getAttribute('data-kj')); } });
+      });
     }
 
     const PF_ANIM_MODALS = ['payFundModal', 'payRemindModal', 'payBankModal'];
@@ -22412,6 +22498,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
   }
   function esc(v) { return String(v).replace(/"/g, ''); }
   var SVGNS = 'http://www.w3.org/2000/svg';
+  // Thẻ nằm lệch bên trong node (node rộng hơn thẻ) → vị trí viền LED phải tính từ mép THẺ, không phải mép node
+  function cardOff(node, card) {
+    var x = 0, y = 0, e = card;
+    while (e && e !== node) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return e === node ? { x: x, y: y } : { x: card.offsetLeft || 0, y: card.offsetTop || 0 };
+  }
   function isMobile() { return window.matchMedia('(max-width: 1024px), (hover: none) and (pointer: coarse)').matches; }
   // Viền đứt đoạn (liền + đứt) vẽ ngay trong SVG của sơ đồ: không thêm lớp GPU, không mask, không glow
   function add(node, kind) {
@@ -22419,7 +22511,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     var svg = document.querySelector('#familyTreeContainer svg.tree-lines');
     var card = node.querySelector('.member-node-card');
     if (!svg || !card) return;
-    var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+    var co = cardOff(node, card);
+    var left = (parseFloat(node.style.left) || 0) + co.x, top = (parseFloat(node.style.top) || 0) + co.y;
     var w = card.offsetWidth, h = card.offsetHeight;
     var sc = 1, m = kind === 'main' ? 6 : 5;
     var x = left - (w * sc - w) / 2 - m, y = top - (h * sc - h) / 2 - m;
@@ -22441,7 +22534,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     var svg = document.querySelector('#familyTreeContainer svg.tree-lines');
     var card = node.querySelector('.member-node-card');
     if (!svg || !card) return null;
-    var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+    var co = cardOff(node, card);
+    var left = (parseFloat(node.style.left) || 0) + co.x, top = (parseFloat(node.style.top) || 0) + co.y;
     var w = card.offsetWidth, h = card.offsetHeight, m = 5;
     var x = left - m, y = top - m, W = w + 2 * m, H = h + 2 * m, r = 14 + m, cx = x + W / 2;
     var f = function (v) { return v.toFixed(1); };
@@ -22736,7 +22830,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       var card = node.querySelector('.member-node-card'); if (!card) return;
       var b = getBtn(); cont.appendChild(b);
       var z = (typeof treeZoom === 'number' && treeZoom > 0) ? treeZoom : 1, k = 1 / z;
-      var left = parseFloat(node.style.left) || 0, top = parseFloat(node.style.top) || 0;
+      var cox = 0, coy = 0, ce = card; while (ce && ce !== node) { cox += ce.offsetLeft; coy += ce.offsetTop; ce = ce.offsetParent; } if (ce !== node) { cox = card.offsetLeft || 0; coy = card.offsetTop || 0; }
+      var left = (parseFloat(node.style.left) || 0) + cox, top = (parseFloat(node.style.top) || 0) + coy;
       var w = card.offsetWidth, h = card.offsetHeight, gap = 10 * k, cx = left + w / 2;
       b.style.display = 'block'; b.classList.remove('below'); b.style.setProperty('--k', k);
       b.style.left = cx + 'px'; b.style.top = (top - gap) + 'px';
@@ -23290,5 +23385,27 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
 }
 #memberModal select { padding-right: 1.7rem !important; }
 </style>
+<script id="no-autofill-guard">
+/* Trình duyệt đôi khi tự điền số điện thoại/email vào ô tìm tên: xoá nếu người dùng không gõ */
+(function () {
+  var IDS = ['treeSearch'];
+  function looksAuto(v) { return /^[\d\s+().-]{8,}$/.test(v) || /@/.test(v); }
+  function clean() {
+    IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.value && looksAuto(el.value) && !el.__typed) {
+        el.value = '';
+        var clr = document.getElementById('treeSearchClear'); if (clr) clr.style.display = 'none';
+        if (typeof hideTreeSuggest === 'function') hideTreeSuggest();
+        if (typeof renderTree === 'function') { try { renderTree(); } catch (e) {} }
+      }
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'treeSearch') e.target.__typed = true; }, true);
+  document.addEventListener('paste', function (e) { if (e.target && e.target.id === 'treeSearch') e.target.__typed = true; }, true);
+  [300, 1000, 2500, 5000].forEach(function (t) { setTimeout(clean, t); });
+  window.addEventListener('pageshow', function () { setTimeout(clean, 200); });
+})();
+</script>
 </body>
 </html>
