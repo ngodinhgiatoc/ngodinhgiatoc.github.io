@@ -1990,10 +1990,14 @@ document.addEventListener('DOMContentLoaded', function () {
   /* "Thời gian thực" và "N khoản • tổng tiền" cùng một hàng */
   .fund-badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .fund-badge-row .fund-subtable-badge { white-space: nowrap; }
+  .rt-sync { flex: 0 0 auto; animation: rt-spin 1.5s linear infinite; }
+  @keyframes rt-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .rt-sync { animation-duration: 4s; } }
   @media (max-width: 639px) {
     .fund-subtable-head .fund-badge-row { width: 100%; flex-wrap: nowrap; }
     .fund-badge-row .rt-badge { flex: 0 0 auto; }
-    .fund-badge-row .fund-subtable-badge { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; font-size: 11px !important; padding: 3px 9px !important; }
+    /* nhãn "N khoản • tổng tiền": căn sát lề phải, chữ tự co theo bề rộng màn hình */
+    .fund-badge-row .fund-subtable-badge { margin-left: auto; min-width: 0; flex: 0 1 auto; text-align: right; overflow: hidden; text-overflow: ellipsis; font-size: clamp(10px, 3.1vw, 12px) !important; padding: 3px 9px !important; }
   }
     /* Nhãn "Thời gian thực": nền sáng, chữ đậm nổi bật (hủy hiệu ứng chữ trong suốt kế thừa từ chữ vàng gradient) */
     .rt-badge { background: #ECFDF5 !important; color: #047857 !important; -webkit-text-fill-color: #047857 !important; border: 1.5px solid #10B981 !important; font-weight: 800 !important; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.28); padding: 3px 10px !important; letter-spacing: .01em; }
@@ -5408,7 +5412,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             </div>
             <div class="fund-badge-row">
               <span class="rt-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-400/50" title="Tự động cập nhật theo thời gian thực ngay khi đối soát xong">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <svg class="rt-sync" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
                 <span>Thời gian thực</span>
               </span>
               <div id="fundThuSummary" class="fund-subtable-badge"></div>
