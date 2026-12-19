@@ -1510,7 +1510,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .st-filters select { width: 100%; min-width: 0; padding: 8px 8px !important; font-size: 12px !important; }
       .st-filters #excelExportDropdownWrap { display: block; width: 100%; }
       .st-filters #excelExportDropdownWrap > button, .st-filters > button { width: 100%; justify-content: center; padding: 9px 8px !important; font-size: 12px !important; }
-      #statsCards { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+      #statsCards { grid-template-columns: 1fr !important; gap: 8px !important; }
       .kpi-card { padding: 10px 11px !important; border-radius: .9rem !important; }
       .kpi-card .kpi-top { font-size: 10px !important; line-height: 1.25; gap: 4px; align-items: flex-start; }
       .kpi-card .kpi-top .text-lg { font-size: 14px !important; line-height: 1; flex-shrink: 0; }
@@ -1525,6 +1525,21 @@ document.addEventListener('DOMContentLoaded', function () {
       #tab-stats { --stat-gap: 12px; }
       #tab-stats.space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 12px !important; }
     }
+  </style>
+
+  <style id="stats-tri">
+    .tri-card { background:#FFFDF9; border-radius:1rem; padding:14px 16px; border:1px solid #E7D9B0; border-left-width:5px; box-shadow:0 1px 2px rgba(120,53,15,.06); }
+    .tri-card .tri-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:800; line-height:1.1; }
+    .tri-row { font-size:12px; color:#57534e; line-height:1.5; }
+    .tri-warn { margin-top:8px; padding:6px 9px; border-radius:.6rem; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E; font-size:11.5px; font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .tri-warn button { flex-shrink:0; padding:2px 9px; border-radius:999px; background:#8B1E1E; color:#FDE68A; font-size:11px; font-weight:700; cursor:pointer; }
+    .tri-sum { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:10px 16px; }
+    #educationSummaryGrid .edu-card { padding:10px 11px; }
+    @media (max-width:640px){ #educationSummaryGrid .edu-card .edu-title{font-size:.9rem} #educationSummaryGrid .edu-card .edu-count{font-size:1.35rem} #educationSummaryGrid .edu-card .edu-sub{font-size:11px} }
+    #statsReviewModal { position:fixed; inset:0; z-index:99999; background:rgba(28,25,23,.55); display:flex; align-items:center; justify-content:center; padding:14px; }
+    #statsReviewModal .box { background:#FFFDF9; border-radius:1rem; width:100%; max-width:520px; max-height:82vh; display:flex; flex-direction:column; border:2px solid #C59B27; }
+    #statsReviewModal .rv-item { width:100%; text-align:left; padding:8px 10px; border-radius:.6rem; border:1px solid #F3E3B0; background:#fff; font-size:13px; }
+    #statsReviewModal .rv-item:hover { background:#FFF7E0; }
   </style>
 
   <style id="mobile-fixes-2">
@@ -4810,7 +4825,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       <!-- Hệ thống Thẻ KPI Tổng Quan -->
       <div id="newSpousesPanel"></div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="statsCards"></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="statsCards"></div>
 
       <!-- Thẻ Nhân Vật Tiêu Biểu (Cao tuổi nhất & Nhỏ tuổi nhất) -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="statsHighlightCards"></div>
@@ -4878,9 +4893,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <h3 class="font-serif-vn text-lg font-bold text-[#8B1E1E]">📍 Phân Bố Nơi Cư Trú &amp; Nghề Nghiệp</h3>
             <span class="text-xs text-stone-500 font-medium">Địa bàn sinh sống hiện nay</span>
           </div>
-          <div class="relative h-72 w-full">
-            <canvas id="chartLocationHorizontal"></canvas>
-          </div>
+          <div id="locationList" class="w-full max-h-80 overflow-y-auto pr-1 space-y-3 text-left"></div>
         </div>
       </div>
 
@@ -4912,8 +4925,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         </div>
       </div>
 
-      <!-- Bảng Vinh Danh Các Cụ Cao Niên & Lịch Ngày Giỗ Sắp Tới -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Bảng Vinh Danh Các Cụ Cao Niên -->
+      <div class="grid grid-cols-1 gap-6">
         <div class="royal-border bg-[#FFFDF9] rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between border-b border-amber-200 pb-2.5">
             <h3 class="font-serif-vn text-lg font-bold text-[#8B1E1E]">🍑 Danh Sách Các Cụ Cao Niên Tiêu Biểu (≥ 60 Tuổi)</h3>
@@ -4934,25 +4947,6 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           </div>
         </div>
 
-        <div class="royal-border bg-[#FFFDF9] rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between border-b border-amber-200 pb-2.5">
-            <h3 class="font-serif-vn text-lg font-bold text-[#8B1E1E]">🕯️ Lịch Ngày Giỗ Tiên Tổ &amp; Tưởng Niệm</h3>
-            <span id="memorialCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-800 font-bold">0 vị</span>
-          </div>
-          <div class="overflow-x-auto max-h-80">
-            <table class="w-full text-left border-collapse text-xs md:text-sm">
-              <thead>
-                <tr class="bg-stone-800 text-amber-100">
-                  <th class="p-2.5 rounded-tl-lg">Ngày giỗ (ÂL)</th>
-                  <th class="p-2.5">Họ và tên</th>
-                  <th class="p-2.5 text-center">Đời</th>
-                  <th class="p-2.5 text-center rounded-tr-lg">Hưởng thọ</th>
-                </tr>
-              </thead>
-              <tbody id="memorialListTableBody" class="divide-y divide-amber-200"></tbody>
-            </table>
-          </div>
-        </div>
       </div>
 
       <!-- Khối Thống Kê Chúc Thọ & Xuất Excel Các Mốc Cao Niên (>=60, >=70, >=80, >=90, >=100) -->
@@ -4980,7 +4974,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             📥 Xuất cả 5 file Excel cấp học
           </button>
         </div>
-        <div id="educationSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div id="educationSummaryGrid" class="grid grid-cols-2 gap-2.5 md:gap-3"></div>
       </div>
 
       <!-- Khối Thống Kê Danh Sách Các Cháu Báo Tin Khen Thưởng -->
@@ -8099,7 +8093,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             avatar: String(w.avatar || w.photo || '').trim(),
             birthPlace: String(w.birthPlace || '').trim(),
             birthDate: String(w.birthDate || '').trim(),
-            weddingDate: String(w.weddingDate || '').trim()
+            weddingDate: String(w.weddingDate || '').trim(),
+            livingStatus: (w.livingStatus === 'separated' || w.livingStatus === 'informal') ? w.livingStatus : 'together'
           }))
         : [];
       if (!wives.length && !isFemale && rawSpouse) {
@@ -9015,6 +9010,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         requestAnimationFrame(() => {
           applyTreeZoom();
         });
+        window.__treeUserMoved = false;
+        setTimeout(() => { try { treeEnsureAxisCentered(); } catch (e) {} }, 380);
+        setTimeout(() => { try { treeEnsureAxisCentered(); } catch (e) {} }, 1200);
       } else if (tabId === 'stats') {
         if (ndNeedRender('stats')) { renderStats(); ndMarkRendered('stats'); }
         loadDatabaseSection('members');
@@ -10553,6 +10551,26 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       vp.scrollTop = Math.max(0, sr.top - vp.getBoundingClientRect().top + vp.scrollTop - 8);
     }
 
+    // Nếu cụ tổ lệch khỏi giữa khung (và người dùng chưa tự kéo/zoom) thì căn lại
+    function treeEnsureAxisCentered() {
+      const vp = document.getElementById('treeViewport');
+      if (!vp || vp.offsetParent === null || window.__treeUserMoved) return;
+      const nodes = Array.from(document.querySelectorAll('#familyTreeContainer .tree-node'));
+      if (!nodes.length) return;
+      const rects = nodes.map(n => n.getBoundingClientRect());
+      const top = Math.min(...rects.map(r => r.top));
+      const roots = rects.filter(r => r.top - top < 4);
+      const axis = (Math.min(...roots.map(r => r.left)) + Math.max(...roots.map(r => r.right))) / 2;
+      const vr = vp.getBoundingClientRect();
+      if (Math.abs(axis - (vr.left + vr.width / 2)) > 20) centerTreeAxis();
+    }
+    (function () {
+      const mark = ev => { const v = document.getElementById('treeViewport'); if (v && ev.target && v.contains(ev.target)) window.__treeUserMoved = true; };
+      ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => document.addEventListener(t, mark, { capture: true, passive: true }));
+      let rt = null;
+      window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { try { treeEnsureAxisCentered(); } catch (e) {} }, 300); });
+    })();
+
     function getTreeAnchor(clientX, clientY) {
       const sizer = document.getElementById('treeZoomSizer');
       const r = sizer.getBoundingClientRect();
@@ -11732,7 +11750,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         avatar: w.avatar || '',
         birthPlace: w.birthPlace || '',
         birthDate: w.birthDate || '',
-        weddingDate: w.weddingDate || ''
+        weddingDate: w.weddingDate || '',
+        livingStatus: w.livingStatus || 'together'
       })) : [];
       if (!list.length && fallbackSpouseStr) {
         list = parseWivesFromText(fallbackSpouseStr, '');
@@ -11748,6 +11767,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             ${list.length > 1 ? `<button type="button" onclick="removeSpouseRow(${idx})" class="text-[11px] text-red-700 hover:underline font-semibold cursor-pointer">✕ Xóa bà này</button>` : ''}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="sm:col-span-2">
+              <label class="font-semibold text-stone-700 block mb-0.5">Tình trạng (dùng để thống kê con dâu)</label>
+              <select class="sp-status w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white">
+                <option value="together" ${(w.livingStatus || 'together') === 'together' ? 'selected' : ''}>Đang chung sống</option>
+                <option value="separated" ${w.livingStatus === 'separated' ? 'selected' : ''}>Đã chia tay / ly hôn (không tính con dâu)</option>
+                <option value="informal" ${w.livingStatus === 'informal' ? 'selected' : ''}>Chưa có hôn thú / vợ hờ (không tính con dâu)</option>
+              </select>
+            </div>
             <div>
               <label class="font-semibold text-stone-700 block mb-0.5">Họ tên vợ</label>
               <input type="text" class="sp-name w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.name)}" placeholder="VD: Bà Nguyễn Thị A...">
@@ -11819,8 +11846,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const birthPlace = (card.querySelector('.sp-bplace')?.value || '').trim();
         const birthDate = (card.querySelector('.sp-bdate')?.value || '').trim();
         const weddingDate = (card.querySelector('.sp-wdate')?.value || '').trim();
+        const livingStatus = (card.querySelector('.sp-status')?.value || 'together');
         if (name || origin || phone || cccd || death || deathYear || restingPlace || avatar) {
-          result.push({ name: name || `Vợ thứ ${idx + 1}`, role, origin, phone, cccd, death, deathYear, restingPlace, avatar, birthPlace, birthDate, weddingDate });
+          result.push({ name: name || `Vợ thứ ${idx + 1}`, role, origin, phone, cccd, death, deathYear, restingPlace, avatar, birthPlace, birthDate, weddingDate, livingStatus });
         }
       });
       return result;
@@ -12339,6 +12367,158 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
     }
 
+    /* ===== Quy tắc xưng hô: dưới 25 tuổi = cháu; từ 25 tuổi = Ông (nam) / Bà (nữ, con dâu) ===== */
+    function callByAge(age, gender) {
+      if (age === null || age === undefined || isNaN(age)) return '';
+      if (age < 25) return 'cháu';
+      return gender === 'Nữ' ? 'Bà' : 'Ông';
+    }
+    function statsAgeOf(birthVal, cy) {
+      const y = parseYearNum(birthVal);
+      return (y && y <= cy) ? (cy - y) : null;
+    }
+    /* Vợ chỉ tính là "con dâu" khi đang chung sống. Chưa đánh dấu = đang chung sống. */
+    function wifeCountsAsDau(w) {
+      const st = w && w.livingStatus;
+      return st !== 'separated' && st !== 'informal';
+    }
+    function statsWifeDead(w) {
+      return Boolean(w && ((w.death && String(w.death).trim()) || (w.deathYear && String(w.deathYear).trim())));
+    }
+
+    function buildStatsTriadHtml(fm, maxGen) {
+      const cy = new Date().getFullYear();
+      const review = { nam: [], nu: [], dau: [], multi: [] };
+      const mk = () => ({ total: 0, alive: 0, dead: 0, ageSum: 0, ageN: 0, kid: 0, adult: 0, unk: 0 });
+      const g = { nam: mk(), dau: mk(), nu: mk() };
+      const addP = (grp, alive, age) => {
+        grp.total++;
+        if (!alive) { grp.dead++; return; }
+        grp.alive++;
+        if (age === null) { grp.unk++; return; }
+        grp.ageSum += age; grp.ageN++;
+        if (age < 25) grp.kid++; else grp.adult++;
+      };
+      let excluded = 0;
+      (fm || []).forEach(m => {
+        const alive = !isMemberDeceased(m);
+        const age = alive ? statsAgeOf(m.birth, cy) : null;
+        if (m.gender === 'Nữ') {
+          addP(g.nu, alive, age);
+          if (alive && age === null) review.nu.push({ id: m.id, name: m.name, gen: m.gen });
+        } else if (m.gender === 'Nam') {
+          addP(g.nam, alive, age);
+          if (alive && age === null) review.nam.push({ id: m.id, name: m.name, gen: m.gen });
+          let living = 0; const names = [];
+          (getMemberWives(m) || []).forEach(w => {
+            if (!wifeCountsAsDau(w)) { excluded++; return; }
+            const wAlive = !statsWifeDead(w);
+            const wAge = wAlive ? statsAgeOf(w.birthDate || w.birthYear || w.birth, cy) : null;
+            addP(g.dau, wAlive, wAge);
+            if (wAlive) {
+              living++; names.push(w.name);
+              if (wAge === null) review.dau.push({ id: m.id, name: w.name, husband: m.name, gen: m.gen });
+            }
+          });
+          if (living >= 2) review.multi.push({ id: m.id, name: m.name, gen: m.gen, wives: names });
+        }
+      });
+      window.__statsReview = review;
+      const canSee = (typeof canEditTree === 'function') && canEditTree();
+      const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+      const avg = x => x.ageN ? (x.ageSum / x.ageN).toFixed(1) + ' tuổi' : '—';
+      const warn = (key, n) => n ? `<div class="tri-warn"><span>⚠ ${n} người chưa có năm sinh</span>${canSee ? `<button type="button" onclick="openStatsReview('${key}')">Xem</button>` : ''}</div>` : '';
+      const card = (key, title, icon, color, x, adultWord, extra) => `
+        <div class="tri-card" style="border-left-color:${color}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wide text-stone-500">${title}</div>
+              <div class="tri-num" style="color:${color}">${x.total}</div>
+            </div>
+            <div class="text-2xl leading-none">${icon}</div>
+          </div>
+          <div class="tri-row mt-1">Còn sống: <strong>${x.alive}</strong> (${pct(x.alive, x.total)}%) • Đã mất: <strong>${x.dead}</strong></div>
+          <div class="tri-row">Tuổi trung bình: <strong>${avg(x)}</strong></div>
+          <div class="tri-row">Cháu (dưới 25): <strong>${x.kid}</strong> • ${adultWord} (từ 25): <strong>${x.adult}</strong></div>
+          ${extra || ''}
+          ${warn(key, x.unk)}
+        </div>`;
+      const dauExtra = (excluded ? `<div class="tri-row" style="color:#78716c">Không tính: ${excluded} (chia tay, chưa hôn thú)</div>` : '')
+        + (review.multi.length ? `<div class="tri-warn"><span>⚠ ${review.multi.length} nam đinh có từ 2 vợ trở lên, cần rà soát</span>${canSee ? `<button type="button" onclick="openStatsReview('dau')">Xem</button>` : ''}</div>` : '');
+      const people = g.nam.total + g.nu.total, alivePeople = g.nam.alive + g.nu.alive;
+      return `
+        <div class="tri-sum royal-border bg-[#FFFDF9] rounded-2xl">
+          <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Tổng thành viên</div>
+          <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E]">${people}</div>
+          <div class="tri-row">${maxGen} đời • Còn sống: <strong>${alivePeople}</strong> • Dâu: <strong>${g.dau.total}</strong></div>
+        </div>
+        ${card('nam', 'Nam', hbIcon('male', 30), '#1D4ED8', g.nam, 'Ông')}
+        ${card('dau', 'Dâu', '🌸', '#B45309', g.dau, 'Bà', dauExtra)}
+        ${card('nu', 'Nữ (con gái trong họ)', hbIcon('female', 30), '#BE123C', g.nu, 'Bà')}`;
+    }
+
+    /* Danh sách địa chỉ: gộp các cách viết khác nhau (hoa/thường, dấu, khoảng trắng), chữ căn trái, không bị cắt */
+    function renderLocationList(fm) {
+      const box = document.getElementById('locationList');
+      if (!box) return;
+      const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const fallback = 'Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh';
+      const map = new Map();
+      (fm || []).forEach(m => {
+        let raw = (m.location && String(m.location).trim()) ? String(m.location).trim() : fallback;
+        raw = raw.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
+        const k = norm(raw);
+        let e = map.get(k);
+        if (!e) { e = { n: 0, v: new Map() }; map.set(k, e); }
+        e.n++; e.v.set(raw, (e.v.get(raw) || 0) + 1);
+      });
+      const rows = [...map.values()].map(e => {
+        const variants = [...e.v.entries()].sort((a, b) => (b[1] - a[1]) || ((a[0] === a[0].toUpperCase()) - (b[0] === b[0].toUpperCase())));
+        let label = variants[0][0];
+        if (label === label.toUpperCase() && typeof toTitleCaseName === 'function') label = toTitleCaseName(label);
+        return { label, n: e.n };
+      }).sort((a, b) => b.n - a.n);
+      if (!rows.length) { box.innerHTML = '<div class="text-sm text-stone-500 py-6 text-center">Chưa có dữ liệu</div>'; return; }
+      const max = rows[0].n, total = rows.reduce((t, r) => t + r.n, 0);
+      box.innerHTML = rows.map(r => `
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <span class="text-xs md:text-sm font-semibold text-stone-800 leading-snug text-left break-words">${escapeXml(r.label)}</span>
+            <span class="shrink-0 text-xs font-extrabold text-[#8B1E1E]">${r.n} <span class="font-medium text-stone-500">(${Math.round(r.n / total * 100)}%)</span></span>
+          </div>
+          <div class="h-2 rounded-full bg-amber-100 mt-1 overflow-hidden"><div class="h-full rounded-full bg-[#8B1E1E]" style="width:${Math.max(3, Math.round(r.n / max * 100))}%"></div></div>
+        </div>`).join('');
+    }
+
+    /* Danh sách "cần rà soát": người chưa có năm sinh, nam đinh có nhiều vợ. Chỉ người có quyền sửa mới thấy tên. */
+    function openStatsReview(kind) {
+      const rv = window.__statsReview || { nam: [], nu: [], dau: [], multi: [] };
+      const sec = (title, items, fmt) => items.length ? `<div class="mb-3"><div class="text-xs font-bold uppercase tracking-wide text-[#8B1E1E] mb-1.5">${title} (${items.length})</div><div class="space-y-1.5">${items.map(fmt).join('')}</div></div>` : '';
+      const item = (id, main, sub) => `<button type="button" class="rv-item" data-id="${escapeHtmlAttr(String(id))}"><strong>${escapeXml(main)}</strong><span class="text-stone-500"> ${escapeXml(sub)}</span></button>`;
+      let title = 'Cần rà soát', body = '';
+      if (kind === 'nam' || kind === 'all') body += sec('Nam còn sống chưa có năm sinh', rv.nam, x => item(x.id, x.name, `• Đời ${x.gen}`));
+      if (kind === 'nu' || kind === 'all') body += sec('Nữ còn sống chưa có năm sinh', rv.nu, x => item(x.id, x.name, `• Đời ${x.gen}`));
+      if (kind === 'dau') {
+        title = 'Dâu cần rà soát';
+        body += sec('Con dâu chưa có ngày sinh (sửa trong hồ sơ chồng)', rv.dau, x => item(x.id, x.name, `• vợ ông ${x.husband}, Đời ${x.gen}`));
+        body += sec('Nam đinh có từ 2 vợ đang chung sống (kiểm tra tình trạng từng bà)', rv.multi, x => item(x.id, x.name, `• ${x.wives.join(', ')}`));
+      }
+      if (kind === 'nam') title = 'Nam chưa có năm sinh'; else if (kind === 'nu') title = 'Nữ chưa có năm sinh'; else if (kind === 'all') title = 'Chưa có năm sinh';
+      if (!body) body = '<div class="text-sm text-stone-500 py-6 text-center">Không có ai cần rà soát.</div>';
+      const old = document.getElementById('statsReviewModal'); if (old) old.remove();
+      const el = document.createElement('div');
+      el.id = 'statsReviewModal';
+      el.innerHTML = `<div class="box"><div class="flex items-center justify-between px-4 py-3 border-b border-amber-200"><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">${title}</div><button type="button" id="statsReviewClose" class="text-stone-500 text-xl leading-none px-2">✕</button></div><div class="p-4 overflow-y-auto">${body}<div class="text-[11px] text-stone-500 mt-1">Bấm vào một dòng để mở hồ sơ và bổ sung.</div></div></div>`;
+      el.addEventListener('click', ev => {
+        if (ev.target === el || ev.target.id === 'statsReviewClose') { el.remove(); return; }
+        const b = ev.target.closest('.rv-item'); if (!b) return;
+        const m = (state.members || []).find(x => String(x.id) === b.dataset.id);
+        el.remove();
+        if (m) { selectedMemberId = m.id; openMemberModal('edit'); }
+      });
+      document.body.appendChild(el);
+    }
+
     function renderStats() {
       try { renderNewSpouses(); } catch (e) {}
       const currentYear = new Date().getFullYear();
@@ -12413,100 +12593,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const oldestAlive = sortedByAgeDesc[0] || null;
       const youngestAlive = sortedByAgeDesc[sortedByAgeDesc.length - 1] || null;
 
-      // 1. RENDER 8 THẺ KPI TỔNG QUAN
-      document.getElementById('statsCards').innerHTML = `
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-[#8B1E1E]">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Tổng thành viên</span>
-            <span class="text-lg">${hbIcon('family', 26)}</span>
-          </div>
-          <div class="font-serif-vn text-3xl font-extrabold text-[#8B1E1E] mt-1">${totalMembers}</div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Gồm <strong>${maxGen} đời</strong> • <strong>${totalSpouses}</strong> dâu/rể</div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-emerald-600">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Số người còn sống</span>
-            <span class="text-lg">🌿</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span class="font-serif-vn text-3xl font-extrabold text-emerald-700">${aliveCount}</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${alivePct}%</span>
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Tuổi TB hiện tại: <strong>${avgAliveAge} tuổi</strong></div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-stone-600">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Số người đã khuất</span>
-            <span class="text-lg">🕯️</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span class="font-serif-vn text-3xl font-extrabold text-stone-700">${deceasedCount}</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-stone-200 text-stone-800">${deceasedPct}%</span>
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Tuổi thọ TB tiên tổ: <strong>${avgLifespan} tuổi</strong></div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-amber-500">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Còn sống: Nam / Nữ</span>
-            <span class="text-lg">⚖️</span>
-          </div>
-          <div class="font-serif-vn text-2xl font-extrabold text-amber-800 mt-1.5">
-            <span class="text-blue-700">${aliveMales} Nam</span> / <span class="text-rose-700">${aliveFemales} Nữ</span>
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">
-            Tỷ lệ: ${aliveCount ? Math.round((aliveMales / aliveCount) * 100) : 0}% Nam • ${aliveCount ? Math.round((aliveFemales / aliveCount) * 100) : 0}% Nữ
-          </div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-blue-600">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Nam còn sống</span>
-            <span class="text-lg">${hbIcon('male', 30)}</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span class="font-serif-vn text-2xl font-extrabold text-blue-800">${aliveMales}</span>
-            <span class="text-xs text-stone-500">/ ${totalMales} tổng Nam</span>
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Đã khuất: <strong>${deceasedMales}</strong> vị</div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-rose-500">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Nữ còn sống</span>
-            <span class="text-lg">${hbIcon('female', 30)}</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span class="font-serif-vn text-2xl font-extrabold text-rose-700">${aliveFemales}</span>
-            <span class="text-xs text-stone-500">/ ${totalFemales} tổng Nữ</span>
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Đã khuất: <strong>${deceasedFemales}</strong> vị</div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-purple-600">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Cụ cao niên (≥ 60 tuổi)</span>
-            <span class="text-lg">🍑</span>
-          </div>
-          <div class="font-serif-vn text-2xl font-extrabold text-purple-800 mt-1">
-            ${aliveWithAge.filter(m => m.age >= 60).length} cụ
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Hưởng phúc lộc cùng con cháu</div>
-        </div>
-
-        <div class="kpi-card royal-border bg-[#FFFDF9] rounded-2xl p-4 border-l-4 border-l-teal-600">
-          <div class="kpi-top flex items-center justify-between text-xs text-stone-500 font-semibold uppercase">
-            <span>Thế hệ trẻ (&lt; 18 tuổi)</span>
-            <span class="text-lg">🎓</span>
-          </div>
-          <div class="font-serif-vn text-2xl font-extrabold text-teal-800 mt-1">
-            ${aliveWithAge.filter(m => m.age < 18).length} cháu
-          </div>
-          <div class="kpi-sub text-xs text-stone-600 mt-1">Mầm non tương lai dòng họ</div>
-        </div>
-      `;
+      // 1. RENDER 3 KHỐI: NAM • DÂU • NỮ
+      document.getElementById('statsCards').innerHTML = buildStatsTriadHtml(filteredMembers, maxGen);
 
       // 2. RENDER THẺ CAO TUỔI NHẤT & NHỎ TUỔI NHẤT
       document.getElementById('statsHighlightCards').innerHTML = `
@@ -12694,15 +12782,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         destroyChartIfExists('ageGroupBar');
         const ctx4 = document.getElementById('chartAgeGroupBar');
         if (ctx4) {
-          const under18 = aliveWithAge.filter(m => m.age < 18).length;
-          const age18to35 = aliveWithAge.filter(m => m.age >= 18 && m.age <= 35).length;
-          const age36to59 = aliveWithAge.filter(m => m.age >= 36 && m.age <= 59).length;
+          const under18 = aliveWithAge.filter(m => m.age < 25).length;
+          const age18to35 = aliveWithAge.filter(m => m.age >= 25 && m.age <= 39).length;
+          const age36to59 = aliveWithAge.filter(m => m.age >= 40 && m.age <= 59).length;
           const age60plus = aliveWithAge.filter(m => m.age >= 60).length;
 
           statsCharts.ageGroupBar = new Chart(ctx4, {
             type: 'bar',
             data: {
-              labels: ['Trẻ em (< 18)', 'Thanh niên (18–35)', 'Trung niên (36–59)', 'Cao niên (≥ 60)'],
+              labels: ['Cháu (< 25)', 'Ông/Bà (25–39)', 'Ông/Bà (40–59)', 'Cao niên (≥ 60)'],
               datasets: [{
                 label: 'Số người còn sống',
                 data: [under18, age18to35, age36to59, age60plus],
@@ -12722,64 +12810,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             }
           });
         }
-
-        // Chart 6: Horizontal Bar Phân bố Nơi cư trú
-        destroyChartIfExists('locationHorizontal');
-        const ctx6 = document.getElementById('chartLocationHorizontal');
-        if (ctx6) {
-          const locMap = {};
-          filteredMembers.forEach(m => {
-            const loc = (m.location && m.location.trim())
-              ? m.location.trim()
-              : 'Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh';
-            locMap[loc] = (locMap[loc] || 0) + 1;
-          });
-          const topLocs = Object.entries(locMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
-
-          // Nhãn địa chỉ dài: chia đều thành 2 dòng (ưu tiên ngắt sau dấu phẩy gần giữa câu) để không bị cắt chữ
-          const wrapLocLabel = (s) => {
-            s = String(s || '').replace(/\s+/g, ' ').trim();
-            if (s.length <= 18) return [s];
-            const mid = s.length / 2;
-            let best = -1, bestD = 1e9;
-            for (let i = 1; i < s.length - 1; i++) {
-              const ch = s[i];
-              if (ch !== ',' && ch !== ' ') continue;
-              const cut = ch === ',' ? i + 1 : i;                      // ngắt SAU dấu phẩy, hoặc tại khoảng trắng
-              const d = Math.abs(cut - mid) + (ch === ',' ? 0 : 3);    // ưu tiên dấu phẩy
-              if (d < bestD) { bestD = d; best = cut; }
-            }
-            if (best < 0) return [s];
-            return [s.slice(0, best).trim(), s.slice(best).trim()];
-          };
-
-          statsCharts.locationHorizontal = new Chart(ctx6, {
-            type: 'bar',
-            data: {
-              labels: topLocs.map(x => wrapLocLabel(x[0])),
-              datasets: [{
-                label: 'Số thành viên',
-                data: topLocs.map(x => x[1]),
-                backgroundColor: '#8B1E1E',
-                borderRadius: 6
-              }]
-            },
-            options: {
-              indexAxis: 'y',
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { title: (items) => items.length ? String(topLocs[items[0].dataIndex][0]) : '' } }   // tooltip hiện địa chỉ đầy đủ
-              },
-              scales: {
-                x: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6, maxRotation: 0, autoSkip: true } },
-                y: { ticks: { autoSkip: false, font: { size: 11 }, padding: 4, color: '#44403c' } }
-              }
-            }
-          });
-        }
       }
+
+      renderLocationList(filteredMembers);
 
       // 4. BẢNG TÓM TẮT SỐ LIỆU THEO TỪNG ĐỜI
       const tbody = document.getElementById('statsGenTableBody');
@@ -12844,23 +12877,6 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           : `<tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>`;
       }
 
-      // 6. DANH SÁCH NGÀY GIỖ & TƯỞNG NIỆM
-      const memBadge = document.getElementById('memorialCountBadge');
-      if (memBadge) memBadge.textContent = `${deceasedWithLifespan.length} vị`;
-      const memBody = document.getElementById('memorialListTableBody');
-      if (memBody) {
-        memBody.innerHTML = deceasedWithLifespan.length
-          ? deceasedWithLifespan.map(d => `
-              <tr class="hover:bg-amber-50/70">
-                <td class="p-2.5 font-bold text-[#8B1E1E]">${d.death || 'Chưa rõ'}</td>
-                <td class="p-2.5 font-semibold text-stone-900">${d.name}</td>
-                <td class="p-2.5 text-center text-stone-600">Đời ${d.gen}</td>
-                <td class="p-2.5 text-center text-stone-700">${d.lifespan ? d.lifespan + ' tuổi' : '—'}</td>
-              </tr>
-            `).join('')
-          : `<tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>`;
-      }
-
       // 7A. THỐNG KÊ 5 MỐC CÁC CỤ CAO NIÊN (>=60, >=70, >=80, >=90, >=100)
       const eldersGrid = document.getElementById('eldersSummaryGrid');
       if (eldersGrid) {
@@ -12910,20 +12926,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           { key: 'post_highschool', title: 'Tuổi sau THPT', range: '18 – 24 tuổi', icon: '🏛️', border: 'border-amber-400', badge: 'bg-amber-100 text-amber-900' }
         ];
 
-        eduGrid.innerHTML = groups.map(g => {
+        const eduCardsHtml = groups.map(g => {
           const list = aliveCtx.filter(m => m.eduStage === g.key);
           const namCount = list.filter(m => m.gender === 'Nam').length;
           const nuCount = list.filter(m => m.gender === 'Nữ').length;
           return `
-            <div class="rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
+            <div class="edu-card rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="text-xl">${g.icon}</span>
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${g.badge}">${g.range}</span>
                 </div>
-                <div class="font-serif-vn font-bold text-stone-900 text-base mt-1.5">${g.title}</div>
-                <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length} <span class="text-xs font-normal text-stone-500">cháu/người</span></div>
-                <div class="text-xs text-stone-600 mt-0.5">Nam: <strong>${namCount}</strong> • Nữ: <strong>${nuCount}</strong></div>
+                <div class="edu-title font-serif-vn font-bold text-stone-900 text-base mt-1.5">${g.title}</div>
+                <div class="edu-count font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length} <span class="text-xs font-normal text-stone-500">cháu</span></div>
+                <div class="edu-sub text-xs text-stone-600 mt-0.5">Nam: <strong>${namCount}</strong> • Nữ: <strong>${nuCount}</strong></div>
               </div>
               ${canExportStatsExcel() ? `<button type="button" onclick="exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
                 📊 Xuất Excel riêng
@@ -12931,6 +12947,24 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             </div>
           `;
         }).join('');
+        const kidsAll = aliveCtx.filter(m => (m.numericAge !== null && m.numericAge < 25) || m.eduStage);
+        const kidNam = kidsAll.filter(m => m.gender === 'Nam').length, kidNu = kidsAll.filter(m => m.gender === 'Nữ').length;
+        const noAge = aliveCtx.filter(m => m.numericAge === null && !m.eduStage).length;
+        const canSee = (typeof canEditTree === 'function') && canEditTree();
+        const totalCardHtml = `
+            <div class="edu-card rounded-xl border-2 border-[#C59B27] bg-gradient-to-br from-[#FFF8E1] to-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xl">👨‍👩‍👧‍👦</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#8B1E1E] text-amber-100">0 – 24 tuổi</span>
+                </div>
+                <div class="edu-title font-serif-vn font-bold text-stone-900 text-base mt-1.5">Tổng các cháu</div>
+                <div class="edu-count font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${kidsAll.length} <span class="text-xs font-normal text-stone-500">cháu</span></div>
+                <div class="edu-sub text-xs text-stone-600 mt-0.5">Nam: <strong>${kidNam}</strong> • Nữ: <strong>${kidNu}</strong></div>
+              </div>
+              ${noAge ? `<div class="tri-warn" style="margin-top:0"><span>⚠ ${noAge} người còn sống chưa có năm sinh, chưa xếp được nhóm tuổi</span>${canSee ? `<button type="button" onclick="openStatsReview('all')">Xem</button>` : ''}</div>` : ''}
+            </div>`;
+        eduGrid.innerHTML = eduCardsHtml + totalCardHtml;
       }
 
       // 7C. THỐNG KÊ DANH SÁCH CÁC CHÁU BÁO TIN KHEN THƯỞNG
