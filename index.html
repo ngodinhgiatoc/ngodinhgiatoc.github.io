@@ -8183,13 +8183,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const A = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
       let n = 0;
       for (let i = 0; i < 8; i++) { const k = A.indexOf(s.charAt(i)); if (k < 0) return 0; n = n * 64 + k; }
-      return (n > 1.4e12 && n < 4.1e12) ? n : 0;
+      return (n > 1.4e12 && n < Date.now() + 864e5) ? n : 0;   // khoá Firebase thật không thể nằm ở tương lai
     }
     function fundRecordTs(f, dateStr) {
       const cands = [f.ts, f.timestamp, f.paidAt, f.createdAt, f.time, f.datetime, f.transactionTime, f.transactionDate, f.date, dateStr];
       let v = 0;
       for (const c of cands) { v = fundParseTime(c); if (v) break; }
-      if (!v) { const n = Number(f.id); v = (Number.isFinite(n) && n > 1e12) ? n : fundPushIdTs(f.id); }
+      if (!v) {
+        // Mã ID chỉ được coi là mốc thời gian khi hợp lý (năm 2014 → hiện tại). ID do app Termux sinh ra là số băm (≈2 nghìn tỷ) → KHÔNG phải giờ
+        const n = Number(f.id);
+        v = (Number.isFinite(n) && n > 1.4e12 && n < Date.now() + 864e5) ? n : fundPushIdTs(f.id);
+      }
       if (!v) return 0;
       // Giờ phải thuộc đúng ngày đang hiển thị ở cột "Ngày nộp": nếu lệch ngày thì giữ giờ-phút, đưa về ngày của sổ quỹ
       const dv = fundDateValue(dateStr);
@@ -8200,6 +8204,107 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
       return v;
     }
+    /* ===== GIỜ TERMUX ĐẨY LÊN FIREBASE + NHẬN DIỆN "NỘP TRÙNG MÃ" =====
+       Termux (bank.sh) ghi mỗi khoản thu vào ngodinh_portal/funds/{id} kèm:
+         syncedAt     = giờ Termux ĐẨY lên Firebase (ms)      <- mốc dùng để xếp thứ tự & đánh số lần nộp
+         notifiedAt   = giờ máy Termux nhận thông báo MB (ms)
+         txTs / ts    = giờ giao dịch trong tin nhắn MB (chỉ chính xác đến phút -> 2 lần nộp cùng phút bị hoà)
+         txCode, attemptCount, isDuplicate = mã GD, lần nộp thứ mấy, có phải nộp trùng
+       Giờ thực của mỗi khoản (ms) lấy theo thứ tự tin cậy giảm dần:
+         1) syncedAt / pushedAt ...  2) notifiedAt  3) ts, createdAt ...  4) giờ mã hoá trong khoá Firebase
+         5) giờ web nhận được lần đầu (bản ghi cũ chưa có syncedAt; lưu trên máy này)  6) giờ trong chuỗi ngày sao kê
+       Các mốc này CHỈ giữ trong bộ nhớ (fundPushMeta), KHÔNG ghi ngược lên Firebase nên không đụng Rules. */
+    const FUND_SYNC_FIELDS = ['syncedAt', 'pushedAt', 'termuxAt', 'receivedAt', 'serverTs'];
+    const FUND_OTHER_TIME_FIELDS = ['notifiedAt', 'ts', 'timestamp', 'paidAt', 'createdAt', 'time', 'datetime', 'transactionTime'];
+    const FUND_PUSH_SRC_TXT = { sync: 'giờ Termux đẩy lên Firebase', noti: 'giờ máy Termux nhận thông báo MB', field: 'giờ ghi trên bản ghi', key: 'giờ Firebase ghi nhận', seen: 'giờ web nhận được', bank: 'giờ theo sao kê' };
+    const FUND_SEEN_LS = 'ngodinh_fund_firstseen_v1';
+    const fundPushMeta = {};   // id -> { ts, src, code, attempt, dup }
+    let fundSeenReg = null;
+    try { const o = JSON.parse(localStorage.getItem(FUND_SEEN_LS) || 'null'); if (o && typeof o === 'object' && o.ids && typeof o.ids === 'object') fundSeenReg = o; } catch (e) {}
+    /* Ghi nhận lần đầu thấy mỗi bản ghi (chỉ dùng cho bản ghi cũ chưa có syncedAt). Lần chạy đầu tiên trên máy: khoản có sẵn chưa rõ giờ (0). */
+    function fundSeenTouch(rawList) {
+      try {
+        const ids = (rawList || []).map(f => (f && f.id != null) ? String(f.id) : '').filter(Boolean);
+        const now = Date.now();
+        if (!fundSeenReg) { fundSeenReg = { init: now, ids: {} }; ids.forEach(id => { fundSeenReg.ids[id] = 0; }); }
+        else ids.forEach(id => { if (!(id in fundSeenReg.ids)) fundSeenReg.ids[id] = now; });
+        const keys = Object.keys(fundSeenReg.ids);
+        if (keys.length > 4000) keys.slice(0, keys.length - 4000).forEach(k => { delete fundSeenReg.ids[k]; });
+        localStorage.setItem(FUND_SEEN_LS, JSON.stringify(fundSeenReg));
+      } catch (e) {}
+    }
+    /* Như toArrayRecords nhưng gắn thêm khoá Firebase (_fbKey) để đọc giờ từ khoá push */
+    function toFundRecords(raw) {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        return Object.entries(raw)
+          .filter(([, v]) => v && typeof v === 'object')
+          .map(([k, v]) => ({ id: v.id ?? (Number.isNaN(Number(k)) ? k : Number(k)), ...v, _fbKey: k }));
+      }
+      return toArrayRecords(raw);
+    }
+    function fundNotePush(f, rec) {
+      let ts = 0, src = '';
+      for (const k of FUND_SYNC_FIELDS) { const v = fundParseTime(f[k]); if (v) { ts = v; src = 'sync'; break; } }
+      if (!ts) { const v = fundParseTime(f.notifiedAt); if (v) { ts = v; src = 'noti'; } }
+      if (!ts) { for (const k of FUND_OTHER_TIME_FIELDS) { if (k === 'notifiedAt') continue; const v = fundParseTime(f[k]); if (v) { ts = v; src = 'field'; break; } } }
+      if (!ts && f._fbKey) { const v = fundPushIdTs(f._fbKey); if (v) { ts = v; src = 'key'; } }
+      if (!ts && fundSeenReg) { const v = Number(fundSeenReg.ids[String(rec.id)]); if (v > 0) { ts = v; src = 'seen'; } }
+      if (!ts) { const v = fundParseTime(rec.date); if (v) { ts = v; src = 'bank'; } }
+      const code = String(f.txCode || '').replace(/\D/g, '');
+      fundPushMeta[String(rec.id)] = {
+        ts, src,
+        code: /^\d{6}$/.test(code) ? code : '',
+        attempt: Math.max(0, Number(f.attemptCount) || 0),
+        dup: f.isDuplicate === true || /NOP_TRUNG/i.test(String(f.duplicateFlag || ''))
+      };
+    }
+    /* Mốc thời gian thực dùng để xếp thứ tự & đánh số lần nộp */
+    function fundBestTs(f) {
+      if (!f) return 0;
+      const m = fundPushMeta[String(f.id)];
+      return (m && m.ts) ? m.ts : fundTs(f);
+    }
+    function fundFmtFull(ts) {
+      const d = new Date(ts), p = n => String(n).padStart(2, '0');
+      return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+    /* Mã giao dịch 6 số: ưu tiên txCode do Termux ghi, không có thì tìm trong nội dung CK: [Quỹ] [Mã 6 số] [Người nộp] */
+    function fundPayCode(f) {
+      const m0 = fundPushMeta[String(f && f.id)];
+      if (m0 && m0.code) return m0.code;
+      const m = String(f && f.desc || '').match(/(?:^|[^0-9])(\d{6})(?![0-9])/);
+      return m ? m[1] : '';
+    }
+    /* Các khoản THU cùng mã GD → { n: lần thứ mấy, total, code }.
+       Đánh số theo giờ Termux đẩy lên (syncedAt) tăng dần; hoà thì theo attemptCount của Termux rồi mới đến id.
+       Khoản Termux đã đánh dấu nộp trùng (attemptCount ≥ 2) mà không tìm thấy lần 1 vẫn được ghi đúng lần. */
+    function fundDupInfo() {
+      const groups = new Map();
+      (Array.isArray(state.funds) ? state.funds : []).forEach(f => {
+        if (!f || f.type !== 'thu') return;
+        const c = fundPayCode(f);
+        if (!c) return;
+        if (!groups.has(c)) groups.set(c, []);
+        groups.get(c).push(f);
+      });
+      const att = f => { const m = fundPushMeta[String(f.id)]; return m ? m.attempt : 0; };
+      const info = new Map();
+      groups.forEach((arr, code) => {
+        if (arr.length < 2) {
+          const f = arr[0], m = fundPushMeta[String(f.id)], a = att(f);
+          if (a >= 2 || (m && m.dup && a >= 1)) info.set(String(f.id), { n: Math.max(2, a), total: 0, code });
+          return;
+        }
+        arr.sort((a, b) => (fundBestTs(a) - fundBestTs(b))
+          || (att(a) - att(b))
+          || (fundDateValue(a.date) - fundDateValue(b.date))
+          || ((Number(a.id) || 0) - (Number(b.id) || 0))
+          || String(a.id == null ? '' : a.id).localeCompare(String(b.id == null ? '' : b.id)));
+        arr.forEach((f, i) => info.set(String(f.id), { n: i + 1, total: arr.length, code }));
+      });
+      return info;
+    }
+
     function normalizeFundRecord(f, idx = 0) {
       const desc = String(f.desc ?? f.description ?? f.content ?? f.noi_dung ?? f.title ?? f.memo ?? '').trim();
       const rawType = String(f.type ?? f.loai ?? f.transactionType ?? f.transferType ?? 'thu').trim().toLowerCase();
@@ -8208,9 +8313,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const category = normalizeFundCategoryKey(rawCat, desc);
       const amount = parseFundAmount(f.amount ?? f.so_tien ?? f.soTien ?? f.money ?? f.value ?? f.transferAmount);
       const date = String(f.date ?? f.ngay ?? f.transactionDate ?? f.createdAt ?? '').trim() || new Date().toLocaleDateString('vi-VN');
-      return {
+      const rec = {
         id: f.id ?? (Date.now() + idx),
-        ts: fundRecordTs(f, date),
         date,
         category,
         rawCategory: String(rawCat || ''),
@@ -8218,7 +8322,25 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         desc: desc || '(Không có nội dung)',
         amount
       };
+      // ts = giờ ghi nhận (ms) — được LƯU cùng bản ghi trên Firebase để luôn xếp được "mới nhất lên đầu"
+      const ts = fundRecordTs(f, date);
+      if (ts) rec.ts = ts;
+      fundNotePush(f, rec);
+      return rec;
     }
+    function fundTs(f) {
+      if (!f || typeof f !== 'object') return 0;
+      const v = Number(f.ts);
+      return v > 0 ? v : fundRecordTs(f, f.date);
+    }
+    /* Dấu giờ cho khoản mới: ngày theo cột "Ngày" của sổ quỹ, giờ-phút-giây là lúc ghi nhận */
+    function fundStampTs(dateStr) {
+      const now = new Date(), dv = fundDateValue(dateStr);
+      if (!dv) return now.getTime();
+      return new Date(Math.floor(dv / 10000), Math.floor((dv % 10000) / 100) - 1, dv % 100, now.getHours(), now.getMinutes(), now.getSeconds()).getTime();
+    }
+    /* Nếu Firebase Rules không cho phép trường "ts" thì bỏ nó đi khi lưu (dữ liệu vẫn xếp được theo mã ID) */
+    function fundStripTs(st) { return Object.assign({}, st, { funds: (st.funds || []).map(r => { const c = Object.assign({}, r); delete c.ts; return c; }) }); }
 
     function normalizePortalPayload(payload) {
       if (!payload || typeof payload !== 'object') return null;
@@ -8248,8 +8370,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const mergedMembers = Array.from(mergedMap.values());
 
       // Hợp nhất và chuẩn hóa dữ liệu Quỹ & Khuyến học từ cả ngodinh_portal/funds và /funds (hỗ trợ cả Array lẫn Object Firebase)
-      const portalFundsRaw = toArrayRecords(base.funds);
-      const rootFundsRaw = payload.ngodinh_portal ? toArrayRecords(payload.funds) : [];
+      const portalFundsRaw = toFundRecords(base.funds);
+      const rootFundsRaw = payload.ngodinh_portal ? toFundRecords(payload.funds) : [];
       const hasRemoteFundsKey = ('funds' in base) || (payload.ngodinh_portal && 'funds' in payload);
 
       const fundMap = new Map();
@@ -8488,8 +8610,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               loadBankConfigFromFirebase().catch(() => {})
             ]);
             if (catsOk && (portalFundRes.ok || rootFundRes.ok || campRes.ok)) {
-              const portalFundsRaw = toArrayRecords(portalFundRes.data);
-              const rootFundsRaw = toArrayRecords(rootFundRes.data);
+              const portalFundsRaw = toFundRecords(portalFundRes.data);
+              const rootFundsRaw = toFundRecords(rootFundRes.data);
+              fundSeenTouch([...portalFundsRaw, ...rootFundsRaw]);
               const fundMap = new Map();
               [...portalFundsRaw, ...rootFundsRaw].forEach((f, idx) => {
                 const norm = normalizeFundRecord(f, idx);
@@ -8621,7 +8744,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const membersUrl = () => `${fbConfig.dbUrl.replace(/\/$/, '')}/ngodinh_portal/members.json?auth=${encodeURIComponent(authSession.idToken)}`;
           const send = () => fetch(membersUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.members) });
           let res = await send();
-          if (res.status === 401 && await refreshAuthToken()) res = await send();
+          if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await send();
           if (res.ok) { await ndBumpVersion(); updateFirebaseStatusUI(true, 'Đã kết nối database'); return true; }
           updateFirebaseStatusUI(false, 'Lỗi kết nối database (Từ chối ghi dữ liệu)');
           return false;
@@ -8634,11 +8757,19 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         // Không tự động tạo 5 mã QR tĩnh cố định vào database
         const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
         // PATCH (thay vì PUT) để chỉ cập nhật các mục có trong state, KHÔNG xóa các nút khác như contact (danh bạ + hồ sơ cá nhân)
-        const res = await fetch(`${baseUrl}/ngodinh_portal.json?auth=${encodeURIComponent(authSession.idToken)}`, {
+        const sendAll = (strip) => fetch(`${baseUrl}/ngodinh_portal.json?auth=${encodeURIComponent(authSession.idToken)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+          body: JSON.stringify(strip ? fundStripTs(state) : state)
         });
+        let res = await sendAll(!!window.__fundNoTs);
+        // Phiên đăng nhập (token) hết hạn sau ~1 giờ → Firebase báo "từ chối ghi": làm mới token rồi gửi lại 1 lần
+        if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await sendAll(!!window.__fundNoTs);
+        // Vẫn bị từ chối: có thể Rules không cho trường "ts" → gửi lại bản không có ts (ghi nhớ trong phiên này)
+        if ((res.status === 401 || res.status === 403) && !window.__fundNoTs) {
+          const r2 = await sendAll(true);
+          if (r2.ok) { window.__fundNoTs = true; console.warn('Firebase Rules không cho phép trường ts trong funds — đã lưu không kèm ts'); res = r2; }
+        }
         if (res.ok) {
           await ndBumpVersion();
           updateFirebaseStatusUI(true, 'Đã kết nối database');
@@ -15197,7 +15328,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (!r.ok) return alert('Không ghi được xác nhận (HTTP ' + r.status + '). Kiểm tra Firebase Rules cho fund_payments.');
       if (!state.funds.some(f => String(f.payCode) === String(code))) {
         const who = rec.proxy ? `${rec.payer} (nộp hộ: ${rec.proxy})` : (rec.payer || '');
-        state.funds.unshift({ id: Date.now(), date: new Date().toLocaleDateString('vi-VN'), category: rec.fundKey || '', type: 'thu', desc: `${rec.fundName || 'Nộp quỹ'} — ${who} — mã ${code} (Ban quản lý xác nhận)`, amount: amt, payCode: code });
+        state.funds.unshift({ id: Date.now(), ts: Date.now(), date: new Date().toLocaleDateString('vi-VN'), category: rec.fundKey || '', type: 'thu', desc: `${rec.fundName || 'Nộp quỹ'} — ${who} — mã ${code} (Ban quản lý xác nhận)`, amount: amt, payCode: code });
         saveState(); renderFund();
       }
       loadFundClaims(true);
@@ -15283,8 +15414,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           lightMode ? Promise.resolve() : loadBankConfigFromFirebase().catch(() => {})
         ]);
         if (portalFundRes.ok || rootFundRes.ok || campRes.ok) {
-          const portalFundsRaw = toArrayRecords(portalFundRes.data);
-          const rootFundsRaw = toArrayRecords(rootFundRes.data);
+          const portalFundsRaw = toFundRecords(portalFundRes.data);
+          const rootFundsRaw = toFundRecords(rootFundRes.data);
+          fundSeenTouch([...portalFundsRaw, ...rootFundsRaw]);
           const fundMap = new Map();
           [...portalFundsRaw, ...rootFundsRaw].forEach((f, idx) => {
             const norm = normalizeFundRecord(f, idx);
@@ -16334,6 +16466,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       try {
         let res = await fbSendWithRetry(sendReq);
         if ((res.status === 401 || res.status === 403) && await refreshAuthToken()) res = await fbSendWithRetry(sendReq);
+        if ((res.status === 401 || res.status === 403) && Array.isArray(body) && /\/funds$/.test(path) && body.some(r => r && r.ts != null)) {
+          const bodyNoTs = body.map(r => { const c = Object.assign({}, r); delete c.ts; return c; });
+          const sendNoTs = () => fetch(`${baseUrl}/${path}.json?auth=${encodeURIComponent(authSession.idToken)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyNoTs) });
+          const r2 = await fbSendWithRetry(sendNoTs);
+          if (r2.ok) { window.__fundNoTs = true; return { ok: true }; }
+        }
         if (res.ok) return { ok: true };
         return { ok: false, reason: (res.status === 401 || res.status === 403) ? 'Permission denied tại ' + path : 'HTTP ' + res.status + ' tại ' + path };
       } catch (err) {
@@ -16686,12 +16824,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     function fundTimeHtml(f) {
-      const v = Number(f && f.ts) || 0;
+      const v = fundBestTs(f);
       if (!v) return '';
       const d = new Date(v);
       if (isNaN(d.getTime())) return '';
-      const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
-      return `<div class="text-[10.5px] text-stone-500 font-normal leading-tight">🕒 ${hh}:${mm}</div>`;
+      const p = n => String(n).padStart(2, '0');
+      // Nếu ngày đẩy lên khác ngày trên sao kê thì ghi kèm ngày để khỏi nhầm
+      const dv = fundDateValue(f.date), cur = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      const dayNote = (dv && dv !== cur) ? ` (${p(d.getDate())}/${p(d.getMonth() + 1)})` : '';
+      const mt = fundPushMeta[String(f.id)];
+      const tip = (mt && FUND_PUSH_SRC_TXT[mt.src]) ? ` title="${FUND_PUSH_SRC_TXT[mt.src]}"` : '';
+      return `<div class="text-[10.5px] text-stone-500 font-normal leading-tight"${tip}>🕒 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${dayNote}</div>`;
     }
     function renderLedgerBlock(kind, list, idx, editable) {
       const isThu = kind === 'thu';
@@ -16730,6 +16873,19 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return `<span class="fund-pill ${c.badgeClass}">${c.icon} ${c.name}</span>`;
       };
 
+      // Nộp trùng mã: chỉ hiện cột "Lần nộp" khi trong bảng có ít nhất 1 khoản trùng mã giao dịch
+      const dupMap = isThu ? fundDupInfo() : null;
+      const showDup = isThu && list.some(f => dupMap.has(String(f.id)));
+      const dupCell = f => {
+        const d = dupMap.get(String(f.id));
+        if (!d) return '<td class="text-center text-stone-300">—</td>';
+        const ts = fundBestTs(f), m = fundPushMeta[String(f.id)];
+        const when = ts ? `🕒 ${fundFmtFull(ts)}${m && FUND_PUSH_SRC_TXT[m.src] ? ' · ' + FUND_PUSH_SRC_TXT[m.src] : ''}` : '🕒 chưa có giờ Termux đẩy lên';
+        return `<td><div class="text-xs leading-tight" style="color:#7E22CE;font-weight:800">[Nộp trùng mã] lần [${d.n}]</div>
+          <div class="text-[10.5px] text-stone-500 font-normal leading-tight">Mã ${fundEsc(d.code)}${d.total >= d.n ? ' · lần ' + d.n + '/' + d.total : ''}</div>
+          <div class="text-[10.5px] text-stone-500 font-normal leading-tight">${fundEsc(when)}</div></td>`;
+      };
+
       if (!isThu) {
         const chiItems = shown.map((f, i) => {
           const c = getFundCategoryMeta(normalizeFundCategory(f));
@@ -16752,13 +16908,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
 
       const head = isThu
-        ? `<th class="text-center w-10">STT</th><th class="text-left">Ngày nộp</th><th class="text-left">Người nộp</th><th class="text-left">Nguồn quỹ</th><th class="text-right">Số tiền thu</th><th class="text-left">Nội dung chuyển khoản</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`
+        ? `<th class="text-center w-10">STT</th><th class="text-left">Ngày nộp</th>${showDup ? '<th class="text-left">Lần nộp</th>' : ''}<th class="text-left">Người nộp</th><th class="text-left">Nguồn quỹ</th><th class="text-right">Số tiền thu</th><th class="text-left">Nội dung chuyển khoản</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`
         : `<th class="text-center w-10">STT</th><th class="text-left">Ngày chi</th><th class="text-left">Trích từ quỹ</th><th class="text-right">Số tiền chi</th><th class="text-left">Nội dung khoản chi</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`;
 
       const rows = shown.map((f, i) => isThu ? `
         <tr>
           <td class="text-center text-stone-500 font-semibold">${i + 1}</td>
           <td class="text-stone-700 font-medium">📅 ${fundEsc(f.date || '—')}${fundTimeHtml(f)}</td>
+          ${showDup ? dupCell(f) : ''}
           <td class="max-w-[230px]">${fundPayerCellHtml(f, idx, true)}</td>
           <td>${badge(f)}</td>
           <td class="text-right font-extrabold ${amtCls}">${sign}${fmtN(parseFundAmount(f.amount))}</td>
@@ -17112,7 +17269,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (ledgerSig !== fundLedgerSig) { fundLedgerSig = ledgerSig; fundLedgerLimit = { thu: 30, chi: 30 }; }
       // Mới nhất lên đầu: ngày → giờ ghi nhận (ts) → mã ID. Khoản không có giờ thì xếp theo mã ID (khoá Firebase tăng dần theo thời gian)
       const sortDesc = (x, y) => (fundDateValue(y.date) - fundDateValue(x.date))
-        || ((Number(y.ts) || 0) - (Number(x.ts) || 0))
+        || (fundBestTs(y) - fundBestTs(x))
         || ((Number(y.id) || 0) - (Number(x.id) || 0))
         || String(y.id == null ? '' : y.id).localeCompare(String(x.id == null ? '' : x.id));
       const thuList = filteredFunds.filter(f => f.type === 'thu').sort(sortDesc);
@@ -17229,6 +17386,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (idx !== -1) {
           state.funds[idx] = {
             ...state.funds[idx],
+            ts: (Number(state.funds[idx].ts) > 0 ? state.funds[idx].ts : fundStampTs(date)),
             date,
             category,
             type,
@@ -17239,6 +17397,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       } else {
         state.funds.unshift({
           id: Date.now(),
+          ts: fundStampTs(date),
           date,
           category,
           type,
