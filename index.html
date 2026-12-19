@@ -5520,7 +5520,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <div><label>Cha của cháu (gõ tên để tìm, bấm để chọn) *</label><div class="ct-cb"><input id="ctQ_birth" autocomplete="off" placeholder="Gõ tên cha hoặc bấm để chọn..." oninput="ctCbInput('birth')" onfocus="ctCbOpen('birth')" onclick="ctCbOpen('birth')" onkeydown="ctCbKey(event,'birth')"><input type="hidden" id="ctM_birth"><div class="ct-cb-list" id="ctL_birth" hidden></div></div></div>
               <div><label>Mẹ của cháu (chọn theo vợ của cha trong phả đồ) *</label><select id="ctB_mother" disabled><option value="">— Chọn cha trước —</option></select></div>
               <div class="ct-row"><div><label>Họ tên cháu *</label><input id="ctB_name"></div><div><label>Giới tính *</label><select id="ctB_gender"><option>Nam</option><option>Nữ</option></select></div></div>
-              <div><label id="ctAvLb_birth">Ảnh đại diện của cháu</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_birth">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer" title="Mở camera điện thoại chụp ảnh trực tiếp">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'birth',100)"></label><label class="ct-btn" style="cursor:pointer" title="Chọn ảnh có sẵn trong máy">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'birth',100)"></label><button type="button" class="ct-btn no" id="ctAvX_birth" onclick="ctClearAvatar('birth')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Chụp trực tiếp bằng Camera hoặc chọn ảnh, tự động nén tối đa 100KB làm ảnh đại diện trong CSDL.</div></div><input type="hidden" id="ctAv_birth"></div></div>
+              <div><label id="ctAvLb_birth">Ảnh đại diện của cháu</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_birth">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer" title="Mở camera điện thoại chụp ảnh trực tiếp">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'birth',100)"></label><label class="ct-btn" style="cursor:pointer" title="Chọn ảnh có sẵn trong máy">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'birth',100)"></label><button type="button" class="ct-btn no" id="ctAvX_birth" onclick="ctClearAvatar('birth')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Chụp trực tiếp bằng Camera hoặc chọn ảnh, tự động nén tối đa 100KB làm ảnh đại diện trong CSDL.</div></div><input type="hidden" id="ctAv_birth"></div></div>
               <div class="ct-row"><div><label>Ngày sinh (dương lịch) *</label><input id="ctB_date" type="date"></div><div><label>Thứ tự trong gia đình (tự động)</label><input id="ctB_order" type="number" min="1" max="30"></div></div>
               <div class="ct-hint" id="ctB_hint"></div>
               <div><label>Nơi ở hiện tại</label><input id="ctB_addr" placeholder="Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh"></div>
@@ -5534,7 +5534,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div>
                 <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="date"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
                 <div><label>Ngày cưới</label><input id="ctW_date" type="date"></div>
-                <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
+                <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
               </div>
             </div>
             <div id="ctP_death" class="ct-f" style="display:none">
@@ -5552,7 +5552,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <div><label>Bậc học *</label><select id="ctK_level"></select></div>
               <div><label>Thành tích đạt được *</label><select id="ctK_ach" onchange="ctMeritAchChange()"></select><div class="ct-basis" id="ctK_basis" style="display:none"></div></div>
               <div id="ctK_otherWrap" style="display:none"><label>Thành tích khác (ghi rõ) *</label><input id="ctK_other" maxlength="200" placeholder="VD: Giải Nhất cuộc thi Olympic Toán cấp huyện"></div>
-                <div><label id="ctPhLb_portrait">Ảnh chân dung của cháu * (chụp trực tiếp hoặc chọn ảnh)</label><div class="ct-avp"><div class="ct-avp-pv " id="ctPh_portrait">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="user" hidden onchange="ctMeritPick(this,'portrait')"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctMeritPick(this,'portrait')"></label><button type="button" class="ct-btn no" id="ctPhX_portrait" onclick="ctMeritClear('portrait')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint" id="ctPhH_portrait" data-def="Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.">Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.</div></div></div></div>
+                <div><label id="ctPhLb_portrait">Ảnh chân dung của cháu * (chụp trực tiếp hoặc chọn ảnh)</label><div class="ct-avp"><div class="ct-avp-pv " id="ctPh_portrait">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="user" hidden onchange="ctMeritPick(this,'portrait')"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctMeritPick(this,'portrait')"></label><button type="button" class="ct-btn no" id="ctPhX_portrait" onclick="ctMeritClear('portrait')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint" id="ctPhH_portrait" data-def="Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.">Chụp ảnh chân dung rõ mặt, nhìn thẳng, đủ sáng.</div></div></div></div>
                 <div><label id="ctPhLb_cert">Ảnh giấy khen / giấy trúng tuyển *</label><div class="ct-avp"><div class="ct-avp-pv cert" id="ctPh_cert">📷</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctMeritPick(this,'cert')"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctMeritPick(this,'cert')"></label><button type="button" class="ct-btn no" id="ctPhX_cert" onclick="ctMeritClear('cert')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint" id="ctPhH_cert" data-def="Chụp rõ toàn bộ giấy khen hoặc giấy trúng tuyển, đủ sáng, không bị mờ.">Chụp rõ toàn bộ giấy khen hoặc giấy trúng tuyển, đủ sáng, không bị mờ.</div></div></div></div>
               
             </div>
@@ -5633,9 +5633,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
   </main>
 
   <!-- FOOTER -->
-  <footer class="royal-footer-bg relative z-20 text-amber-200/90 border-t-4 border-[#C59B27] py-7 px-4 text-center text-xs space-y-1.5 no-print">
-    <p class="font-serif-vn text-base font-bold text-amber-300">CỔNG THÔNG TIN ĐIỆN TỬ DÒNG HỌ NGÔ ĐÌNH</p>
-    <p>Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh</p>
+  <footer class="royal-footer-bg relative z-20 text-amber-200/90 border-t-4 border-[#C59B27] py-7 px-3 sm:px-4 text-center text-xs space-y-1.5 no-print">
+    <p class="font-serif-vn font-bold text-amber-300 whitespace-nowrap leading-snug" style="font-size: clamp(10px, 3.4vw, 1rem);">CỔNG THÔNG TIN ĐIỆN TỬ DÒNG HỌ NGÔ ĐÌNH</p>
+    <p class="leading-relaxed">Địa chỉ: <span class="whitespace-nowrap">Làng Phúc Hoà,</span> <span class="whitespace-nowrap">TDP. Thống Nhất,</span> <span class="whitespace-nowrap">phường Hiệp Hoà,</span> <span class="whitespace-nowrap">TP. Bắc Ninh</span></p>
     <p class="text-amber-300/60">© 2026 Ban Liên Lạc &amp; Hội Đồng Gia Tộc Họ Ngô Đình</p>
     <p class="text-amber-200/85 font-medium pt-0.5">Thiết kế bởi trưởng họ Ngô Đông Dương</p>
   </footer>
@@ -16805,20 +16805,18 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (mt.status === 'exact' || mt.status === 'abbr') {
         const m = mt.members[0];
         const sub = fundMemberSub(m, idx);
-        return compact
-          ? `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight truncate" title="${fundEsc(m.name + (sub ? ' • ' + sub : ''))}">${fundEsc(m.name)}${sub ? ` <span class="font-normal text-[11px] text-stone-500">(${fundEsc(sub)})</span>` : ''}</div>`
-          : `<div class="font-bold text-[#8B1E1E] leading-tight">${fundEsc(m.name)}</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(sub)}</div>`;
+        return `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight truncate" title="${fundEsc(m.name + (sub ? ' • ' + sub : ''))}">${fundEsc(m.name)}</div><div class="text-[11px] text-stone-500 font-normal leading-tight truncate" title="${fundEsc(sub || '')}">${sub ? fundEsc(sub) : '&nbsp;'}</div>`;
       }
       const wm = matchWifePayer(f.desc, idx);
       if (wm.status === 'one') {
         const w = wm.list[0], h = w.husband;
         const sub = `Vợ ông ${h.name}`;
-        return `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight" title="${fundEsc(w.wife + ' • ' + sub)}">${fundEsc(w.wife)}</div><div class="text-[11px] text-stone-500 font-normal leading-tight">${fundEsc(sub)}</div>`;
+        return `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight truncate" title="${fundEsc(w.wife + ' • ' + sub)}">${fundEsc(w.wife)}</div><div class="text-[11px] text-stone-500 font-normal leading-tight truncate" title="${fundEsc(sub)}">${fundEsc(sub)}</div>`;
       }
       const txp = fundTxPayerGet(f);
       if (txp && txp.payer) {
-        const proxyLine = txp.proxy && txp.proxy !== txp.payer ? `<div class="font-normal text-[11px] text-stone-500 leading-tight">Hộ: ${fundEsc(txp.proxy)}</div>` : '';
-        return `<div class="font-bold text-stone-900 text-xs sm:text-sm leading-tight">${fundEsc(txp.payer)}</div>${proxyLine}`;
+        const proxyTxt = txp.proxy && txp.proxy !== txp.payer ? `Hộ: ${txp.proxy}` : '';
+        return `<div class="font-bold text-stone-900 text-xs sm:text-sm leading-tight truncate" title="${fundEsc(txp.payer)}">${fundEsc(txp.payer)}</div><div class="font-normal text-[11px] text-stone-500 leading-tight truncate">${proxyTxt ? fundEsc(proxyTxt) : '&nbsp;'}</div>`;
       }
       if (wm.status === 'many') {
         const names = wm.list.map(w => w.wife + ' (vợ ông ' + w.husband.name + ', Đời ' + (w.husband.gen || '?') + ')').join(' / ');
@@ -17218,7 +17216,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const isSelected = activeCatFilter === c.key;
         return `
           <div onclick="quickFilterFundCategory('${c.key}')" title="Nhấn để lọc sổ thu chi theo ${c.name}"
-               class="fund-card royal-border bg-[#FFFDF9] rounded-2xl p-3 cursor-pointer flex flex-col justify-between ${c.accentBorder} ${isSelected ? 'ring-2 ring-[#8B1E1E] bg-amber-50' : ''}">
+               class="fund-card royal-border bg-[#FFFDF9] rounded-xl px-2.5 py-2 cursor-pointer flex flex-col justify-between ${c.accentBorder} ${isSelected ? 'ring-2 ring-[#8B1E1E] bg-amber-50' : ''}">
             ${hasNewCamp ? '<span class="fund-flag" title="Có đợt thu mới tạo trong vòng 1 tháng"><span class="fund-flag-cloth"><b>New</b></span></span>' : ''}
             <div>
               <div class="flex items-center justify-between gap-1" ${hasNewCamp ? 'style="padding-right:40px"' : ''}>
@@ -17232,10 +17230,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                   ${isSelected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#8B1E1E] text-amber-100 font-semibold">Đang lọc</span>' : ''}
                 </span>
               </div>
-              <div class="text-base xl:text-lg font-extrabold ${st.balance >= 0 ? 'text-[#8B1E1E]' : 'text-red-700'} mt-1.5">
+              <div class="text-base xl:text-lg font-extrabold ${st.balance >= 0 ? 'text-[#8B1E1E]' : 'text-red-700'} mt-0.5 leading-tight">
                 ${fmt(st.balance)}
               </div>
-              <div class="mt-2 pt-2 border-t border-amber-200/80 flex items-center justify-between text-[11px]">
+              <div class="mt-1 pt-1 border-t border-amber-200/80 flex items-center justify-between text-[10.5px] leading-tight">
                 <span class="text-emerald-700 font-semibold">Thu: +${Number(st.thu).toLocaleString('vi-VN')}</span>
                 <span class="text-red-700 font-semibold">Chi: -${Number(st.chi).toLocaleString('vi-VN')}</span>
               </div>
@@ -17243,15 +17241,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
             <!-- Nút nộp quỹ: chỉ hiện khi Admin đã tạo đợt thu; quỹ có mã viết tắt CONGDUC có nút Công đức riêng -->
             ${isCongDuc ? `
-            <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-dashed border-amber-300">
-              <button type="button" onclick="event.stopPropagation(); openCongDucModal()" class="btn-fund btn-fund-gold w-full px-1 py-2 text-[12px]">🙏 Công đức</button>
+            <div onclick="event.stopPropagation()" class="mt-1.5 pt-1.5 border-t border-dashed border-amber-300">
+              <button type="button" onclick="event.stopPropagation(); openCongDucModal()" class="btn-fund btn-fund-gold w-full px-1 py-1 text-[11px]">🙏 Công đức</button>
             </div>` : (hasCamp ? `
-            <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-dashed border-amber-300 grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="event.stopPropagation(); openPayFundModal('self','${c.key}')" class="btn-fund btn-fund-gold px-1 py-2 text-[11px]">Nộp quỹ</button>
-              <button type="button" onclick="event.stopPropagation(); openPayFundModal('proxy','${c.key}')" class="btn-fund btn-fund-red px-1 py-2 text-[11px]">Nộp quỹ hộ</button>
+            <div onclick="event.stopPropagation()" class="mt-1.5 pt-1.5 border-t border-dashed border-amber-300 grid grid-cols-2 gap-1">
+              <button type="button" onclick="event.stopPropagation(); openPayFundModal('self','${c.key}')" class="btn-fund btn-fund-gold px-1 py-1 text-[10.5px]">Nộp quỹ</button>
+              <button type="button" onclick="event.stopPropagation(); openPayFundModal('proxy','${c.key}')" class="btn-fund btn-fund-red px-1 py-1 text-[10.5px]">Nộp quỹ hộ</button>
             </div>` : `
-            <div onclick="event.stopPropagation()" class="mt-3 pt-2.5 border-t border-dashed border-amber-300">
-              <div class="rounded-lg bg-stone-50 border border-amber-200/80 px-2 py-2 text-center text-[10.5px] leading-snug font-semibold text-stone-500">Chưa có đợt thu nào</div>
+            <div onclick="event.stopPropagation()" class="mt-1.5 pt-1.5 border-t border-dashed border-amber-300">
+              <div class="rounded-md bg-stone-50 border border-amber-200/80 px-1.5 py-1 text-center text-[10px] leading-tight font-semibold text-stone-500">Chưa có đợt thu nào</div>
             </div>`)}
           </div>
         `;
@@ -21644,7 +21642,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
     function ctClearAvatar(key) {
       const h = document.getElementById('ctAv_' + key); if (h) h.value = '';
-      const pv = document.getElementById('ctAvP_' + key); if (pv) pv.textContent = '📷';
+      const pv = document.getElementById('ctAvP_' + key); if (pv) pv.textContent = '👤';
       const x = document.getElementById('ctAvX_' + key); if (x) x.style.display = 'none';
     }
     const ctSafeImg = v => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(String(v || '')) ? v : '';
