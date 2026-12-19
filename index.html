@@ -1352,6 +1352,11 @@
       white-space: nowrap;
       vertical-align: middle;
     }
+    .fund-tm-h { font-weight: 800; color: #44403C; line-height: 1.15; }
+    .fund-tm-d { font-size: 0.68rem; color: #78716C; line-height: 1.15; }
+    .fund-lan { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; background: #F3E8FF; color: #7E22CE; font-weight: 800; font-size: 0.7rem; }
+    .fund-ledger-table td { padding-top: 0.42rem; padding-bottom: 0.42rem; }
+    #fundThuBody .fund-ledger-table { min-width: 620px; }
     .fund-desc-cell {
       max-width: 260px;
       overflow: hidden;
@@ -5408,7 +5413,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <div class="fund-subtable-head">
             <div>
               <h4 class="font-serif-vn font-bold text-base gold-gradient-text">📜 Bảng Thu — Người Đã Nộp</h4>
-              <p class="text-[11px] text-amber-100/90">Ai đã nộp, nộp vào quỹ nào, bao nhiêu, ngày nào (tự động cập nhật ngay khi đối soát)</p>
+              <p class="text-[11px] text-amber-100/90">Cập nhật tự động</p>
             </div>
             <div class="fund-badge-row">
               <span class="rt-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-400/50" title="Tự động cập nhật theo thời gian thực ngay khi đối soát xong">
@@ -15667,101 +15672,47 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return pfVoiceCache;
       } catch (e) { return null; }
     }
+    /* Âm báo "Ting Ting" khi nhận tiền về (không đọc giọng nói) */
+    let pfAC = null;
+    function pfGetAC() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+        if (!pfAC || pfAC.state === 'closed') pfAC = new AC();
+        if (pfAC.state === 'suspended') pfAC.resume();
+        return pfAC;
+      } catch (e) { return null; }
+    }
     function pfChime() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        const ac = new AC(), now = ac.currentTime;
-        [880, 1320].forEach((f, i) => {
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
-          g.gain.setValueAtTime(0.0001, now + i * 0.16);
-          g.gain.exponentialRampToValueAtTime(0.25, now + i * 0.16 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 0.5);
-          o.start(now + i * 0.16); o.stop(now + i * 0.16 + 0.55);
+        const ac = pfGetAC(); if (!ac) return;
+        const t0 = ac.currentTime + 0.03;
+        [0, 0.55].forEach(off => {
+          [[1568, 0.32], [3136, 0.12], [4704, 0.05]].forEach(([f, vol]) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+            const t = t0 + off;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+            o.start(t); o.stop(t + 0.95);
+          });
         });
-        setTimeout(() => { try { ac.close(); } catch (e) {} }, 1200);
       } catch (e) {}
     }
-    /* Đọc tiếng Việt: ưu tiên giọng tiếng Việt có sẵn trong máy; máy không có giọng Việt (hoặc giọng không phát ra tiếng)
-       thì tự chuyển sang giọng đọc trực tuyến (phát bằng thẻ audio, cần mạng). */
     let pfSpeakTok = 0, pfAudioEl = null;
-    const PF_SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-    function pfStopSpeech() {
-      pfSpeakTok++;
-      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
-      try { if (pfAudioEl) { pfAudioEl.onended = null; pfAudioEl.onerror = null; pfAudioEl.pause(); } } catch (e) {}
-    }
-    function pfSplitSpeech(text) {
-      const out = [];
-      String(text).split(/(?<=[.!?])\s+/).forEach(sen => {
-        let rest = sen.trim();
-        while (rest.length > 170) {                       // mỗi đoạn tối đa ~170 ký tự cho dịch vụ đọc trực tuyến
-          let cut = Math.max(rest.lastIndexOf(' vào quỹ ', 170), rest.lastIndexOf(' lúc ', 170), rest.lastIndexOf(', ', 170), rest.lastIndexOf(' ', 170));
-          if (cut < 40) cut = 170;
-          out.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
-        }
-        if (rest) out.push(rest);
-      });
-      return out;
-    }
-    function pfSpeakLocal(text, tok, onFail) {
-      try {
-        const ss = window.speechSynthesis, v = pfVoice();
-        if (!ss || !v) { onFail && onFail(); return; }
-        let started = false;
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'vi-VN'; u.voice = v; u.rate = 0.95; u.pitch = 1; u.volume = 1;
-        u.onstart = () => { started = true; };
-        u.onerror = () => { if (!started && tok === pfSpeakTok) onFail && onFail(); };
-        ss.speak(u);
-        setTimeout(() => {                                 // máy nhận lệnh nhưng không phát tiếng → chuyển giọng trực tuyến
-          if (!started && tok === pfSpeakTok) { try { ss.cancel(); } catch (e) {} onFail && onFail(); }
-        }, 1600);
-      } catch (e) { onFail && onFail(); }
-    }
-    function pfSpeakRemote(text, tok, onFail) {
-      const parts = pfSplitSpeech(text);
-      if (!parts.length) return;
-      if (!pfAudioEl) pfAudioEl = new Audio();
-      const a = pfAudioEl;
-      let i = 0, failed = false;
-      const play = () => {
-        if (tok !== pfSpeakTok || i >= parts.length) return;
-        a.onerror = () => { if (!failed && i === 0) { failed = true; onFail && onFail(); } else { i++; play(); } };
-        a.onended = () => { i++; play(); };
-        a.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=' + encodeURIComponent(parts[i]);
-        const p = a.play();
-        if (p && p.catch) p.catch(() => { if (!failed && i === 0) { failed = true; onFail && onFail(); } });
-      };
-      play();
-    }
-    function pfSpeakText(text, withChime) {
-      try {
-        pfStopSpeech();
-        const tok = pfSpeakTok;
-        if (withChime) pfChime();
-        setTimeout(() => {
-          if (tok !== pfSpeakTok) return;
-          if (pfVoice()) pfSpeakLocal(text, tok, () => pfSpeakRemote(text, tok));
-          else pfSpeakRemote(text, tok, () => pfSpeakLocal(text, tok));
-        }, withChime ? 650 : 0);
-      } catch (e) {}
-    }
-    function pfPaidSentence(rec) {
-      const amt = pfNumWords(rec.paidAmount || rec.amount || 0);
-      return `Dòng họ Ngô Đình đã nhận được ${amt} đồng vào quỹ ${rec.fundName || ''} lúc ${pfTimeWords(rec.paidAt || Date.now())}. Nhấn vào đây để xem danh sách đã nộp.`;
-    }
+    function pfStopSpeech() { pfSpeakTok++; }
+    function pfSpeakText(text, withChime) { pfChime(); }
     /* Gọi khi giao dịch của chính người nộp chuyển sang 'paid' */
     function pfAnnouncePaid(rec) {
       try {
         if (!rec || rec.status !== 'paid' || !rec.code) return;
         window.pfLastPaid = rec;
-        if (pfSpokenList().indexOf(rec.code) >= 0) return;   // đã đọc rồi
+        if (pfSpokenList().indexOf(rec.code) >= 0) return;   // đã kêu rồi
         pfMarkSpoken(rec.code);
-        pfSpeakText(pfPaidSentence(rec), true);
+        pfChime();
       } catch (e) {}
     }
-    function pfReplayPaid() { if (window.pfLastPaid) pfSpeakText(pfPaidSentence(window.pfLastPaid), true); }
+    function pfReplayPaid() { pfChime(); }
     /* "Nhấn vào đây để xem danh sách đã nộp" → đóng cửa sổ nộp quỹ, sang tab Quỹ, cuộn tới Bảng Thu */
     function pfGoToPaidList() {
       try { pfStopSpeech(); } catch (e) {}
@@ -15775,34 +15726,34 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         el.classList.remove('pf-out', 'flex');
         el.classList.add('hidden');
       });
-      // Sang tab Quỹ & Thu Chi (nếu chưa ở đó) rồi cuộn tới phần Thống kê Đã nộp & Chưa nộp
+      // Sang tab Quỹ & Thu Chi, bảo đảm Bảng Thu đang hiện, rồi cuộn đúng tới Bảng Thu
       try { if (typeof currentActiveTab === 'undefined' || currentActiveTab !== 'fund') switchTab('fund'); } catch (e) {}
+      try {
+        const ft = document.getElementById('filterFundType');
+        if (ft && ft.value === 'chi') { ft.value = 'all'; if (typeof renderFund === 'function') renderFund(); }
+      } catch (e) {}
       try { refreshFundsRealtimeNow(true); } catch (e) {}
-      const scroll = () => {
-        const el = document.getElementById('fundStatSection') || document.getElementById('fundStatTitle');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetY = () => {
+        const el = document.getElementById('fundThuBlock');
+        return el ? Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - 12) : null;
       };
-      setTimeout(scroll, 120); setTimeout(scroll, 700); setTimeout(scroll, 1500);
+      const go = (smooth) => {
+        const y = targetY(); if (y === null) return;
+        window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+      };
+      setTimeout(() => go(true), 250);
+      // Sau khi bảng vẽ xong, chỉnh lại 1 lần nếu vị trí còn lệch
+      setTimeout(() => { const y = targetY(); if (y !== null && Math.abs(window.pageYOffset - y) > 40) go(false); }, 1400);
     }
     const PF_LINK_STYLE = 'box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .8rem;border-radius:.85rem;border:1.5px solid currentColor;background:rgba(52,211,153,.14);font-weight:700;font-size:.9rem;line-height:1.25;text-align:center;cursor:pointer;color:inherit';
     function pfPaidLinksHtml() {
-      return `<div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.65rem"><button type="button" onclick="pfGoToPaidList()" style="${PF_LINK_STYLE}">👉 Nhấn vào đây để xem danh sách đã nộp</button><button type="button" onclick="pfReplayPaid()" style="${PF_LINK_STYLE}">🔊 Nghe lại</button></div>`;
+      return `<div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.65rem"><button type="button" onclick="pfGoToPaidList()" style="${PF_LINK_STYLE}">👉 Nhấn vào đây để xem danh sách đã nộp</button></div>`;
     }
     /* Mở khoá âm thanh ở lần chạm đầu tiên của người dùng (trình duyệt chỉ cho phát tiếng sau khi người dùng đã tương tác) */
     (function pfUnlockAudioOnce() {
       const unlock = () => {
         if (pfAudioUnlocked) return; pfAudioUnlocked = true;
-        try {
-          if ('speechSynthesis' in window) {
-            const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'vi-VN';
-            window.speechSynthesis.speak(u); pfVoice();
-            window.speechSynthesis.onvoiceschanged = () => { pfVoice(); };
-          }
-        } catch (e) {}
-        try {                                              // "mở khoá" thẻ audio dùng cho giọng đọc trực tuyến
-          if (!pfAudioEl) pfAudioEl = new Audio();
-          pfAudioEl.src = PF_SILENT_WAV; const pp = pfAudioEl.play(); if (pp && pp.catch) pp.catch(() => {});
-        } catch (e) {}
+        try { pfGetAC(); } catch (e) {}
         ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlock, true));
       };
       ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
@@ -16783,39 +16734,39 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const wm = matchWifePayer(f.desc, idx);
       if (wm.status === 'one') {
         const w = wm.list[0], h = w.husband;
-        const sub = `Con dâu • vợ ông ${h.name}, Đời ${h.gen || '?'}`;
+        const sub = `Vợ ông ${h.name}`;
         return `<div class="font-bold text-[#8B1E1E] text-xs sm:text-sm leading-tight" title="${fundEsc(w.wife + ' • ' + sub)}">${fundEsc(w.wife)}</div><div class="text-[11px] text-stone-500 font-normal leading-tight">${fundEsc(sub)}</div>`;
       }
       const txp = fundTxPayerGet(f);
       if (txp && txp.payer) {
-        const proxyLine = txp.proxy && txp.proxy !== txp.payer ? `<div class="font-normal text-[11px] text-stone-500 leading-tight">Nộp hộ: ${fundEsc(txp.proxy)}</div>` : '';
-        return `<div class="font-bold text-stone-900 text-xs sm:text-sm leading-tight">👤 ${fundEsc(txp.payer)}</div>${proxyLine}`;
+        const proxyLine = txp.proxy && txp.proxy !== txp.payer ? `<div class="font-normal text-[11px] text-stone-500 leading-tight">Hộ: ${fundEsc(txp.proxy)}</div>` : '';
+        return `<div class="font-bold text-stone-900 text-xs sm:text-sm leading-tight">${fundEsc(txp.payer)}</div>${proxyLine}`;
       }
       if (wm.status === 'many') {
         const names = wm.list.map(w => w.wife + ' (vợ ông ' + w.husband.name + ', Đời ' + (w.husband.gen || '?') + ')').join(' / ');
-        return `<div class="font-semibold text-amber-800 text-xs leading-tight" title="${fundEsc(names)}">Trùng tên viết tắt (con dâu)</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(names)}</div>`;
+        return `<div class="font-semibold text-amber-800 text-xs leading-tight" title="${fundEsc(names)}">Chưa rõ (trùng tên)</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(names)}</div>`;
       }
       if (mt.status === 'ambiguous') {
         const names = mt.members.map(m => m.name + ' (Đời ' + (m.gen || '?') + ')').join(' / ');
         return compact
-          ? `<div class="font-semibold text-amber-800 text-xs leading-tight truncate" title="Trùng tên viết tắt: ${fundEsc(names)}">Trùng tên viết tắt</div>`
-          : `<div class="font-semibold text-amber-800 leading-tight">Trùng tên viết tắt</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(names)}</div>`;
+          ? `<div class="font-semibold text-amber-800 text-xs leading-tight truncate" title="Chưa rõ (trùng tên): ${fundEsc(names)}">Chưa rõ (trùng tên)</div>`
+          : `<div class="font-semibold text-amber-800 leading-tight">Chưa rõ (trùng tên)</div><div class="text-[11px] text-stone-500 leading-tight">${fundEsc(names)}</div>`;
       }
       const descRaw = String(f.desc || '');
       const tagMatch = descRaw.match(/\[NGUOI_GUI:\s*([^\]]+)\]/i);
       if (tagMatch && tagMatch[1].trim()) {
-        return `<span class="font-bold text-stone-900 text-xs">👤 ${fundEsc(tagMatch[1].trim())}</span>`;
+        return `<span class="font-bold text-stone-900 text-xs">${fundEsc(tagMatch[1].trim())}</span>`;
       }
       const cleaned = descRaw.replace(/\[[^\]]+\]/g, '').replace(/\bQAOEH[A-Z0-9]+\b/gi, '').trim();
       const ongBaMatch = cleaned.match(/^((?:ÔNG|BÀ|ANH|CHỊ|GIA ĐÌNH)\s+[A-ZÀ-Ỹ0-9\s]{1,30})/i);
       if (ongBaMatch && ongBaMatch[1].trim()) {
-        return `<span class="font-bold text-stone-900 text-xs">👤 ${fundEsc(ongBaMatch[1].trim())}</span>`;
+        return `<span class="font-bold text-stone-900 text-xs">${fundEsc(ongBaMatch[1].trim())}</span>`;
       }
       const upperMatch = cleaned.match(/\b([A-Z]{2,}(?:\s+[A-Z]{1,}){1,4})\b/);
       if (upperMatch && !/^(TEST|TONG|KHOAN|UNG|HO|QUY|XAY|DUNG|THAM|HOI|KHUYEN|HOC|CONG|DUC|TIN|DUNG)$/.test(upperMatch[1])) {
-        return `<span class="font-bold text-stone-900 text-xs">👤 ${fundEsc(upperMatch[1].trim())}</span>`;
+        return `<span class="font-bold text-stone-900 text-xs">${fundEsc(upperMatch[1].trim())}</span>`;
       }
-      return `<span class="text-stone-400 italic text-xs">Chưa xác định</span>`;
+      return `<span class="text-stone-400 italic text-xs">—</span>`;
     }
 
     function fundLedgerMore(kind) {
@@ -16823,6 +16774,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       renderFund();
     }
 
+    function fundTimeCellHtml(f) {
+      const v = fundBestTs(f), p = n => String(n).padStart(2, '0');
+      const d = v ? new Date(v) : null;
+      if (!d || isNaN(d.getTime())) return `<div class="fund-tm-d">${fundEsc(f.date || '—')}</div>`;
+      return `<div class="fund-tm-h">${p(d.getHours())}:${p(d.getMinutes())}</div><div class="fund-tm-d">${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}</div>`;
+    }
     function fundTimeHtml(f) {
       const v = fundBestTs(f);
       if (!v) return '';
@@ -16879,11 +16836,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const dupCell = f => {
         const d = dupMap.get(String(f.id));
         if (!d) return '<td class="text-center text-stone-300">—</td>';
-        const ts = fundBestTs(f), m = fundPushMeta[String(f.id)];
-        const when = ts ? `🕒 ${fundFmtFull(ts)}${m && FUND_PUSH_SRC_TXT[m.src] ? ' · ' + FUND_PUSH_SRC_TXT[m.src] : ''}` : '🕒 chưa có giờ Termux đẩy lên';
-        return `<td><div class="text-xs leading-tight" style="color:#7E22CE;font-weight:800">[Nộp trùng mã] lần [${d.n}]</div>
-          <div class="text-[10.5px] text-stone-500 font-normal leading-tight">Mã ${fundEsc(d.code)}${d.total >= d.n ? ' · lần ' + d.n + '/' + d.total : ''}</div>
-          <div class="text-[10.5px] text-stone-500 font-normal leading-tight">${fundEsc(when)}</div></td>`;
+        return `<td class="text-center"><span class="fund-lan" title="Mã GD ${fundEsc(d.code)}">Lần ${d.n}</span></td>`;
       };
 
       if (!isThu) {
@@ -16908,17 +16861,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
 
       const head = isThu
-        ? `<th class="text-center w-10">STT</th><th class="text-left">Ngày nộp</th>${showDup ? '<th class="text-left">Lần nộp</th>' : ''}<th class="text-left">Người nộp</th><th class="text-left">Nguồn quỹ</th><th class="text-right">Số tiền thu</th><th class="text-left">Nội dung chuyển khoản</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`
+        ? `<th class="text-center w-10">STT</th><th class="text-left">Thời gian</th>${showDup ? '<th class="text-center">Lần nộp</th>' : ''}<th class="text-left">Người nộp</th><th class="text-right">Số tiền</th><th class="text-left">Nguồn quỹ</th><th class="text-left">Nội dung CK</th>${editable ? '<th class="text-center"></th>' : ''}`
         : `<th class="text-center w-10">STT</th><th class="text-left">Ngày chi</th><th class="text-left">Trích từ quỹ</th><th class="text-right">Số tiền chi</th><th class="text-left">Nội dung khoản chi</th>${editable ? '<th class="text-center">Thao tác</th>' : ''}`;
 
       const rows = shown.map((f, i) => isThu ? `
         <tr>
           <td class="text-center text-stone-500 font-semibold">${i + 1}</td>
-          <td class="text-stone-700 font-medium">📅 ${fundEsc(f.date || '—')}${fundTimeHtml(f)}</td>
+          <td>${fundTimeCellHtml(f)}</td>
           ${showDup ? dupCell(f) : ''}
           <td class="max-w-[230px]">${fundPayerCellHtml(f, idx, true)}</td>
-          <td>${badge(f)}</td>
           <td class="text-right font-extrabold ${amtCls}">${sign}${fmtN(parseFundAmount(f.amount))}</td>
+          <td>${badge(f)}</td>
           <td class="fund-desc-cell text-stone-600" title="${fundEsc(f.desc)}">${fundEsc(cleanDesc(f.desc))}</td>
           ${actions(f)}
         </tr>` : `
