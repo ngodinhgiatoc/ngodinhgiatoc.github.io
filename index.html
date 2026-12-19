@@ -1150,6 +1150,9 @@
     #payFundModal.flex>div,#payRemindModal.flex>div,#payBankModal.flex>div{animation:pfPopIn .34s cubic-bezier(.2,.8,.25,1) both}
     #payFundModal.pf-out,#payRemindModal.pf-out,#payBankModal.pf-out{animation:pfFadeOut .22s ease both;pointer-events:none}
     #payFundModal.pf-out>div,#payRemindModal.pf-out>div,#payBankModal.pf-out>div{animation:pfPopOut .22s ease both}
+    .pf-banks-wait{opacity:.25;filter:grayscale(1);pointer-events:none;user-select:none;transition:opacity .3s ease}
+    #prBankApps,#pfBankApps{transition:opacity .3s ease}
+    .pf-qr-wait{opacity:.15;filter:grayscale(1) blur(2px);transition:opacity .3s ease}
     @media (prefers-reduced-motion:reduce){#payFundModal.flex,#payRemindModal.flex,#payBankModal.flex,#payFundModal.flex>div,#payRemindModal.flex>div,#payBankModal.flex>div{animation:none}}
     .app-notice-overlay{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.65)}
     .app-notice-overlay.is-open{display:flex}
@@ -15622,7 +15625,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     /* ===== LOA THÔNG BÁO KHI NHẬN ĐƯỢC TIỀN (giọng đọc có sẵn của trình duyệt, tiếng Việt) =====
        Chỉ phát ở máy của người vừa chuyển khoản, đúng lúc giao dịch của họ chuyển sang 'paid'.
        Mỗi mã giao dịch chỉ đọc 1 lần (nhớ trong localStorage) để không lặp khi tải lại trang. */
-    const PF_SPOKEN_LS = 'ngodinh_pf_spoken';
+    const PF_SPOKEN_LS = 'ngodinh_pf_ting';
     let pfAudioUnlocked = false, pfVoiceCache = null;
 
     function pfNumWords(n) {
@@ -15682,9 +15685,48 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         return pfAC;
       } catch (e) { return null; }
     }
+    let pfTingWav = '', pfTingAudio = null, pfLastTing = 0;
+    function pfMakeTingWav() {            // tạo sẵn file WAV "Ting Ting" (22,05 kHz, 16-bit) để phát dự phòng
+      if (pfTingWav) return pfTingWav;
+      const sr = 22050, n = Math.floor(sr * 1.6), buf = new Int16Array(n);
+      [0, 0.55].forEach(off => {
+        for (let i = 0; i < Math.floor(sr * 0.95); i++) {
+          const t = i / sr, idx = Math.floor(off * sr) + i; if (idx >= n) break;
+          const env = Math.min(1, t / 0.012) * Math.exp(-t * 5.5);
+          const v = env * (0.55 * Math.sin(2 * Math.PI * 1568 * t) + 0.22 * Math.sin(2 * Math.PI * 3136 * t) + 0.08 * Math.sin(2 * Math.PI * 4704 * t));
+          buf[idx] = Math.max(-32767, Math.min(32767, buf[idx] + v * 20000));
+        }
+      });
+      const bytes = new Uint8Array(44 + n * 2), dv = new DataView(bytes.buffer);
+      const w = (o, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(o + i, str.charCodeAt(i)); };
+      w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true);
+      dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+      dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, buf[i], true);
+      let bin = ''; for (let i = 0; i < bytes.length; i += 4096) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 4096));
+      return (pfTingWav = 'data:audio/wav;base64,' + btoa(bin));
+    }
+    function pfChimeAudioTag() {
+      try {
+        if (!pfTingAudio) { pfTingAudio = new Audio(); pfTingAudio.src = pfMakeTingWav(); }
+        pfTingAudio.currentTime = 0; pfTingAudio.volume = 1;
+        const pr = pfTingAudio.play(); if (pr && pr.catch) pr.catch(() => {});
+      } catch (e) {}
+    }
+    function pfChimeAudioTagSilent() {
+      if (!pfTingAudio) { pfTingAudio = new Audio(); pfTingAudio.src = pfMakeTingWav(); }
+      pfTingAudio.volume = 0; const pr = pfTingAudio.play();
+      const back = () => { try { pfTingAudio.pause(); pfTingAudio.currentTime = 0; pfTingAudio.volume = 1; } catch (e) {} };
+      if (pr && pr.then) pr.then(back, () => {}); else back();
+    }
     function pfChime() {
       try {
-        const ac = pfGetAC(); if (!ac) return;
+        const now = Date.now(); if (now - pfLastTing < 2500) return; pfLastTing = now;   // 2 nơi cùng gọi thì chỉ kêu 1 lần
+        const ac = pfGetAC();
+        if (!ac || ac.state !== 'running') {            // âm thanh bị trình duyệt chặn/ngủ → dùng thẻ audio dự phòng
+          pfChimeAudioTag();
+          if (!ac) return;
+        }
         const t0 = ac.currentTime + 0.03;
         [0, 0.55].forEach(off => {
           [[1568, 0.32], [3136, 0.12], [4704, 0.05]].forEach(([f, vol]) => {
@@ -15697,7 +15739,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             o.start(t); o.stop(t + 0.95);
           });
         });
-      } catch (e) {}
+      } catch (e) { pfChimeAudioTag(); }
     }
     let pfSpeakTok = 0, pfAudioEl = null;
     function pfStopSpeech() { pfSpeakTok++; }
@@ -15735,15 +15777,27 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       try { refreshFundsRealtimeNow(true); } catch (e) {}
       const targetY = () => {
         const el = document.getElementById('fundThuBlock');
-        return el ? Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - 12) : null;
+        return el ? Math.max(0, Math.round(el.getBoundingClientRect().top + (window.pageYOffset || 0) - 12)) : null;
       };
-      const go = (smooth) => {
-        const y = targetY(); if (y === null) return;
-        window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+      // Lưu ý: trang này chỉ cuộn được bằng scrollTo(0, y); dạng scrollTo({top, behavior}) bị bỏ qua → tự làm hiệu ứng trượt
+      let animId = 0;
+      const glide = () => {
+        const y1 = targetY(); if (y1 === null) return;
+        const y0 = window.pageYOffset || 0, dist = y1 - y0;
+        if (Math.abs(dist) < 3) return;
+        const id = ++animId, t0 = performance.now(), dur = Math.min(900, 350 + Math.abs(dist) * 0.25);
+        const step = now => {
+          if (id !== animId) return;
+          const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          window.scrollTo(0, Math.round(y0 + (targetY() === null ? dist : (targetY() - y0)) * e));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
       };
-      setTimeout(() => go(true), 250);
-      // Sau khi bảng vẽ xong, chỉnh lại 1 lần nếu vị trí còn lệch
-      setTimeout(() => { const y = targetY(); if (y !== null && Math.abs(window.pageYOffset - y) > 40) go(false); }, 1400);
+      setTimeout(glide, 250);
+      // Bảng vẽ xong làm trang dài/ngắn đi → chỉnh lại nếu còn lệch
+      setTimeout(() => { const y = targetY(); if (y !== null && Math.abs((window.pageYOffset || 0) - y) > 40) glide(); }, 1300);
+      setTimeout(() => { const y = targetY(); if (y !== null && Math.abs((window.pageYOffset || 0) - y) > 40) window.scrollTo(0, y); }, 2600);
     }
     const PF_LINK_STYLE = 'box-sizing:border-box;width:100%;min-height:46px;display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.55rem .8rem;border-radius:.85rem;border:1.5px solid currentColor;background:rgba(52,211,153,.14);font-weight:700;font-size:.9rem;line-height:1.25;text-align:center;cursor:pointer;color:inherit';
     function pfPaidLinksHtml() {
@@ -15754,6 +15808,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const unlock = () => {
         if (pfAudioUnlocked) return; pfAudioUnlocked = true;
         try { pfGetAC(); } catch (e) {}
+        try { pfChimeAudioTagSilent(); } catch (e) {}
         ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.removeEventListener(ev, unlock, true));
       };
       ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
@@ -15897,11 +15952,28 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       document.getElementById('pfSaveBtn').disabled = !pfTxn || paid;
       if (pfTxn && !paid) {
         pfLastQrUrl = payFundQrUrl();
-        img.src = pfLastQrUrl;
+        if (img.dataset.src !== pfLastQrUrl) {            // mã mới → làm mờ ảnh cũ cho tới khi ảnh mới tải xong
+          img.dataset.src = pfLastQrUrl;
+          img.classList.add('pf-qr-wait');
+          const want = pfLastQrUrl;
+          img.onload = () => {
+            if (img.dataset.src !== want) return;
+            img.classList.remove('pf-qr-wait');
+            const sb = document.getElementById('pfSaveBtn');
+            if (sb) sb.disabled = !pfTxn || !!(pfTxn.rec && pfTxn.rec.status === 'paid');
+          };
+          img.onerror = () => {                           // lỗi tải ảnh → giữ mờ, thử tải lại sau 3 giây
+            if (img.dataset.src !== want) return;
+            setTimeout(() => { if (img.dataset.src === want) { delete img.dataset.src; try { updatePayFund(); } catch (e) {} } }, 3000);
+          };
+          img.src = want;
+        }
+        document.getElementById('pfSaveBtn').disabled = document.getElementById('pfSaveBtn').disabled || img.classList.contains('pf-qr-wait');
         img.classList.remove('hidden');
         ph.classList.add('hidden');
       } else {
         pfLastQrUrl = '';
+        delete img.dataset.src; img.classList.remove('pf-qr-wait');
         img.removeAttribute('src');
         img.classList.add('hidden');
         if (paid) ph.classList.add('hidden'); else ph.classList.remove('hidden');
@@ -15999,9 +16071,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     async function downloadQrAndOpenBanks(url, fileName, amount, content) {
       const tn = encodeURIComponent(content);
       const am = amount > 0 ? `&am=${amount}` : '';
-      document.getElementById('pfBankApps').innerHTML = PF_BANK_APPS.map(a => pfBankLinkHtml(a, am, tn, false)).join('');
+      const bankGrid = document.getElementById('pfBankApps');
+      bankGrid.innerHTML = PF_BANK_APPS.map(a => pfBankLinkHtml(a, am, tn, false)).join('');
+      bankGrid.classList.add('pf-banks-wait');          // chưa tải xong mã QR mới → làm mờ, chưa cho chọn ngân hàng
       const box = document.getElementById('pfBankSavedBox');
-      if (box) { box.textContent = '⏳ Đang lưu ảnh...'; box.className = 'text-[11px] font-medium text-center text-amber-800'; }
+      if (box) { box.textContent = '⏳ Đang tải mã QR mới, vui lòng đợi...'; box.className = 'text-[11px] font-medium text-center text-amber-800'; }
       const info = document.getElementById('pfBankInfo');
       if (info) info.innerHTML = pfInfoHtml([
         ['Quỹ', 'Quỹ Công đức'],
@@ -16012,6 +16086,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       pfShowModal('payBankModal');
       let saved = false;
       try { saved = await pfSaveQrToDownloads(url, fileName); } catch (e) { saved = false; }
+      bankGrid.classList.remove('pf-banks-wait');       // tải xong → hiện rõ danh sách ngân hàng
       pfNotifySaved(saved);
     }
 
@@ -16026,10 +16101,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function openPayRemind(saved) {
       if (!pfTxn) return;
       const sn = document.getElementById('prSavedNote');
-      if (saved === null && sn) { sn.textContent = '⏳ Đang lưu ảnh...'; sn.className = 'text-[11px] font-medium text-center text-amber-800'; }
+      if (saved === null && sn) { sn.textContent = '⏳ Đang tải mã QR mới, vui lòng đợi...'; sn.className = 'text-[11px] font-medium text-center text-amber-800'; }
       const fi = document.getElementById('prFallbackImg');
       if (fi) { if (saved === false && pfLastQrUrl) { fi.src = pfLastQrUrl; fi.classList.remove('hidden'); } else fi.classList.add('hidden'); }
       renderBankLinks('prBankApps');
+      const prGrid = document.getElementById('prBankApps');
+      if (prGrid) prGrid.classList.toggle('pf-banks-wait', saved === null);   // đang tải mã mới → mờ; tải xong (hoặc lỗi) → hiện rõ
       const info = document.getElementById('prInfo');
       if (info) info.innerHTML = pfInfoHtml(pfTxnInfoRows());
       renderPayStatus();
@@ -16044,6 +16121,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       let ok = false;
       try { ok = await pfSaveQrToDownloads(pfLastQrUrl, fileName); } catch (e) { ok = false; }
       pfSaving = false;
+      { const g = document.getElementById('prBankApps'); if (g) g.classList.remove('pf-banks-wait'); }
       if (pfTxn) { try { openPayRemind(ok); } catch (e) { console.error(e); } }
       pfNotifySaved(ok);
     }
