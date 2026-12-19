@@ -12931,16 +12931,47 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       // 5. BẢNG VINH DANH CÁC CỤ CAO NIÊN (≥ 60 TUỔI)
       const elders = sortedByAgeDesc.filter(m => m.age >= 60);
+      /* Mỗi dòng ghi rõ: Nam / Nữ / Dâu và tên vợ hoặc chồng để biết ai với ai */
+      const eldersAll = elders.map(e => {
+        let kind, note;
+        if (e.gender === 'Nữ') {
+          kind = 'nu';
+          const hs = (Array.isArray(e.husbands) && e.husbands.length) ? e.husbands.map(h => husbandPlainName(h)) : ((e.sonInLaw || e.spouse) ? [husbandPlainName({ name: e.sonInLaw || e.spouse })] : []);
+          note = hs.filter(Boolean).length ? 'Chồng: ông ' + hs.filter(Boolean).join(' • ') : '';
+        } else {
+          kind = 'nam';
+          const ws = getMemberWives(e).map(w => String(w.name || '').trim()).filter(Boolean);
+          note = ws.length ? (ws.length > 1 ? 'Các bà vợ: ' : 'Vợ: bà ') + ws.join(' • ') : '';
+        }
+        return { kind, name: e.name, gen: e.gen, birth: e.birth, age: e.age, note };
+      });
+      /* Các bà dâu còn sống (vợ của các ông trong phả đồ) từ 60 tuổi trở lên */
+      filteredMembers.forEach(hm => {
+        if (hm.gender === 'Nữ') return;
+        getMemberWives(hm).forEach(w => {
+          if (!w || !w.name || statsWifeDead(w) || !wifeCountsAsDau(w)) return;
+          const by = parseYearNum(w.birthDate || w.birthYear || w.birth);
+          const wa = by && by <= currentYear ? currentYear - by : null;
+          if (wa === null || wa < 60 || wa > 130) return;
+          eldersAll.push({ kind: 'dau', name: w.name, gen: hm.gen, birth: String(by), age: wa, note: 'Vợ ông ' + husbandPlainName(hm) + (isMemberDeceased(hm) ? ' (đã mất)' : '') });
+        });
+      });
+      eldersAll.sort((a, b) => b.age - a.age);
       const elderBadge = document.getElementById('elderCountBadge');
-      if (elderBadge) elderBadge.textContent = `${elders.length} cụ`;
+      if (elderBadge) elderBadge.textContent = `${eldersAll.length} cụ`;
       const elderBody = document.getElementById('elderListTableBody');
       if (elderBody) {
-        elderBody.innerHTML = elders.length
-          ? elders.map(e => `
+        const kindTag = {
+          nam: '<span class="inline-block px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-900 text-[10px] font-bold mr-1 align-middle">Nam</span>',
+          nu: '<span class="inline-block px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[10px] font-bold mr-1 align-middle">Nữ</span>',
+          dau: '<span class="inline-block px-1.5 py-0.5 rounded-md bg-amber-200 text-amber-900 text-[10px] font-bold mr-1 align-middle">Dâu</span>'
+        };
+        elderBody.innerHTML = eldersAll.length
+          ? eldersAll.map(e => `
               <tr class="hover:bg-amber-50/70">
-                <td class="p-2.5 font-semibold text-stone-900">${e.name}</td>
+                <td class="p-2.5 font-semibold text-stone-900">${escapeHtmlAttr(e.name)}<div class="mt-0.5 text-[11px] font-normal text-stone-600 leading-snug">${kindTag[e.kind]}${e.note ? escapeHtmlAttr(e.note) : '<span class="italic text-stone-400">chưa có thông tin vợ/chồng</span>'}</div></td>
                 <td class="p-2.5 text-center text-stone-600">Đời ${e.gen}</td>
-                <td class="p-2.5 text-center text-stone-600">${e.birth}</td>
+                <td class="p-2.5 text-center text-stone-600">${escapeHtmlAttr(e.birth)}</td>
                 <td class="p-2.5 text-center font-bold text-[#8B1E1E]">${e.age} tuổi</td>
               </tr>
             `).join('')
