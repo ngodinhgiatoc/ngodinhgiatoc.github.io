@@ -4396,7 +4396,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             Bản tin Dòng họ mới nhất
           </span>
           <h2 class="font-serif-vn text-xl md:text-2xl font-bold text-[#8B1E1E]">
-            Thông Báo Họp Họ, Mừng Thọ, Hiếu Hỉ &amp; Tin Vui Đỗ Đạt
+            Thông Báo Họp Họ, Mừng Thọ, Hiếu Hỉ, Xây Dựng &amp; Giáo Dục
           </h2>
         </div>
         <div id="newsAdminActions" class="hidden shrink-0 flex-wrap items-center gap-2">
@@ -4416,10 +4416,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       <div class="flex flex-col items-center gap-3">
         <div id="newsFilterBar" class="flex flex-wrap justify-start items-center gap-2 w-full">
           <button type="button" onclick="filterNews('all')" data-filter="all" class="news-filter-btn bg-[#8B1E1E] text-white px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer shadow-sm">📚 Tất cả tin</button>
-          <button type="button" onclick="filterNews('Bản tin chung')" data-filter="Bản tin chung" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">📰 Bản tin chung</button>
+          <button type="button" onclick="filterNews('Xây dựng')" data-filter="Xây dựng" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏗️ Xây dựng</button>
 		  <button type="button" onclick="filterNews('Họp họ')" data-filter="Họp họ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏛️ Họp họ</button>
           <button type="button" onclick="filterNews('Mừng thọ')" data-filter="Mừng thọ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🍑 Mừng thọ</button>
-          <button type="button" onclick="filterNews('Tin vui đỗ đạt')" data-filter="Tin vui đỗ đạt" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🎓 Tin vui đỗ đạt</button>
+          <button type="button" onclick="filterNews('Giáo dục')" data-filter="Giáo dục" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🎓 Giáo dục</button>
           <button type="button" onclick="filterNews('Hiếu hỉ')" data-filter="Hiếu hỉ" class="news-filter-btn bg-white text-stone-700 border border-amber-300 hover:bg-amber-50 px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer">🏮 Hiếu hỉ</button>
         <div class="news-search-box relative">
           <input id="newsSearchInput" type="text" oninput="renderNews()" placeholder="🔍 Tìm tiêu đề bản tin..." class="w-full bg-[#FFFDF9] border border-amber-300 focus:border-[#8B1E1E] focus:outline-none rounded-full px-3.5 py-1.5 text-xs text-stone-700 shadow-xs">
@@ -5557,7 +5557,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <div><label>Mẹ của cháu (chọn theo vợ của cha trong phả đồ) *</label><select id="ctB_mother" disabled><option value="">— Chọn cha trước —</option></select></div>
               <div class="ct-row"><div><label>Họ tên cháu *</label><input id="ctB_name"></div><div><label>Giới tính *</label><select id="ctB_gender"><option>Nam</option><option>Nữ</option></select></div></div>
               <div><label id="ctAvLb_birth">Ảnh đại diện của cháu</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_birth">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer" title="Mở camera điện thoại chụp ảnh trực tiếp">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'birth',100)"></label><label class="ct-btn" style="cursor:pointer" title="Chọn ảnh có sẵn trong máy">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'birth',100)"></label><button type="button" class="ct-btn no" id="ctAvX_birth" onclick="ctClearAvatar('birth')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Chụp trực tiếp bằng Camera hoặc chọn ảnh, tự động nén tối đa 100KB làm ảnh đại diện trong CSDL.</div></div><input type="hidden" id="ctAv_birth"></div></div>
-              <div class="ct-row"><div><label>Ngày sinh (dương lịch) *</label><input id="ctB_date" type="date"></div><div><label>Thứ tự trong gia đình (tự động)</label><input id="ctB_order" type="number" min="1" max="30"></div></div>
+              <div class="ct-row"><div><label>Ngày tháng năm sinh (dương lịch) * <span style="font-weight:400">— nhập đủ hoặc chỉ năm</span></label><input id="ctB_date" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy hoặc chỉ năm"></div><div><label>Thứ tự trong gia đình (tự động)</label><input id="ctB_order" type="number" min="1" max="30"></div></div>
               <div class="ct-hint" id="ctB_hint"></div>
               <div><label>Nơi ở hiện tại</label><input id="ctB_addr" placeholder="Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh"></div>
             </div>
@@ -5568,8 +5568,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div class="ct-gt" id="ctW_title" style="padding-top:.2rem"></div>
                 <div><label id="ctW_lbName">Họ tên vợ *</label><input id="ctW_name"></div>
                 <div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div>
-                <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="date"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
-                <div><label>Ngày cưới</label><input id="ctW_date" type="date"></div>
+                <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy hoặc chỉ năm"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
+                <div><label>Ngày tháng năm cưới <span style="font-weight:400">— nhập đủ ngày, nếu thiếu sẽ tự lấy ngày báo tin</span></label><input id="ctW_date" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy (để trống = ngày báo tin)"></div>
                 <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
               </div>
             </div>
@@ -5577,8 +5577,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <div><label>Người đã mất (gõ tên để tìm, bấm để chọn) *</label><div class="ct-cb"><input id="ctQ_death" autocomplete="off" placeholder="Gõ tên hoặc bấm để chọn..." oninput="ctCbInput('death')" onfocus="ctCbOpen('death')" onclick="ctCbOpen('death')" onkeydown="ctCbKey(event,'death')"><input type="hidden" id="ctM_death"><div class="ct-cb-list" id="ctL_death" hidden></div></div></div>
               <div>
                 <label>Ngày tháng năm mất (Dương lịch) *</label>
-                <input id="ctD_solar" type="date" oninput="ctUpdateDeathLunar()" onchange="ctUpdateDeathLunar()">
-                <div class="ct-hint" id="ctD_lunarLabel" style="margin-top:.3rem;font-weight:600;color:#8B1E1E">📅 Chọn ngày Dương lịch để tự động quy đổi sang Âm lịch</div>
+                <input id="ctD_solar" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy hoặc chỉ năm" oninput="ctUpdateDeathLunar()" onchange="ctUpdateDeathLunar()">
+                <div class="ct-hint" id="ctD_lunarLabel" style="margin-top:.3rem;font-weight:600;color:#8B1E1E">📅 Nhập đủ ngày DL để tự quy đổi Âm lịch, hoặc chỉ nhập năm mất</div>
               </div>
               <div><label>Nơi an nghỉ (mộ phần)</label><input id="ctD_rest" placeholder="Nghĩa trang Làng Phúc Hoà..."></div>
               <div><label>Người báo tin (cha, mẹ, anh chị em hoặc con của người đã mất) *</label><select id="ctD_rep" onchange="ctDeathRepPick()"><option value="">— Chọn người đã mất trước —</option></select><div class="ct-hint" id="ctD_repHint">Chỉ những người thân có trong phả đồ mới được báo tin.</div></div>
@@ -6229,7 +6229,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           </div>
           <div>
             <label for="gpPhotoDate" class="font-semibold block mb-1 text-stone-800">Ngày chụp / Sự kiện</label>
-            <input id="gpPhotoDate" type="date" class="w-full border border-amber-300 rounded-xl p-2 bg-white text-xs sm:text-sm">
+            <input id="gpPhotoDate" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy hoặc chỉ năm" class="flex-date w-full border border-amber-300 rounded-xl p-2 bg-white text-xs sm:text-sm">
           </div>
         </div>
 
@@ -6444,10 +6444,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div>
           <label for="newsCategory" class="font-semibold block mb-1">Chuyên mục</label>
           <select id="newsCategory" class="w-full border border-amber-300 rounded-xl p-2 bg-white">
-            <option value="Bản tin chung">📰 Bản tin chung</option>
+            <option value="Xây dựng">🏗️ Xây dựng</option>
             <option value="Họp họ">🏛️ Họp họ</option>
             <option value="Mừng thọ">🍑 Mừng thọ</option>
-            <option value="Tin vui đỗ đạt">🎓 Tin vui đỗ đạt</option>
+            <option value="Giáo dục">🎓 Giáo dục</option>
             <option value="Hiếu hỉ">🏮 Hiếu hỉ</option>
           </select>
         </div>
@@ -9151,26 +9151,33 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const kwEl = document.getElementById('newsSearchInput');
       const kw = kwEl ? kwEl.value.trim().toLowerCase() : '';
       const filtered = state.news.filter(n => {
-        const matchCat = currentNewsFilter === 'all' || n.category === currentNewsFilter;
+        const matchCat = currentNewsFilter === 'all' || newsCatNorm(n.category) === currentNewsFilter;
         const matchKw = !kw || n.title.toLowerCase().includes(kw) || n.content.toLowerCase().includes(kw);
         return matchCat && matchKw;
       });
       if (currentNewsFilter === 'all') {
         return filtered.slice().sort((a, b) => {
-          const aGeneral = a.category === 'Bản tin chung' ? 0 : 1;
-          const bGeneral = b.category === 'Bản tin chung' ? 0 : 1;
+          const aGeneral = newsCatNorm(a.category) === 'Xây dựng' ? 0 : 1;
+          const bGeneral = newsCatNorm(b.category) === 'Xây dựng' ? 0 : 1;
           return aGeneral - bGeneral;
         });
       }
       return filtered;
     }
 
+    /* Tên chuyên mục cũ → tên mới (bản tin cũ đã lưu vẫn hiển thị đúng) */
+    function newsCatNorm(cat) {
+      if (cat === 'Bản tin chung') return 'Xây dựng';
+      if (cat === 'Tin vui đỗ đạt') return 'Giáo dục';
+      return cat;
+    }
     function getCategoryIcon(cat) {
+      cat = newsCatNorm(cat);
       if (cat === 'Họp họ') return '🏛️';
       if (cat === 'Mừng thọ') return '🍑';
-      if (cat === 'Tin vui đỗ đạt') return '🎓';
+      if (cat === 'Giáo dục') return '🎓';
       if (cat === 'Hiếu hỉ') return '🏮';
-      if (cat === 'Bản tin chung') return '📰';
+      if (cat === 'Xây dựng') return '🏗️';
       return '📜';
     }
 
@@ -9258,7 +9265,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             ${!detailImgs.length ? `
               <div class="bg-gradient-to-r from-[#FDF3DC] via-[#FFF9EC] to-[#FDF3DC] px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-amber-200/80 flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#8B1E1E] text-amber-100 border border-[#C59B27] shadow-xs">
-                  ${getCategoryIcon(item.category)} ${item.category}
+                  ${getCategoryIcon(item.category)} ${newsCatNorm(item.category)}
                 </span>
                 <span class="text-xs font-medium text-amber-900/75">Bản tin Dòng họ Ngô Đình</span>
               </div>
@@ -9279,7 +9286,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 </div>
 
                 <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-[#8B1E1E]/95 text-amber-100 border border-[#C59B27] shadow pointer-events-none">
-                  ${getCategoryIcon(item.category)} ${item.category}
+                  ${getCategoryIcon(item.category)} ${newsCatNorm(item.category)}
                 </span>
 
                 ${detailImgs.length > 1 ? `
@@ -9428,7 +9435,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1.5 mb-1">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSelected ? 'bg-[#8B1E1E] text-amber-100' : 'bg-amber-100 text-[#8B1E1E]'}">
-                  ${item.category}
+                  ${newsCatNorm(item.category)}
                 </span>
                 <span class="text-[11px] text-stone-500 shrink-0">📅 ${item.date}</span>
               </div>
@@ -9565,14 +9572,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (modalTitle) modalTitle.textContent = '✏️ Chỉnh Sửa Bản Tin / Sự Kiện';
         if (submitBtn) submitBtn.textContent = 'Lưu thay đổi';
         if (catEl) {
-          const hasOption = Array.from(catEl.options).some(opt => opt.value === target.category);
-          if (!hasOption && target.category) {
+          const tCat = newsCatNorm(target.category);
+          const hasOption = Array.from(catEl.options).some(opt => opt.value === tCat);
+          if (!hasOption && tCat) {
             const opt = document.createElement('option');
-            opt.value = target.category;
-            opt.textContent = target.category;
+            opt.value = tCat;
+            opt.textContent = tCat;
             catEl.appendChild(opt);
           }
-          catEl.value = target.category || 'Bản tin chung';
+          catEl.value = tCat || 'Xây dựng';
         }
         if (titleEl) titleEl.value = target.title || '';
         if (contentEl) contentEl.value = target.content || '';
@@ -9582,7 +9590,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (hiddenId) hiddenId.value = '';
         if (modalTitle) modalTitle.textContent = 'Đăng Tin Tức / Sự Kiện Mới';
         if (submitBtn) submitBtn.textContent = 'Đăng bài';
-        if (catEl) catEl.value = 'Bản tin chung';
+        if (catEl) catEl.value = 'Xây dựng';
         if (titleEl) titleEl.value = '';
         if (contentEl) contentEl.value = '';
       }
@@ -11801,12 +11809,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <input type="text" class="sp-bplace w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.birthPlace || '')}">
             </div>
             <div>
-              <label class="font-semibold text-stone-700 block mb-0.5">Ngày sinh</label>
-              <input type="date" class="sp-bdate w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.birthDate || '')}">
+              <label class="font-semibold text-stone-700 block mb-0.5">Ngày tháng năm sinh</label>
+              <input type="text" inputmode="numeric" maxlength="10" class="flex-date sp-bdate w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(flexDateToInput(w.birthDate || ''))}" placeholder="VD: 25/12/1950 hoặc chỉ nhập 1950">
             </div>
             <div>
-              <label class="font-semibold text-stone-700 block mb-0.5">Ngày cưới</label>
-              <input type="date" class="sp-wdate w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(w.weddingDate || '')}">
+              <label class="font-semibold text-stone-700 block mb-0.5">Ngày tháng năm cưới</label>
+              <input type="text" inputmode="numeric" maxlength="10" class="flex-date sp-wdate w-full border border-amber-300 rounded-lg px-2.5 py-1.5 bg-white" value="${escapeHtmlAttr(flexDateToInput(w.weddingDate || ''))}" placeholder="VD: 20/11/1975 hoặc chỉ nhập 1975">
             </div>
             <div class="sm:col-span-2">
               <label class="font-semibold text-stone-700 block mb-0.5">Quê quán</label>
@@ -11829,6 +11837,60 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       `).join('');
     }
 
+    /* Mọi ô ngày tháng: nhập đủ dd/mm/yyyy hoặc chỉ năm (yyyy). Lưu "YYYY-MM-DD" hoặc "YYYY". */
+    function flexDateToInput(v) {
+      v = String(v || '').trim();
+      let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}`;
+      return v;
+    }
+    function flexDateFromInput(v) {
+      v = String(v || '').trim();
+      if (!v) return '';
+      let m = v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/) || v.match(/^(\d{2})(\d{2})(\d{4})$/);
+      if (m) {
+        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        const dt = new Date(y, mo - 1, d);
+        if (mo >= 1 && mo <= 12 && d >= 1 && dt.getMonth() === mo - 1 && dt.getDate() === d) {
+          return `${m[3]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+        return v;
+      }
+      m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return v;
+      return v;
+    }
+
+    function flexDateValid(v) {
+      v = String(v || '').trim();
+      if (!v) return true;
+      const m = v.match(/^(\d{4})(?:-(\d{2})-(\d{2}))?$/);
+      if (!m) return false;
+      const y = Number(m[1]);
+      return y >= 1000 && y <= 2200;
+    }
+    document.addEventListener('input', e => {
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains('flex-date')) return;
+      const raw = t.value;
+      if (/^\d+$/.test(raw) && raw.length > 4) {
+        const d = raw.slice(0, 8);
+        let out = d.slice(0, 2);
+        if (d.length > 2) out += '/' + d.slice(2, 4);
+        if (d.length > 4) out += '/' + d.slice(4);
+        t.value = out;
+      }
+    });
+    document.addEventListener('focusout', e => {
+      const t = e.target;
+      if (!t || !t.classList || !t.classList.contains('flex-date')) return;
+      const v = flexDateFromInput(t.value);
+      const ok = flexDateValid(v);
+      t.style.borderColor = ok ? '' : '#dc2626';
+      t.title = ok ? '' : 'Ngày chưa hợp lệ — nhập dd/mm/yyyy hoặc chỉ nhập năm (VD: 1950)';
+      if (ok && v) t.value = flexDateToInput(v);
+    });
+
     function collectSpouseRowsFromModal() {
       const cards = document.querySelectorAll('#mSpousesList .spouse-row-card');
       const result = [];
@@ -11844,8 +11906,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const restingPlace = (card.querySelector('.sp-resting')?.value || '').trim();
         const avatar = (card.querySelector('.sp-avatar-data')?.value || '').trim();
         const birthPlace = (card.querySelector('.sp-bplace')?.value || '').trim();
-        const birthDate = (card.querySelector('.sp-bdate')?.value || '').trim();
-        const weddingDate = (card.querySelector('.sp-wdate')?.value || '').trim();
+        const birthDate = flexDateFromInput((card.querySelector('.sp-bdate')?.value || '').trim());
+        const weddingDate = flexDateFromInput((card.querySelector('.sp-wdate')?.value || '').trim());
         const livingStatus = (card.querySelector('.sp-status')?.value || 'together');
         if (name || origin || phone || cccd || death || deathYear || restingPlace || avatar) {
           result.push({ name: name || `Vợ thứ ${idx + 1}`, role, origin, phone, cccd, death, deathYear, restingPlace, avatar, birthPlace, birthDate, weddingDate, livingStatus });
@@ -12153,6 +12215,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const sonInLawAddress = isFemale ? document.getElementById('mSonInLawAddress').value.trim() : '';
       const sonInLawPhone = isFemale ? document.getElementById('mSonInLawPhone').value.trim() : '';
       const collectedWives = !isFemale ? collectSpouseRowsFromModal() : [];
+      /* Ngày sinh / ngày cưới của vợ phải hợp lệ; vợ MỚI thêm mà ngày cưới khai thiếu (trống hoặc chỉ năm) → lấy chính ngày khai hôm nay */
+      const prevWifeNames = new Set((editId ? getMemberWives(state.members.find(x => String(x.id) === String(editId)) || {}) : []).map(w => String(w.name || '').trim().toLowerCase()));
+      for (const w of collectedWives) {
+        if (!flexDateValid(w.birthDate) || !flexDateValid(w.weddingDate)) return alert(`Ngày sinh hoặc ngày cưới của "${w.name}" chưa hợp lệ — nhập dd/mm/yyyy hoặc chỉ nhập năm.`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(w.weddingDate || '') && !prevWifeNames.has(String(w.name || '').trim().toLowerCase())) {
+          w.weddingDate = ctWeddingDateOrToday('');
+        }
+      }
       const spouse = isFemale
         ? sonInLaw
         : (collectedWives.length ? collectedWives.map(w => w.name).join(' • ') : toTitleCaseName(document.getElementById('mSpouse').value));
@@ -18249,7 +18319,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         document.getElementById('galleryPhotoModalTitle').textContent = '✏️ Chỉnh Sửa Thông Tin Hình Ảnh';
         document.getElementById('gpEditPhotoId').value = item.id;
         albSelect.value = item.albumId || (state.galleryAlbums[0] && state.galleryAlbums[0].id) || '';
-        document.getElementById('gpPhotoDate').value = item.date || '';
+        document.getElementById('gpPhotoDate').value = flexDateToInput(item.date || '');
         document.getElementById('gpPhotoTitle').value = item.title || '';
         document.getElementById('gpPhotoDesc').value = item.desc || '';
         document.getElementById('gpPhotoDriveUrl').value = item.url || '';
@@ -18267,7 +18337,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (selectedGalleryAlbumId !== 'all') {
           albSelect.value = selectedGalleryAlbumId;
         }
-        document.getElementById('gpPhotoDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('gpPhotoDate').value = flexDateToInput(new Date().toISOString().slice(0, 10));
         document.getElementById('gpPhotoTitle').value = '';
         document.getElementById('gpPhotoDesc').value = '';
         document.getElementById('gpPhotoDriveUrl').value = '';
@@ -18471,7 +18541,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const albumId = document.getElementById('gpPhotoAlbumSelect').value;
       const title = document.getElementById('gpPhotoTitle').value.trim();
       const desc = document.getElementById('gpPhotoDesc').value.trim();
-      const date = document.getElementById('gpPhotoDate').value.trim();
+      const date = flexDateFromInput(document.getElementById('gpPhotoDate').value.trim());
+      if (!flexDateValid(date)) return alert('Ngày chụp chưa hợp lệ — hãy nhập dd/mm/yyyy hoặc chỉ nhập năm (VD: 2015).');
       let url = document.getElementById('gpPhotoDriveUrl').value.trim();
       let thumbnail = document.getElementById('gpPhotoThumbUrl').value.trim();
       const files = pendingGalleryFiles.slice();
@@ -21850,7 +21921,21 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     const CT_CAN = ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'];
     const CT_CHI = ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'];
     const ctCanChiYear = y => `${CT_CAN[y % 10]} ${CT_CHI[y % 12]}`;
+    /* Ngày cưới khai thiếu (để trống hoặc chỉ có năm) → lấy chính ngày khai báo hôm nay */
+    function ctWeddingDateOrToday(raw) {
+      const v = flexDateFromInput(raw);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+      if (v && !flexDateValid(v)) return v;   // nhập sai → để bước kiểm tra báo lỗi
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    }
     function ctSolarToLunarInfo(isoStr) {
+      isoStr = flexDateFromInput(isoStr);
+      const ym = String(isoStr || '').match(/^(\d{4})$/);
+      if (ym && flexDateValid(isoStr)) {   // chỉ biết năm mất: không quy đổi được Âm lịch
+        const y0 = Number(ym[1]), cc = ctCanChiYear(y0);
+        return { yearOnly: true, solarDate: '', solarFmt: ym[1], deathYear: ym[1], lunarYear: '', lunarDayMonth: '', lunarFull: '', canChi: cc, displayText: `Năm ${ym[1]} (${cc}) — chỉ có năm mất nên chưa quy đổi ngày Âm lịch` };
+      }
       const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!m || typeof solarToLunar !== 'function') return null;
       const yy = Number(m[1]), mm = Number(m[2]), dd = Number(m[3]);
@@ -21878,7 +21963,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (!lb) return;
       const info = ctSolarToLunarInfo(ctVal('ctD_solar'));
       if (!info) {
-        lb.textContent = '📅 Chọn ngày Dương lịch để tự động quy đổi sang Âm lịch';
+        lb.textContent = '📅 Nhập đủ ngày DL để tự quy đổi Âm lịch, hoặc chỉ nhập năm mất';
         return;
       }
       lb.textContent = `🌙 ${info.displayText}`;
@@ -22248,15 +22333,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const curYear = new Date().getFullYear();
       if (ctType === 'birth') {
         const mother = ctVal('ctB_mother'), liveWives = ctWivesOf(member).filter(w => !String(w.death || '').trim());
-        data = { parentId: member.id, name: ctVal('ctB_name'), gender: ctVal('ctB_gender'), birthDate: ctVal('ctB_date'), birthOrder: ctVal('ctB_order'), motherName: mother, address: ctVal('ctB_addr'), avatar: ctVal('ctAv_birth') };
-        if (!data.name || !data.birthDate) return alert('Vui lòng nhập họ tên và ngày sinh của cháu!');
+        data = { parentId: member.id, name: ctVal('ctB_name'), gender: ctVal('ctB_gender'), birthDate: flexDateFromInput(ctVal('ctB_date')), birthOrder: ctVal('ctB_order'), motherName: mother, address: ctVal('ctB_addr'), avatar: ctVal('ctAv_birth') };
+        if (!data.name || !data.birthDate) return alert('Vui lòng nhập họ tên và ngày sinh (hoặc chỉ năm sinh) của cháu!');
+        if (!flexDateValid(data.birthDate)) return alert('Ngày sinh chưa hợp lệ — nhập dd/mm/yyyy hoặc chỉ nhập năm (VD: 2020).');
         if (liveWives.length && !mother) return alert('Vui lòng chọn mẹ của cháu trong danh sách vợ của người cha!');
         reporter.name = reporter.name || `Cha/mẹ của cháu (${member.name})`; reporter.relation = 'Cha hoặc mẹ của cháu';
       } else if (ctType === 'wedding') {
         const fem = member.gender === 'Nữ', n = fem ? ctHusbandsOf(member).length : ctWivesOf(member).length;
-        data = { memberId: member.id, spouseName: ctVal('ctW_name'), spouseAddress: ctVal('ctW_addr'), spouseBirthPlace: ctVal('ctW_bplace'), spouseBirthDate: ctVal('ctW_bdate'), spousePhone: ctVal('ctW_phone'), weddingDate: ctVal('ctW_date'), spouseAvatar: ctVal('ctAv_wedding'),
+        data = { memberId: member.id, spouseName: ctVal('ctW_name'), spouseAddress: ctVal('ctW_addr'), spouseBirthPlace: ctVal('ctW_bplace'), spouseBirthDate: flexDateFromInput(ctVal('ctW_bdate')), spousePhone: ctVal('ctW_phone'), weddingDate: ctWeddingDateOrToday(ctVal('ctW_date')), spouseAvatar: ctVal('ctAv_wedding'),
           spouseRole: fem ? (n ? `Chồng thứ ${n + 1}` : 'Chồng') : `Vợ thứ ${n + 1}` };
         if (!data.spouseName) return alert(fem ? 'Vui lòng nhập họ tên chàng rể!' : 'Vui lòng nhập họ tên vợ!');
+        if (!flexDateValid(data.spouseBirthDate) || !flexDateValid(data.weddingDate)) return alert('Ngày sinh hoặc ngày cưới chưa hợp lệ — nhập dd/mm/yyyy hoặc chỉ nhập năm.');
         if (!data.spouseAvatar) return alert(fem ? 'Vui lòng thêm ảnh chàng rể (bắt buộc) trước khi gửi tin báo hỷ!' : 'Vui lòng thêm ảnh vợ / dâu (bắt buộc) trước khi gửi tin báo hỷ!');
         reporter.name = reporter.name || `Gia đình ${member.name}`; reporter.relation = 'Người khai tin';
       } else if (ctType === 'merit') {
@@ -22349,7 +22436,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (!rel) return alert('Vui lòng chọn người báo tin trong danh sách người thân (cha, mẹ, anh chị em, con) của người đã mất!');
         const solarRaw = ctVal('ctD_solar');
         const info = ctSolarToLunarInfo(solarRaw);
-        if (!info) return alert('Vui lòng chọn Ngày tháng năm mất (Dương lịch)!');
+        if (!info) return alert('Vui lòng nhập ngày tháng năm mất (dd/mm/yyyy) hoặc chỉ nhập năm mất!');
         data = {
           memberId: member.id,
           deathDateSolar: info.solarDate,
@@ -22724,9 +22811,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           m = hus && (hus.wives || []).find(x => ctNorm(x.name) === ctNorm(d.wifeName));
         } else m = find(d.memberId);
         if (!m) return alert('Không tìm thấy người này trong phả đồ (có thể đã bị xóa).');
-        const lunar = /ÂL/i.test(d.lunarDate) ? d.lunarDate : d.lunarDate + ' ÂL';
+        const lunar = !d.lunarDate ? '' : (/ÂL/i.test(d.lunarDate) ? d.lunarDate : d.lunarDate + ' ÂL');
         const solarDisp = d.deathDateSolarFmt || ctFmtDate(d.deathDateSolar);
-        summary = `Ghi nhận "${m.name}" đã mất${solarDisp ? ' ngày ' + solarDisp + ' DL' : ' năm ' + d.deathYear} (tức ${d.lunarDateFull || lunar}), ngày giỗ ${lunar}.` + (isMemberDeceased(m) ? '\n⚠️ Người này đã có thông tin mất trong phả đồ, sẽ bị ghi đè.' : '');
+        summary = (d.lunarDate ? `Ghi nhận "${m.name}" đã mất${solarDisp ? ' ngày ' + solarDisp + ' DL' : ' năm ' + d.deathYear} (tức ${d.lunarDateFull || lunar}), ngày giỗ ${lunar}.` : `Ghi nhận "${m.name}" đã mất năm ${d.deathYear} (chưa rõ ngày, chưa có ngày giỗ).`) + (isMemberDeceased(m) ? '\n⚠️ Người này đã có thông tin mất trong phả đồ, sẽ bị ghi đè.' : '');
         apply = () => {
           m.deathYear = String(d.deathYear);
           m.death = lunar;
