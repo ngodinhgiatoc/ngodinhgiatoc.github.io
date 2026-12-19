@@ -1983,6 +1983,39 @@ document.addEventListener('DOMContentLoaded', function () {
 </style>
 
   <style id="mobile-fixes-4">
+  /* ===== Thanh nút lọc ở mục Khen thưởng / Thăm hỏi: cao bằng nhau, dãn đều, thẳng hàng ===== */
+  .stats-toolbar { align-items: stretch !important; }
+  .stats-toolbar > select, .stats-toolbar > button { box-sizing: border-box; min-height: 42px; line-height: 1.2; margin: 0; }
+  .stats-toolbar > button { display: flex; align-items: center; justify-content: center; text-align: center; }
+  .stats-toolbar > select { text-align-last: center; }
+  @media (max-width: 639px) {
+    .stats-toolbar { width: 100%; gap: 8px !important; }
+    .stats-toolbar > select, .stats-toolbar > button { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 13px !important; padding: 6px 10px !important; white-space: normal; }
+    .stats-toolbar > select { text-overflow: ellipsis; white-space: nowrap; }
+  }
+  /* ===== Thống kê chúc thọ: 2 cột trên điện thoại; Cụ ông | Cụ bà chia 2 bên ===== */
+  #eldersSummaryGrid > div { min-width: 0; }
+  #eldersSummaryGrid .elder-split { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
+  @media (max-width: 1023px) { #eldersSummaryGrid > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (max-width: 639px) {
+    #eldersSummaryGrid > div { padding: 0.6rem !important; }
+    #eldersSummaryGrid .font-serif-vn.text-base { font-size: 0.95rem !important; line-height: 1.25; }
+    #eldersSummaryGrid .font-serif-vn.text-2xl { font-size: 1.55rem !important; line-height: 1.2; }
+    #eldersSummaryGrid span.rounded-full { font-size: 10px !important; padding: 2px 7px !important; }
+    #eldersSummaryGrid .elder-split { font-size: 11.5px !important; }
+    #eldersSummaryGrid button { font-size: 11px !important; padding: 6px 4px !important; }
+  }
+  /* ===== Bộ lọc sổ quỹ trên điện thoại: 2 hàng x 2 cột ===== */
+  #tab-fund .fund-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  #tab-fund .fund-filter-bar > div { min-width: 0; }
+  @media (max-width: 639px) {
+    #tab-fund .fund-filter-bar { padding: 10px !important; gap: 8px 8px !important; }
+    #tab-fund .fund-filter-bar label { font-size: 11.5px !important; line-height: 1.25; margin-bottom: 3px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tab-fund .fund-filter-bar select,
+    #tab-fund .fund-filter-bar input { width: 100%; min-width: 0; min-height: 38px; font-size: 13px !important; padding: 6px 24px 6px 9px !important; text-overflow: ellipsis; }
+    #tab-fund .fund-filter-bar input { padding-right: 9px !important; }
+  }
+  @media (min-width: 1024px) { #tab-fund .fund-filter-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   /* ===== BẢNG CHI: màu riêng, dạng thẻ — thấy ngay chi cho việc gì ===== */
   .fund-chi-card { border: 2px solid #C2410C; box-shadow: 0 8px 22px -6px rgba(154, 52, 18, 0.32); background: #FFFAF5; }
   .fund-chi-card .fund-subtable-head { background: linear-gradient(135deg, #7C2D12 0%, #C2410C 55%, #9A3412 100%) !important; border-bottom: 3px solid #FBBF24; }
@@ -4933,7 +4966,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             📥 Xuất cả 5 file Excel cao niên
           </button>
         </div>
-        <div id="eldersSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div id="eldersSummaryGrid" class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3"></div>
       </div>
 
       <!-- Khối Thống Kê Khuyến Học & Xuất Excel Từng Cấp Học -->
@@ -4957,7 +4990,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">🏅 Danh Sách Các Cháu Báo Tin Khen Thưởng</h3>
             <p class="text-xs text-stone-500">Tổng hợp đầy đủ thông tin cháu được khen thưởng, phụ huynh, bậc học, thành tích, ảnh chân dung và giấy khen <span id="meritStatsCountBadge" class="inline-block ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-[#8B1E1E] font-bold border border-amber-300">0 cháu</span></p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="stats-toolbar flex flex-wrap items-center gap-2 no-print">
             <select id="meritYearFilter" onchange="renderMeritStatsTable(false)" class="px-3 py-2 text-xs md:text-sm border border-amber-300 rounded-xl bg-white font-semibold text-stone-800 focus:outline-none focus:border-[#8B1E1E]">
               <option value="all">📅 Tất cả các năm</option>
             </select>
@@ -5009,7 +5042,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">💐 Danh Sách Thăm Hỏi</h3>
             <p class="text-xs text-stone-500">Những người trong họ được báo tin cần thăm hỏi theo từng năm <span id="visitStatsCountBadge" class="inline-block ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-[#8B1E1E] font-bold border border-amber-300">0 người</span></p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="stats-toolbar flex flex-wrap items-center gap-2 no-print">
             <select id="visitYearFilter" onchange="renderVisitStatsTable(false)" class="px-3 py-2 text-xs md:text-sm border border-amber-300 rounded-xl bg-white font-semibold text-stone-800 focus:outline-none focus:border-[#8B1E1E]"></select>
             <button type="button" onclick="renderVisitStatsTable(true)" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-[#8B1E1E] text-xs font-bold border border-amber-300 transition cursor-pointer">🔄 Tải lại</button>
             <button type="button" onclick="exportVisitStatsExcel()" class="visit-export-only stats-export-locked px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold shadow transition cursor-pointer">📊 Xuất Excel Thăm Hỏi (.xlsx)</button>
@@ -5393,7 +5426,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         </div>
 
         <!-- Thanh bộ lọc sổ quỹ -->
-        <div class="fund-filter-bar p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+        <div class="fund-filter-bar p-3.5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
           <div>
             <label for="filterFundCategory" class="block font-semibold text-stone-700 mb-1">Lọc theo Loại Quỹ</label>
             <select id="filterFundCategory" onchange="renderFund()" class="w-full px-2.5 py-1.5 font-medium text-stone-800">
@@ -5415,8 +5448,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             </select>
           </div>
           <div>
-            <label for="filterFundSearch" class="block font-semibold text-stone-700 mb-1">Tìm kiếm nội dung / họ tên</label>
-            <input id="filterFundSearch" type="text" oninput="renderFund()" placeholder="Nhập tên hoặc nội dung..." class="w-full px-2.5 py-1.5 text-stone-800">
+            <label for="filterFundSearch" class="block font-semibold text-stone-700 mb-1"><span class="hidden sm:inline">Tìm kiếm nội dung / họ tên</span><span class="sm:hidden">Tìm nội dung / họ tên</span></label>
+            <input id="filterFundSearch" type="text" oninput="renderFund()" placeholder="Tên hoặc nội dung..." class="w-full px-2.5 py-1.5 text-stone-800">
           </div>
         </div>
 
@@ -12703,10 +12736,27 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           });
           const topLocs = Object.entries(locMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
+          // Nhãn địa chỉ dài: chia đều thành 2 dòng (ưu tiên ngắt sau dấu phẩy gần giữa câu) để không bị cắt chữ
+          const wrapLocLabel = (s) => {
+            s = String(s || '').replace(/\s+/g, ' ').trim();
+            if (s.length <= 18) return [s];
+            const mid = s.length / 2;
+            let best = -1, bestD = 1e9;
+            for (let i = 1; i < s.length - 1; i++) {
+              const ch = s[i];
+              if (ch !== ',' && ch !== ' ') continue;
+              const cut = ch === ',' ? i + 1 : i;                      // ngắt SAU dấu phẩy, hoặc tại khoảng trắng
+              const d = Math.abs(cut - mid) + (ch === ',' ? 0 : 3);    // ưu tiên dấu phẩy
+              if (d < bestD) { bestD = d; best = cut; }
+            }
+            if (best < 0) return [s];
+            return [s.slice(0, best).trim(), s.slice(best).trim()];
+          };
+
           statsCharts.locationHorizontal = new Chart(ctx6, {
             type: 'bar',
             data: {
-              labels: topLocs.map(x => x[0]),
+              labels: topLocs.map(x => wrapLocLabel(x[0])),
               datasets: [{
                 label: 'Số thành viên',
                 data: topLocs.map(x => x[1]),
@@ -12718,8 +12768,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               indexAxis: 'y',
               responsive: true,
               maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { title: (items) => items.length ? String(topLocs[items[0].dataIndex][0]) : '' } }   // tooltip hiện địa chỉ đầy đủ
+              },
+              scales: {
+                x: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6, maxRotation: 0, autoSkip: true } },
+                y: { ticks: { autoSkip: false, font: { size: 11 }, padding: 4, color: '#44403c' } }
+              }
             }
           });
         }
@@ -12831,7 +12887,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 </div>
                 <div class="font-serif-vn font-bold text-stone-900 text-base mt-1.5">${g.title}</div>
                 <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length} <span class="text-xs font-normal text-stone-500">cụ</span></div>
-                <div class="text-xs text-stone-600 mt-0.5">Cụ ông: <strong>${ongCount}</strong> • Cụ bà: <strong>${baCount}</strong></div>
+                <div class="elder-split text-xs text-stone-600 mt-0.5"><span>Cụ ông: <strong>${ongCount}</strong></span><span>Cụ bà: <strong>${baCount}</strong></span></div>
               </div>
               ${canExportStatsExcel() ? `<button type="button" onclick="exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-xs font-semibold transition cursor-pointer">
                 📊 Xuất Excel riêng
