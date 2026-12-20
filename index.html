@@ -9032,7 +9032,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         }
       }
       // Sổ quỹ: ghi THEO TỪNG KHOẢN (không bao giờ ghi cả nút funds)
-      if (ndSectionSafe('funds')) {
+      if (ndSectionSafe('funds') && isAdminUser()) {
         const fr = await fundsPushDiff();
         if (!fr.ok) {
           updateFirebaseStatusUI(false, 'Chưa lưu được sổ quỹ');
@@ -18056,7 +18056,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     function openFundModal(editId = null) {
-      if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền ghi hoặc sửa sổ quỹ!');
+      if (!canEditFund()) return alert('Chỉ tài khoản Admin Trưởng họ mới có quyền ghi hoặc sửa sổ quỹ! (Thủ quỹ và Kế toán chỉ được xem và xuất Excel)');
       if (!FUND_CATEGORIES.length) return alert('Vui lòng tạo các quỹ của họ trước (nút "Loại quỹ")!');
       const modalTitle = document.getElementById('fundModalTitle');
       const editInput = document.getElementById('fEditId');
@@ -18091,7 +18091,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     function saveFund() {
-      if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền ghi hoặc sửa sổ quỹ!');
+      if (!canEditFund()) return alert('Chỉ tài khoản Admin Trưởng họ mới có quyền ghi hoặc sửa sổ quỹ! (Thủ quỹ và Kế toán chỉ được xem và xuất Excel)');
       if (!fundsSafeToWrite()) return alert('Dữ liệu quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể ghi (tránh mất dữ liệu). Vui lòng kiểm tra mạng, tải lại trang rồi thử lại.');
       const editId = document.getElementById('fEditId').value;
       const category = document.getElementById('fCategory').value;
@@ -18137,7 +18137,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     async function deleteFund(id) {
-      if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền xóa phiếu quỹ!');
+      if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng họ mới có quyền xóa phiếu quỹ! (Thủ quỹ và Kế toán chỉ được xem và xuất Excel)');
       if (!fundsSafeToWrite()) return alert('Dữ liệu quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể xóa. Vui lòng tải lại trang rồi thử lại.');
       if (!(await appConfirm('Bạn có chắc chắn muốn xóa phiếu thu/chi này khỏi sổ quỹ dòng họ?', { okText: 'Xóa', danger: true }))) return;
       (window.__fundDeletedIds || (window.__fundDeletedIds = new Set())).add(String(id));   // xoá có chủ ý → lần gộp tới không 'hồi sinh'
