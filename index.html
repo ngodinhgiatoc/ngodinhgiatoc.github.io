@@ -8746,7 +8746,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               });
               const mergedFunds = Array.from(fundMap.values());
               if (mergedFunds.length > 0 || portalFundRes.data !== null || rootFundRes.data !== null) {
-                state.funds = mergedFunds;
+                state.funds = mergedFunds; window.__fundLoadedCount = mergedFunds.length;
               } else {
                 state.funds = [];
               }
@@ -8856,6 +8856,38 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       await loadDatabaseSection(primarySection, force);
     }
 
+    /* CHỐT CHẶN QUỸ: chỉ cho phép ghi nhánh quỹ lên DB khi dữ liệu quỹ ĐÃ nạp thành công từ DB.
+       Tránh ghi đè sổ quỹ bằng danh sách rỗng/thiếu (state.funds luôn khởi tạo [] khi mở trang, và bị đặt [] khi lỗi mạng). */
+    function fundsSafeToWrite() {
+      return fundDbOnline === true && dbLazyLoaded.funds === true && Array.isArray(state.funds)
+        && !(state.funds.length === 0 && (window.__fundLoadedCount || 0) > 0);
+    }
+    /* CHỐT CHẶN TỔNG QUÁT: mỗi nhánh dữ liệu chỉ được ghi lên DB khi đã nạp thành công từ DB trong phiên này.
+       Nhánh chưa nạp (còn rỗng/dữ liệu mẫu/bản cache cũ) sẽ bị LOẠI khỏi lệnh ghi, không bao giờ ghi đè DB. */
+    const ND_SECTION_KEYS = {
+      news: ['news'],
+      members: ['members'],
+      archives: ['archives', 'history'],
+      gallery: ['gallery', 'galleryAlbums', 'galleryLinks'],
+      funds: ['funds', 'collectionCampaigns']
+    };
+    const ND_SECTION_LABEL = { news: 'Tin tức', members: 'Phả hệ', archives: 'Tư liệu', gallery: 'Thư viện ảnh', funds: 'Quỹ' };
+    const ND_TAB_SECTION = { news: 'news', tree: 'members', stats: 'members', anniversary: 'members', fund: 'funds', origin: 'archives', gallery: 'gallery' };
+    function ndSectionSafe(sec) {
+      if (sec === 'funds') return fundsSafeToWrite();
+      if (sec === 'members') return dbLazyLoaded.members === true && Array.isArray(state.members) && state.members.length > 0;
+      return dbLazyLoaded[sec] === true;
+    }
+    function ndStripUnsafeSections(body) {
+      const blocked = [];
+      Object.keys(ND_SECTION_KEYS).forEach(sec => {
+        if (ndSectionSafe(sec)) return;
+        ND_SECTION_KEYS[sec].forEach(k => { if (k in body) delete body[k]; });
+        blocked.push(sec);
+      });
+      if (blocked.length) console.warn('Bỏ qua ghi các nhánh chưa nạp từ máy chủ:', blocked.join(', '));
+      return blocked;
+    }
     async function pushToFirebase() {
       if (!fbConfig.dbUrl) return;
       if (!authSession || !authSession.idToken) {
@@ -8865,6 +8897,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       }
       // Trưởng cành không có quyền ghi toàn bộ ngodinh_portal (tin tức, quỹ...) → chỉ ghi riêng nút members
       if (!['truongho', 'thuquy'].includes(authSession.username)) {
+        if (!ndSectionSafe('members')) {
+          updateFirebaseStatusUI(false, 'Phả hệ chưa tải đầy đủ — chưa thể lưu');
+          if (window.DbSaveUI) window.DbSaveUI.error('Chưa lưu: dữ liệu phả hệ chưa được tải đầy đủ từ máy chủ (tránh ghi đè mất dữ liệu). Vui lòng tải lại trang rồi thử lại.');
+          return false;
+        }
         try {
           const membersUrl = () => `${fbConfig.dbUrl.replace(/\/$/, '')}/ngodinh_portal/members.json?auth=${encodeURIComponent(authSession.idToken)}`;
           const send = () => fetch(membersUrl(), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state.members) });
@@ -8878,6 +8915,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           return false;
         }
       }
+      {
+        const tabSec = ND_TAB_SECTION[currentActiveTab];
+        if (tabSec && !ndSectionSafe(tabSec)) {
+          updateFirebaseStatusUI(false, 'Dữ liệu "' + ND_SECTION_LABEL[tabSec] + '" chưa tải đầy đủ — chưa thể lưu');
+          if (window.DbSaveUI) window.DbSaveUI.error('Chưa lưu: dữ liệu "' + ND_SECTION_LABEL[tabSec] + '" chưa được tải đầy đủ từ máy chủ (tránh ghi đè mất dữ liệu). Vui lòng kiểm tra mạng, tải lại trang rồi thử lại.');
+          return false;
+        }
+      }
       try {
         // Không tự động tạo 5 mã QR tĩnh cố định vào database
         const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
@@ -8885,7 +8930,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const sendAll = (strip) => fetch(`${baseUrl}/ngodinh_portal.json?auth=${encodeURIComponent(authSession.idToken)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(strip ? fundStripTs(state) : state)
+          body: JSON.stringify((() => {
+            const b = strip ? fundStripTs(state) : Object.assign({}, state);
+            ndStripUnsafeSections(b);
+            return b;
+          })())
         });
         let res = await sendAll(!!window.__fundNoTs);
         // Phiên đăng nhập (token) hết hạn sau ~1 giờ → Firebase báo "từ chối ghi": làm mới token rồi gửi lại 1 lần
@@ -15201,6 +15250,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     async function pushCollectionCampaignsToFirebase(campaigns) {
       if (!fbConfig || !fbConfig.dbUrl) return { ok: false, reason: 'Chưa cấu hình Firebase URL' };
+      if (!fundsSafeToWrite()) return { ok: false, reason: 'Dữ liệu quỹ chưa tải đầy đủ từ máy chủ (tránh ghi đè mất dữ liệu)' };
       if (!authSession || !authSession.idToken) return { ok: false, reason: 'Chưa đăng nhập phiên xác thực' };
       const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
       const buildUrl = () => `${baseUrl}/ngodinh_portal/collectionCampaigns.json?auth=${encodeURIComponent(authSession.idToken)}`;
@@ -15795,6 +15845,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     async function fundClaimConfirm(code) {
       const rec = fundClaims[code]; if (!rec) return;
       if (!(typeof canEditFund === 'function' && canEditFund())) return alert('Bạn không có quyền xác nhận.');
+      if (!fundsSafeToWrite()) return alert('Sổ quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể ghi khoản thu. Vui lòng mở lại tab Quỹ, chờ tải xong rồi xác nhận lại.');
       const amt = Number(rec.amount || 0);
       if (!(await appConfirm(`Bạn đã THẤY ${amt.toLocaleString('vi-VN')} đ (mã ${code}) trong sao kê MB Bank?\nXác nhận sẽ ghi khoản thu vào Sổ quỹ.`, { okText: 'Đã nhận tiền' }))) return;
       const now = Date.now();
@@ -15899,7 +15950,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           });
           const mergedFunds = Array.from(fundMap.values());
           if (mergedFunds.length > 0 || portalFundRes.data !== null || rootFundRes.data !== null) {
-            state.funds = mergedFunds;
+            state.funds = mergedFunds; window.__fundLoadedCount = mergedFunds.length;
           } else {
             state.funds = [];
           }
@@ -16743,6 +16794,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pushFundCategoriesToFirebase(list) { return withFundStreamsPaused(() => pushFundCategoriesToFirebaseRaw(list)); }
     async function pushFundCategoriesToFirebaseRaw(list) {
       if (!fbConfig || !fbConfig.dbUrl) return { ok: false, reason: 'Chưa cấu hình Firebase URL' };
+      if (fundDbOnline !== true) return { ok: false, reason: 'Dữ liệu quỹ chưa tải đầy đủ từ máy chủ (tránh ghi đè mất dữ liệu)' };
       if (!authSession || !authSession.idToken) return { ok: false, reason: 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại' };
       const baseUrl = fbConfig.dbUrl.replace(/\/$/, '');
       const body = {};
@@ -16977,6 +17029,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     /* Xóa 1 quỹ cùng TOÀN BỘ giao dịch thu/chi và đợt thu thuộc quỹ đó — chỉ Admin, xác nhận 2 lần */
     async function deleteFundCategoryCascade(key) {
       if (!isAdminUser()) return alert('Chỉ tài khoản Admin Trưởng dòng họ mới có quyền xóa quỹ!');
+      if (!fundsSafeToWrite()) return alert('Dữ liệu quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể xóa (tránh ghi đè mất dữ liệu). Vui lòng tải lại trang rồi thử lại.');
       const c = FUND_CATEGORIES.find(x => x.key === key);
       if (!c) return;
       const u = fundCatUsage(key);
@@ -17879,6 +17932,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     function saveFund() {
       if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền ghi hoặc sửa sổ quỹ!');
+      if (!fundsSafeToWrite()) return alert('Dữ liệu quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể ghi (tránh mất dữ liệu). Vui lòng kiểm tra mạng, tải lại trang rồi thử lại.');
       const editId = document.getElementById('fEditId').value;
       const category = document.getElementById('fCategory').value;
       const type = document.getElementById('fType').value;
@@ -17924,8 +17978,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     async function deleteFund(id) {
       if (!canEditFund()) return alert('Chỉ tài khoản Admin (truongho) và Thủ quỹ (thuquy) mới có quyền xóa phiếu quỹ!');
+      if (!fundsSafeToWrite()) return alert('Dữ liệu quỹ chưa được tải đầy đủ từ máy chủ nên chưa thể xóa. Vui lòng tải lại trang rồi thử lại.');
       if (!(await appConfirm('Bạn có chắc chắn muốn xóa phiếu thu/chi này khỏi sổ quỹ dòng họ?', { okText: 'Xóa', danger: true }))) return;
       state.funds = state.funds.filter(x => Number(x.id) !== Number(id));
+      window.__fundLoadedCount = state.funds.length;
       saveState();
       renderFund();
     }
@@ -18557,6 +18613,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         console.warn('Không lưu được bản sao localStorage (dung lượng đầy?):', e);
       }
       lastGallerySyncError = '';
+      if (dbLazyLoaded.gallery !== true) {
+        lastGallerySyncError = 'Dữ liệu thư viện chưa được tải từ máy chủ nên chưa thể lưu (tránh ghi đè mất ảnh). Hãy tải lại trang rồi thử lại.';
+        return false;
+      }
       if (!fbConfig.dbUrl) {
         lastGallerySyncError = 'Chưa cấu hình kết nối Firebase.';
         return false;
@@ -23165,6 +23225,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         };
       }
       if (!(await appConfirm(summary, { title: 'Duyệt & nhập vào phả đồ', okText: 'Duyệt & nhập' }))) return;
+      try { await loadDatabaseSection('members'); } catch (e) { }
+      if (!ndSectionSafe('members')) return alert('Phả hệ chưa được tải đầy đủ từ máy chủ nên chưa thể nhập vào phả đồ (tránh ghi đè mất dữ liệu). Vui lòng mở tab Phả đồ, chờ tải xong rồi duyệt lại.');
       const backup = structuredClone(state.members);
       apply();
       persistPortalCache();
