@@ -1581,6 +1581,38 @@ document.addEventListener('DOMContentLoaded', function () {
     .gen-sum-tbl thead tr:first-child th { font-size:10.5px; letter-spacing:.02em; }
     .gen-sum-tbl .grp-l { border-left:2px solid #C59B27 !important; }
     .gen-sum-tbl tbody td.grp-l, .gen-sum-tbl tfoot td.grp-l { border-left:1px solid #E7D9B0 !important; }
+    /* Tablet / máy tính: bảng giãn đủ chiều ngang khung, chữ to hơn (điện thoại giữ nguyên bản gọn, vuốt ngang) */
+    @media (min-width:640px){
+      .gen-sum-tbl { width:100%; font-size:14px; line-height:1.35; }
+      .gen-sum-tbl th, .gen-sum-tbl td { padding:8px 10px; }
+      .gen-sum-tbl thead tr:first-child th { font-size:12.5px; }
+    }
+    @media (min-width:1024px){
+      .gen-sum-tbl { font-size:15px; }
+      .gen-sum-tbl th, .gen-sum-tbl td { padding:9px 14px; }
+    }
+    /* Cửa sổ xem danh sách từng mốc (chỉ xem, không sao chép) */
+    .stat-card-click { cursor:pointer; transition:transform .15s, box-shadow .15s; }
+    .stat-card-click:hover { box-shadow:0 4px 14px rgba(139,30,30,.18); }
+    .stat-card-click:active { transform:scale(.985); }
+    .stat-view-btn { background:#FFF7E0; color:#8B1E1E; border:1px solid #C59B27; font-weight:700; border-radius:.5rem; }
+    .stat-view-btn:hover { background:#FDE68A; }
+    #statsListModal { position:fixed; inset:0; z-index:99999; background:rgba(28,25,23,.55); display:flex; align-items:center; justify-content:center; padding:14px; }
+    #statsListModal .box { background:#FFFDF9; border-radius:1rem; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; border:2px solid #C59B27; }
+    #statsListModal .nocopy, #statsListModal .nocopy * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    #statsListModal .sl-row { display:grid; grid-template-columns:2rem 1fr auto; gap:8px; align-items:center; padding:8px 10px; border-bottom:1px solid #F3E3B0; font-size:13.5px; }
+    #statsListModal .sl-row:nth-child(even) { background:#FFFBF0; }
+    #statsListModal .sl-idx { color:#a8a29e; font-size:12px; text-align:center; }
+    #statsListModal .sl-sub { font-size:11.5px; color:#57534e; margin-top:1px; }
+    #statsListModal .sl-age { text-align:right; font-weight:700; color:#8B1E1E; white-space:nowrap; }
+    #statsListModal .sl-age small { display:block; font-weight:400; color:#78716c; font-size:11px; }
+    @media print { #statsListModal { display:none !important; } }
+    #statsListModal .sl-tabs { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-bottom:1px solid #F3E3B0; }
+    #statsListModal .sl-tab { padding:4px 10px; border-radius:999px; border:1px solid #FCD34D; background:#fff; color:#44403c; font-size:12px; font-weight:600; cursor:pointer; }
+    #statsListModal .sl-tab.on { background:#8B1E1E; color:#FEF3C7; border-color:#8B1E1E; }
+    .gen-sum-tbl td.gen-cell[onclick], .gen-sum-tbl td.gen-lbl[onclick] { cursor:pointer; }
+    .gen-sum-tbl td.gen-cell[onclick]:hover, .gen-sum-tbl td.gen-lbl[onclick]:hover { background:#FFF1C9; text-decoration:underline; }
+    .tri-card.stat-card-click, .tri-sum.stat-card-click, .tri-pill.stat-card-click { cursor:pointer; }
     .tri-single { gap:6px 18px; }
     .tri-single .tri-pill { display:inline-flex; align-items:baseline; gap:6px; font-size:12px; color:#57534e; }
     .tri-single .tri-pill b.n { font-family:'Playfair Display',serif; font-size:1.35rem; font-weight:800; line-height:1; }
@@ -4967,7 +4999,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
           <div>
             <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">📑 Bảng Tổng Hợp Số Liệu Chi Tiết Theo Từng Đời</h3>
-            <p class="text-xs text-stone-500">Thống kê Nam, Nữ, Dâu, còn sống, đã khuất, chưa vợ / chưa chồng qua từng thế hệ</p>
+            <p class="text-xs text-stone-500">Thống kê Nam, Nữ, Dâu, còn sống, đã khuất, chưa vợ / chưa chồng qua từng thế hệ • <strong>Bấm vào từng con số để xem danh sách</strong></p>
           </div>
         </div>
         <div class="overflow-x-auto">
@@ -12854,9 +12886,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const canSee = (typeof canEditTree === 'function') && canEditTree();
       const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
       const avg = x => x.ageN ? (x.ageSum / x.ageN).toFixed(1) + ' tuổi' : '—';
-      const warn = (key, n) => n ? `<div class="tri-warn"><span>⚠ ${n} người chưa có năm sinh</span>${canSee ? `<button type="button" onclick="openStatsReview('${key}')">Xem</button>` : ''}</div>` : '';
+      const warn = (key, n) => n ? `<div class="tri-warn"><span>⚠ ${n} người chưa có năm sinh</span>${canSee ? `<button type="button" onclick="event.stopPropagation();openStatsReview('${key}')">Xem</button>` : ''}</div>` : '';
       const card = (key, title, icon, color, x, adultWord, extra) => `
-        <div class="tri-card" style="border-left-color:${color}">
+        <div class="tri-card stat-card-click" style="border-left-color:${color}" onclick="openStatsList('cell:all:t_${key}')" role="button" tabindex="0" title="Bấm để xem danh sách">
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold uppercase tracking-wide text-stone-500">${title}</div>
@@ -12869,15 +12901,16 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <div class="tri-row">Cháu (dưới 25): <strong>${x.kid}</strong> • ${adultWord} (từ 25): <strong>${x.adult}</strong></div>
           ${extra || ''}
           ${warn(key, x.unk)}
+          <button type="button" onclick="event.stopPropagation();openStatsList('cell:all:t_${key}')" class="stat-view-btn w-full mt-2 py-1.5 px-2.5 text-xs cursor-pointer">👁 Xem danh sách</button>
         </div>`;
       const dauExtra = (excluded ? `<div class="tri-row" style="color:#78716c">Không tính: ${excluded} (chia tay, chưa hôn thú)</div>` : '')
-        + (review.multi.length ? `<div class="tri-warn"><span>⚠ ${review.multi.length} nam đinh có từ 2 vợ trở lên, cần rà soát</span>${canSee ? `<button type="button" onclick="openStatsReview('dau')">Xem</button>` : ''}</div>` : '');
+        + (review.multi.length ? `<div class="tri-warn"><span>⚠ ${review.multi.length} nam đinh có từ 2 vợ trở lên, cần rà soát</span>${canSee ? `<button type="button" onclick="event.stopPropagation();openStatsReview('dau')">Xem</button>` : ''}</div>` : '');
       const people = g.nam.total + g.nu.total + g.dau.total, alivePeople = g.nam.alive + g.nu.alive + g.dau.alive;
       const sp = statsSplitData(fm).total;
-      const pill = (label, color, x) => `<span class="tri-pill"><span class="font-bold" style="color:${color}">${label}</span><b class="n" style="color:${color}">${x.adult}</b><span>từ 25 tuổi • ${x.kid} dưới 25${x.unk ? ' • ' + x.unk + ' chưa rõ tuổi' : ''}</span></span>`;
+      const pill = (label, color, x, key) => `<span class="tri-pill stat-card-click" onclick="openStatsList('${key}')" role="button" tabindex="0" title="Bấm để xem danh sách"><span class="font-bold" style="color:${color}">${label}</span><b class="n" style="color:${color}">${x.adult}</b><span>từ 25 tuổi • ${x.kid} dưới 25${x.unk ? ' • ' + x.unk + ' chưa rõ tuổi' : ''}</span></span>`;
       return `
-        <div class="tri-sum royal-border bg-[#FFFDF9] rounded-2xl">
-          <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Tổng thành viên</div>
+        <div class="tri-sum stat-card-click royal-border bg-[#FFFDF9] rounded-2xl" onclick="openStatsList('cell:all:t_all')" role="button" tabindex="0" title="Bấm để xem danh sách">
+          <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Tổng thành viên <span class="normal-case font-semibold text-[#8B1E1E]">• 👁 bấm để xem danh sách</span></div>
           <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E]">${people}</div>
           <div class="tri-row">${maxGen} đời • Còn sống: <strong>${alivePeople}</strong> • Nam: <strong>${g.nam.total}</strong> • Nữ: <strong>${g.nu.total}</strong> • Dâu: <strong>${g.dau.total}</strong></div>
         </div>
@@ -12886,8 +12919,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         ${card('nu', 'Nữ (con gái trong họ)', hbIcon('female', 30), '#BE123C', g.nu, 'Bà')}
         <div class="tri-sum tri-single royal-border bg-[#FFFDF9] rounded-2xl">
           <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Chưa lập gia đình (còn sống)</div>
-          ${pill('Nam chưa có vợ', '#1D4ED8', sp.namSingle)}
-          ${pill('Nữ chưa lấy chồng', '#BE123C', sp.nuSingle)}
+          ${pill('Nam chưa có vợ', '#1D4ED8', sp.namSingle, 'single_nam')}
+          ${pill('Nữ chưa lấy chồng', '#BE123C', sp.nuSingle, 'single_nu')}
         </div>`;
     }
 
@@ -12951,6 +12984,168 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (m) { selectedMemberId = m.id; openMemberModal('edit'); }
       });
       document.body.appendChild(el);
+    }
+
+    /* ===== Xem danh sách theo thẻ thống kê (CHỈ XEM — chặn sao chép; xuất Excel vẫn dành cho tài khoản được phép) ===== */
+    /* Danh sách toàn bộ người (Nam • Nữ • Dâu) — cùng quy tắc đếm với thẻ KPI và bảng theo đời */
+    function statsAllPeople(fm) {
+      const cy = new Date().getFullYear(), out = [];
+      const spouseNote = e => {
+        if (e.gender === 'Nữ') {
+          const hs = (Array.isArray(e.husbands) && e.husbands.length) ? e.husbands.map(h => husbandPlainName(h)) : ((e.sonInLaw || e.spouse) ? [husbandPlainName({ name: e.sonInLaw || e.spouse })] : []);
+          const f = hs.filter(Boolean);
+          return f.length ? 'Chồng: ông ' + f.join(' • ') : '';
+        }
+        const ws = getMemberWives(e).map(w => String(w.name || '').trim()).filter(Boolean);
+        return ws.length ? (ws.length > 1 ? 'Các bà vợ: ' : 'Vợ: bà ') + ws.join(' • ') : '';
+      };
+      const cls = age => age === null ? 'unk' : (age < 25 ? 'kid' : 'adult');
+      (fm || []).forEach(m => {
+        const alive = !isMemberDeceased(m);
+        const age = alive ? statsAgeOf(m.birth, cy) : null;
+        const gen = Number(m.gen) || 1;
+        const by = parseYearNum(m.birth), dy = parseYearNum(m.deathYear);
+        if (m.gender === 'Nữ') {
+          out.push({ gender: 'Nữ', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && !statsHasHusband(m)) ? cls(age) : null });
+        } else if (m.gender === 'Nam') {
+          const wives = getMemberWives(m) || [];
+          const noWife = !wives.length && !String(m.spouse || '').trim();
+          out.push({ gender: 'Nam', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && noWife) ? cls(age) : null });
+          wives.forEach(w => {
+            if (!wifeCountsAsDau(w)) return;
+            const wAlive = !statsWifeDead(w);
+            const wbRaw = w.birthDate || w.birthYear || w.birth;
+            const wby = parseYearNum(wbRaw), wdy = parseYearNum(w.deathYear || w.death);
+            out.push({ gender: 'Dâu', alive: wAlive, gen, name: String(w.name || '').trim() || '(chưa ghi tên)', birth: wby ? String(wby) : '', death: wdy || '', age: wAlive ? statsAgeOf(wbRaw, cy) : null, lifeAge: (!wAlive && wby && wdy && wdy >= wby) ? wdy - wby : null, note: 'Vợ ông ' + husbandPlainName(m) + (isMemberDeceased(m) ? ' (đã mất)' : ''), single: null });
+          });
+        }
+      });
+      return out;
+    }
+
+    function statsListRows(key) {
+      const ctx = getFilteredStatsContext();
+      const alive = ctx.filteredMembers.filter(m => !m.deceased);
+      const byId = new Map(state.members.map(m => [String(m.id), m]));
+      const rows = [];
+      let title = '', sub = '', tabs = null, tab = 'all';
+      const spouseNote = e => {
+        if (e.gender === 'Nữ') {
+          const hs = (Array.isArray(e.husbands) && e.husbands.length) ? e.husbands.map(h => husbandPlainName(h)) : ((e.sonInLaw || e.spouse) ? [husbandPlainName({ name: e.sonInLaw || e.spouse })] : []);
+          const f = hs.filter(Boolean);
+          return f.length ? 'Chồng: ông ' + f.join(' • ') : '';
+        }
+        const ws = getMemberWives(e).map(w => String(w.name || '').trim()).filter(Boolean);
+        return ws.length ? (ws.length > 1 ? 'Các bà vợ: ' : 'Vợ: bà ') + ws.join(' • ') : '';
+      };
+      const parentNote = e => {
+        const f = (e.parentId != null) ? byId.get(String(e.parentId)) : null;
+        return f && f.name ? 'Con ông ' + f.name : '';
+      };
+      const mk = (m, note) => ({ name: m.name, gender: m.gender === 'Nữ' ? 'Nữ' : 'Nam', gen: m.gen, birth: m.birth || '', age: m.numericAge, alive: true, note });
+      const elderMap = { elders_60: [60, '🍑 Cao niên ≥ 60 tuổi'], elders_70: [70, '🏵️ Cổ lai hy ≥ 70 tuổi'], elders_80: [80, '👑 Thượng thọ ≥ 80 tuổi'], elders_90: [90, '🏮 Đại thọ ≥ 90 tuổi'], elders_100: [100, '🌟 Bách niên ≥ 100 tuổi'] };
+      const eduMap = { preschool: 'Mầm non (0 – 5 tuổi)', primary: 'Cấp 1 – Tiểu học (6 – 10 tuổi)', secondary: 'Cấp 2 – THCS (11 – 14 tuổi)', highschool: 'Cấp 3 – THPT (15 – 17 tuổi)', post_highschool: 'Tuổi sau THPT (18 – 24 tuổi)' };
+      const colLabel = { t_nam: 'Tất cả Nam', t_nu: 'Tất cả Nữ', t_dau: 'Tất cả Dâu', t_all: 'Tất cả thành viên', a_nam: 'Nam còn sống', a_nu: 'Nữ còn sống', a_dau: 'Dâu còn sống', a_all: 'Tất cả người còn sống', dead: 'Người đã khuất', s_nam: 'Nam chưa có vợ (từ 25 tuổi)', s_nu: 'Nữ chưa lấy chồng (từ 25 tuổi)' };
+      const T_ALL = [{ id: 'all', label: 'Tất cả', test: () => true }, { id: 'alive', label: 'Còn sống', test: r => r.alive }, { id: 'dead', label: 'Đã mất', test: r => !r.alive }];
+      if (elderMap[key]) {
+        const min = elderMap[key][0];
+        title = elderMap[key][1];
+        alive.filter(m => m.numericAge !== null && m.numericAge >= min).forEach(m => rows.push(mk(m, spouseNote(m))));
+        statsElderDau(ctx.filteredMembers, min).forEach(d => rows.push({ name: d.w.name, gender: 'Dâu', gen: d.hm.gen, birth: String(d.by), age: d.age, alive: true, note: 'Vợ ông ' + husbandPlainName(d.hm) + (isMemberDeceased(d.hm) ? ' (đã mất)' : '') }));
+        rows.sort((a, b) => b.age - a.age);
+        sub = 'Danh sách các cụ còn sống';
+      } else if (eduMap[key]) {
+        title = '🎓 ' + eduMap[key];
+        alive.filter(m => m.eduStage === key).forEach(m => rows.push(mk(m, parentNote(m))));
+        rows.sort((a, b) => (b.age || 0) - (a.age || 0));
+        sub = 'Danh sách các cháu còn sống';
+      } else if (key === 'kids_all') {
+        title = '👨‍👩‍👧‍👦 Tổng các cháu (0 – 24 tuổi)';
+        alive.filter(m => (m.numericAge !== null && m.numericAge < 25) || m.eduStage).forEach(m => rows.push(mk(m, parentNote(m))));
+        rows.sort((a, b) => (b.age || 0) - (a.age || 0));
+        sub = 'Danh sách các cháu còn sống';
+      } else if (key === 'single_nam' || key === 'single_nu') {
+        const g = key === 'single_nam' ? 'Nam' : 'Nữ';
+        title = g === 'Nam' ? '💍 Nam chưa có vợ (còn sống)' : '💍 Nữ chưa lấy chồng (còn sống)';
+        statsAllPeople(ctx.filteredMembers).filter(r => r.gender === g && r.single).forEach(r => rows.push(r));
+        rows.sort((a, b) => (b.age === null ? -1 : b.age) - (a.age === null ? -1 : a.age));
+        tabs = [{ id: 'adult', label: 'Từ 25 tuổi', test: r => r.single === 'adult' }, { id: 'kid', label: 'Dưới 25 tuổi', test: r => r.single === 'kid' }, { id: 'unk', label: 'Chưa rõ tuổi', test: r => r.single === 'unk' }, { id: 'all', label: 'Tất cả', test: () => true }];
+        tab = 'adult';
+        sub = 'Người còn sống chưa có vợ/chồng trong hồ sơ';
+      } else if (key.indexOf('cell:') === 0) {
+        const parts = key.split(':'), gk = parts[1], col = parts[2];
+        if (!colLabel[col]) return { title: '', rows: [] };
+        const kindOf = { nam: 'Nam', nu: 'Nữ', dau: 'Dâu' };
+        const last = col.split('_')[1];
+        let test = () => true;
+        if (col.indexOf('t_') === 0 && last !== 'all') test = r => r.gender === kindOf[last];
+        else if (col.indexOf('a_') === 0) test = last === 'all' ? (r => r.alive) : (r => r.alive && r.gender === kindOf[last]);
+        else if (col === 'dead') test = r => !r.alive;
+        else if (col === 's_nam') test = r => r.gender === 'Nam' && r.single === 'adult';
+        else if (col === 's_nu') test = r => r.gender === 'Nữ' && r.single === 'adult';
+        statsAllPeople(ctx.filteredMembers).filter(r => (gk === 'all' || String(r.gen) === String(gk)) && test(r)).forEach(r => rows.push(r));
+        const ko = { 'Nam': 0, 'Nữ': 1, 'Dâu': 2 };
+        const yr = r => parseYearNum(r.birth) || 9999;
+        rows.sort((a, b) => (a.gen - b.gen) || (ko[a.gender] - ko[b.gender]) || (yr(a) - yr(b)));
+        title = '📑 ' + (gk === 'all' ? '' : 'Đời ' + gk + ' • ') + colLabel[col];
+        sub = gk === 'all' ? 'Toàn bộ các đời theo bộ lọc đang chọn' : 'Thành viên thuộc đời ' + gk;
+        if (col === 't_nam' || col === 't_nu' || col === 't_dau' || col === 't_all') tabs = T_ALL;
+      }
+      return { title, sub, rows, tabs, tab };
+    }
+
+    function openStatsList(key, tabId) {
+      const res = statsListRows(key);
+      if (!res.title) return;
+      const old = document.getElementById('statsListModal'); if (old) old.remove();
+      const tag = { 'Nam': 'bg-blue-100 text-blue-900', 'Nữ': 'bg-rose-100 text-rose-800', 'Dâu': 'bg-amber-200 text-amber-900' };
+      let cur = tabId || res.tab || 'all';
+      const el = document.createElement('div');
+      el.id = 'statsListModal';
+      el.innerHTML = `<div class="box">
+        <div class="flex items-start justify-between gap-3 px-4 py-3 border-b border-amber-200">
+          <div><div class="font-serif-vn font-bold text-[#8B1E1E] text-base">${res.title}</div><div class="text-xs text-stone-500">${res.sub} • <strong id="statsListCount">0</strong> người</div></div>
+          <button type="button" id="statsListClose" class="text-stone-500 hover:text-stone-800 text-2xl leading-none px-1" aria-label="Đóng">×</button>
+        </div>
+        <div id="statsListTabs" class="sl-tabs" style="${res.tabs ? '' : 'display:none'}"></div>
+        <div id="statsListBody" class="nocopy overflow-y-auto" style="overscroll-behavior:contain"></div>
+        <div class="px-4 py-2 border-t border-amber-200 text-[11px] text-stone-500">🔒 Danh sách chỉ để xem, không hỗ trợ sao chép.</div>
+      </div>`;
+      const draw = () => {
+        const tdef = res.tabs ? res.tabs.find(t => t.id === cur) : null;
+        const list = tdef ? res.rows.filter(tdef.test) : res.rows;
+        if (res.tabs) el.querySelector('#statsListTabs').innerHTML = res.tabs.map(t => `<button type="button" class="sl-tab${t.id === cur ? ' on' : ''}" data-tab="${t.id}">${t.label} (${res.rows.filter(t.test).length})</button>`).join('');
+        el.querySelector('#statsListCount').textContent = list.length;
+        el.querySelector('#statsListBody').innerHTML = list.length ? list.map((r, i) => {
+          const right = r.alive === false
+            ? (r.lifeAge !== null && r.lifeAge !== undefined ? r.lifeAge + '<small>hưởng thọ</small>' : '<small>đã mất</small>')
+            : (r.age !== null && r.age !== undefined ? r.age + '<small>tuổi</small>' : '—');
+          return `<div class="sl-row">
+            <div class="sl-idx">${i + 1}</div>
+            <div>
+              <div class="font-semibold text-stone-900"><span class="inline-block px-1.5 py-0.5 rounded-md ${tag[r.gender] || tag['Nam']} text-[10px] font-bold mr-1 align-middle">${r.gender}</span>${r.alive === false ? '<span class="inline-block px-1.5 py-0.5 rounded-md bg-stone-200 text-stone-700 text-[10px] font-bold mr-1 align-middle">đã mất</span>' : ''}${escapeXml(String(r.name || ''))}</div>
+              <div class="sl-sub">Đời ${escapeXml(String(r.gen))}${r.birth ? ' • sinh ' + escapeXml(String(r.birth)) : ''}${r.death ? ' • mất ' + escapeXml(String(r.death)) : ''}${r.note ? ' • ' + escapeXml(r.note) : ''}</div>
+            </div>
+            <div class="sl-age">${right}</div>
+          </div>`;
+        }).join('') : '<div class="text-sm text-stone-500 py-8 text-center">Chưa có ai trong nhóm này.</div>';
+        el.querySelector('#statsListBody').scrollTop = 0;
+      };
+      const stop = ev => { if (el.contains(ev.target)) ev.preventDefault(); };
+      ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => el.addEventListener(t, stop));
+      const onKey = ev => {
+        if (ev.key === 'Escape') { close(); return; }
+        if ((ev.ctrlKey || ev.metaKey) && ['c', 'a', 'x', 'p', 's'].includes(String(ev.key).toLowerCase())) ev.preventDefault();
+      };
+      const close = () => { document.removeEventListener('keydown', onKey, true); el.remove(); };
+      el.addEventListener('click', ev => {
+        if (ev.target === el || ev.target.id === 'statsListClose') { close(); return; }
+        const tb = ev.target.closest('[data-tab]');
+        if (tb) { cur = tb.dataset.tab; draw(); }
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(el);
+      draw();
     }
 
     function renderStats() {
@@ -13265,20 +13460,21 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           tbody.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>`;
           tfoot.innerHTML = '';
         } else {
-          const rowHtml = (label, S, isFoot) => {
+          const rowHtml = (label, S, isFoot, gk) => {
             const tN = S.nam.a + S.nam.d, tF = S.nu.a + S.nu.d, tD = S.dau.a + S.dau.d;
             const aAll = S.nam.a + S.nu.a + S.dau.a, dAll = S.nam.d + S.nu.d + S.dau.d;
+            const c = (cls, col, v) => `<td class="${cls} gen-cell"${v > 0 ? ` onclick="openStatsList('cell:${gk}:${col}')" title="Bấm để xem danh sách"` : ''}>${v}</td>`;
             return `<tr${isFoot ? '' : ' class="hover:bg-amber-50/70"'}>
-              <td class="${isFoot ? '' : 'font-bold text-[#8B1E1E]'}">${label}</td>
-              <td class="grp-l text-blue-800">${tN}</td><td class="text-rose-700">${tF}</td><td class="text-amber-700">${tD}</td><td class="font-bold">${tN + tF + tD}</td>
-              <td class="grp-l text-blue-800">${S.nam.a}</td><td class="text-rose-700">${S.nu.a}</td><td class="text-amber-700">${S.dau.a}</td><td class="font-semibold text-emerald-700">${aAll}</td>
-              <td class="grp-l text-stone-600">${dAll}</td>
-              <td class="grp-l text-blue-800">${S.namSingle.adult}</td><td class="text-rose-700">${S.nuSingle.adult}</td>
+              <td class="${isFoot ? '' : 'font-bold text-[#8B1E1E]'} gen-lbl" onclick="openStatsList('cell:${gk}:t_all')" title="Bấm để xem danh sách cả đời">${label}</td>
+              ${c('grp-l text-blue-800', 't_nam', tN)}${c('text-rose-700', 't_nu', tF)}${c('text-amber-700', 't_dau', tD)}${c('font-bold', 't_all', tN + tF + tD)}
+              ${c('grp-l text-blue-800', 'a_nam', S.nam.a)}${c('text-rose-700', 'a_nu', S.nu.a)}${c('text-amber-700', 'a_dau', S.dau.a)}${c('font-semibold text-emerald-700', 'a_all', aAll)}
+              ${c('grp-l text-stone-600', 'dead', dAll)}
+              ${c('grp-l text-blue-800', 's_nam', S.namSingle.adult)}${c('text-rose-700', 's_nu', S.nuSingle.adult)}
             </tr>`;
           };
           const empty = () => ({ nam: { a: 0, d: 0 }, nu: { a: 0, d: 0 }, dau: { a: 0, d: 0 }, namSingle: { adult: 0 }, nuSingle: { adult: 0 } });
-          tbody.innerHTML = allGens.map(g => rowHtml('Đời ' + g, split.gens.get(g) || empty(), false)).join('');
-          tfoot.innerHTML = rowHtml('TỔNG', spT, true);
+          tbody.innerHTML = allGens.map(g => rowHtml('Đời ' + g, split.gens.get(g) || empty(), false, g)).join('');
+          tfoot.innerHTML = rowHtml('TỔNG', spT, true, 'all');
         }
       }
 
@@ -13350,7 +13546,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const baCount = list.filter(m => m.gender === 'Nữ').length;
           const dauCount = statsElderDau(ctxElders.filteredMembers, g.min).length;
           return `
-            <div class="rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
+            <div class="stat-card-click rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm" onclick="openStatsList('${g.key}')" role="button" tabindex="0" title="Bấm để xem danh sách">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="text-xl">${g.icon}</span>
@@ -13360,9 +13556,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length + dauCount} <span class="text-xs font-normal text-stone-500">cụ</span></div>
                 <div class="elder-split text-xs text-stone-600 mt-0.5"><span>Cụ ông: <strong>${ongCount}</strong></span><span>Cụ bà: <strong>${baCount}</strong></span><span>Dâu: <strong>${dauCount}</strong></span></div>
               </div>
-              ${canExportStatsExcel() ? `<button type="button" onclick="exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-xs font-semibold transition cursor-pointer">
-                📊 Xuất Excel riêng
-              </button>` : ''}
+              <div class="flex flex-col gap-1.5">
+                <button type="button" onclick="event.stopPropagation();openStatsList('${g.key}')" class="stat-view-btn w-full py-1.5 px-2.5 text-xs cursor-pointer">👁 Xem danh sách</button>
+                ${canExportStatsExcel() ? `<button type="button" onclick="event.stopPropagation();exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-xs font-semibold transition cursor-pointer">
+                  📊 Xuất Excel riêng
+                </button>` : ''}
+              </div>
             </div>
           `;
         }).join('');
@@ -13386,7 +13585,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const namCount = list.filter(m => m.gender === 'Nam').length;
           const nuCount = list.filter(m => m.gender === 'Nữ').length;
           return `
-            <div class="edu-card rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
+            <div class="edu-card stat-card-click rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm" onclick="openStatsList('${g.key}')" role="button" tabindex="0" title="Bấm để xem danh sách">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="text-xl">${g.icon}</span>
@@ -13396,9 +13595,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div class="edu-count font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length} <span class="text-xs font-normal text-stone-500">cháu</span></div>
                 <div class="edu-sub text-xs text-stone-600 mt-0.5">Nam: <strong>${namCount}</strong> • Nữ: <strong>${nuCount}</strong></div>
               </div>
-              ${canExportStatsExcel() ? `<button type="button" onclick="exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
-                📊 Xuất Excel riêng
-              </button>` : ''}
+              <div class="flex flex-col gap-1.5">
+                <button type="button" onclick="event.stopPropagation();openStatsList('${g.key}')" class="stat-view-btn w-full py-1.5 px-2.5 text-xs cursor-pointer">👁 Xem danh sách</button>
+                ${canExportStatsExcel() ? `<button type="button" onclick="event.stopPropagation();exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
+                  📊 Xuất Excel riêng
+                </button>` : ''}
+              </div>
             </div>
           `;
         }).join('');
@@ -13407,7 +13609,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const noAge = aliveCtx.filter(m => m.numericAge === null && !m.eduStage).length;
         const canSee = (typeof canEditTree === 'function') && canEditTree();
         const totalCardHtml = `
-            <div class="edu-card rounded-xl border-2 border-[#C59B27] bg-gradient-to-br from-[#FFF8E1] to-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
+            <div class="edu-card stat-card-click rounded-xl border-2 border-[#C59B27] bg-gradient-to-br from-[#FFF8E1] to-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm" onclick="openStatsList('kids_all')" role="button" tabindex="0" title="Bấm để xem danh sách">
               <div>
                 <div class="flex items-center justify-between">
                   <span class="text-xl">👨‍👩‍👧‍👦</span>
@@ -13417,7 +13619,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div class="edu-count font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${kidsAll.length} <span class="text-xs font-normal text-stone-500">cháu</span></div>
                 <div class="edu-sub text-xs text-stone-600 mt-0.5">Nam: <strong>${kidNam}</strong> • Nữ: <strong>${kidNu}</strong></div>
               </div>
-              ${noAge ? `<div class="tri-warn" style="margin-top:0"><span>⚠ ${noAge} người còn sống chưa có năm sinh, chưa xếp được nhóm tuổi</span>${canSee ? `<button type="button" onclick="openStatsReview('all')">Xem</button>` : ''}</div>` : ''}
+              <button type="button" onclick="event.stopPropagation();openStatsList('kids_all')" class="stat-view-btn w-full py-1.5 px-2.5 text-xs cursor-pointer">👁 Xem danh sách</button>
+              ${noAge ? `<div class="tri-warn" style="margin-top:0"><span>⚠ ${noAge} người còn sống chưa có năm sinh, chưa xếp được nhóm tuổi</span>${canSee ? `<button type="button" onclick="event.stopPropagation();openStatsReview('all')">Xem</button>` : ''}</div>` : ''}
             </div>`;
         eduGrid.innerHTML = eduCardsHtml + totalCardHtml;
       }
