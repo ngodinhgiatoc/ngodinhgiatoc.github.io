@@ -8412,10 +8412,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (!ts && f._fbKey) { const v = fundPushIdTs(f._fbKey); if (v) { ts = v; src = 'key'; } }
       if (!ts && fundSeenReg) { const v = Number(fundSeenReg.ids[String(rec.id)]); if (v > 0) { ts = v; src = 'seen'; } }
       if (!ts) { const v = fundParseTime(rec.date); if (v) { ts = v; src = 'bank'; } }
-      const code = String(f.txCode || '').replace(/\D/g, '');
+      const code = String(f.txCode || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
       fundPushMeta[String(rec.id)] = {
         ts, src,
-        code: /^\d{6}$/.test(code) ? code : '',
+        code: pfCodeOk(code) ? code : '',
         attempt: Math.max(0, Number(f.attemptCount) || 0),
         dup: f.isDuplicate === true || /NOP_TRUNG/i.test(String(f.duplicateFlag || ''))
       };
@@ -8434,8 +8434,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function fundPayCode(f) {
       const m0 = fundPushMeta[String(f && f.id)];
       if (m0 && m0.code) return m0.code;
-      const m = String(f && f.desc || '').match(/(?:^|[^0-9])(\d{6})(?![0-9])/);
-      return m ? m[1] : '';
+      return pfExtractCode(f && f.desc);
     }
     /* Các khoản THU cùng mã GD → { n: lần thứ mấy, total, code }.
        Đánh số theo giờ Termux đẩy lên (syncedAt) tăng dần; hoà thì theo attemptCount của Termux rồi mới đến id.
@@ -16043,9 +16042,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     /* Cấp mã ngẫu nhiên 6 số: ghi token vào fund_pay_tokens/{mã} (Rules chỉ cho ghi khi mã chưa tồn tại),
        sau đó ghi bản ghi vào fund_payments/{mã}. Token cũng dùng để huỷ giao dịch (cancelToken). */
+    /* Mã 6 ký tự: 5 chữ số + 1 chữ cái (bỏ I, O cho khỏi nhầm với 1, 0) ở vị trí ngẫu nhiên. Mã cũ 6 số vẫn được chấp nhận. */
+    const PF_CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
     function pfRandomCode() {
-      const a = new Uint32Array(1); crypto.getRandomValues(a);
-      return String(100000 + (a[0] % 900000));
+      const r = new Uint8Array(7); crypto.getRandomValues(r);
+      const arr = Array.from(r.slice(0, 5), b => String(b % 10));
+      arr.splice(r[5] % 6, 0, PF_CODE_LETTERS[r[6] % PF_CODE_LETTERS.length]);
+      if (arr[0] === '0') arr[0] = String(1 + (r[0] % 9));   // không bắt đầu bằng số 0
+      return arr.join('');
+    }
+    function pfCodeOk(c) { return /^(?:\d{6}|(?=\d*[A-Z]\d*$)[0-9A-Z]{6})$/.test(String(c || '')); }
+    function pfExtractCode(text) {
+      const toks = String(text || '').toUpperCase().match(/[0-9A-Z]+/g) || [];
+      for (const t of toks) if (pfCodeOk(t)) return t;
+      return '';
     }
     function pfRandomToken() {
       const a = new Uint8Array(24); crypto.getRandomValues(a);
@@ -16129,6 +16139,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       pfTxn.committed = true;
       pfSaveLocal(pfTxn.code, pfTxn.token);
       try { pfHistAdd(pfTxn.rec); } catch (e) {}
+      if (!pfQrBusy) pfStartWait();
+    }
+    /* Mốc bắt đầu tính giờ chờ đối soát = lúc mã QR tải xong (không tính từ lúc cấp mã) */
+    let pfQrBusy = false;
+    function pfStartWait() {
+      if (!pfTxn || pfTxn.waitStart) return;
+      pfTxn.waitStart = Date.now();
+      if (pfTxn.committed) pfSaveLocal(pfTxn.code, pfTxn.token, pfTxn.waitStart);
     }
     function pfDropIfUncommitted() {
       if (pfTxn && !pfTxn.committed && pfTxn.rec && pfTxn.rec.status === 'pending') cancelPayTxn();
@@ -16723,7 +16741,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           cls = 'pf-status rounded-lg border border-red-400 bg-red-50 px-2 py-1.5 text-[11px] leading-snug text-red-900 text-left';
           html = `<div class="font-bold text-xs">❌ Ban quản lý chưa thấy khoản này</div><div class="mt-0.5">${fundEsc(r.rejectReason || 'Không có giao dịch khớp trong sao kê.')} Vui lòng liên hệ Ban quản lý kèm biên lai (mã ${r.code}).</div>`;
         } else {
-          const sec = Math.max(0, Math.floor((Date.now() - (r.createdAt || Date.now())) / 1000));
+          const ws = (pfTxn && pfTxn.waitStart) || 0;
+          if (pfQrBusy || !ws) {
+            // Mã QR chưa tải xong → mờ đi như các nút ngân hàng, chưa tính giờ
+            cls = 'pf-status pf-banks-wait rounded-lg border border-amber-400 bg-amber-50 text-amber-900 px-2 py-1.5 text-[11px] leading-snug text-left';
+            html = `<div class="flex items-center justify-between gap-1"><span class="font-bold text-xs">⏳ Chờ đối soát</span><span class="font-mono font-semibold">00:00</span></div>
+                    <div class="pf-bar my-1"><i style="animation:none;width:0"></i></div>
+                    <div>${pfQrBusy ? 'Đang tải mã QR — thời gian chờ sẽ bắt đầu tính sau khi tải xong.' : 'Thời gian chờ sẽ bắt đầu tính sau khi bạn lưu mã QR.'}</div>`;
+            els.forEach(el => { el.className = cls; el.innerHTML = html; });
+            return;
+          }
+          const sec = Math.max(0, Math.floor((Date.now() - ws) / 1000));
           const mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
           const w = pfWaitText(r.code, sec); pfSetReport(r);
           cls = 'pf-status rounded-lg border px-2 py-1.5 text-[11px] leading-snug text-left ' + (w.lv === 2 ? 'border-red-400 bg-red-50 text-red-900' : 'border-amber-400 bg-amber-50 text-amber-900');
@@ -16740,7 +16768,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
        Mã giao dịch chờ được nhớ trong localStorage; mở lại trang (hoặc quay lại tab) là hiện thanh trạng thái ở cuối màn hình. */
     const PF_LS = 'ngodinh_pf_pending';
     let pfBannerTimer = null;
-    function pfSaveLocal(code, token) { try { localStorage.setItem(PF_LS, JSON.stringify({ code, token: token || '', ts: Date.now() })); } catch (e) {} }
+    function pfSaveLocal(code, token, ws) {
+      try {
+        const old = JSON.parse(localStorage.getItem(PF_LS) || 'null');
+        const keep = (old && String(old.code) === String(code) && old.ws) ? old.ws : 0;
+        localStorage.setItem(PF_LS, JSON.stringify({ code, token: token || '', ts: Date.now(), ws: ws || keep || 0 }));
+      } catch (e) {}
+    }
     function pfLoadLocal() { try { return JSON.parse(localStorage.getItem(PF_LS) || 'null'); } catch (e) { return null; } }
     function pfClearLocal(code) {
       try { const o = JSON.parse(localStorage.getItem(PF_LS) || 'null'); if (!o || !code || o.code === code) localStorage.removeItem(PF_LS); } catch (e) {}
@@ -16754,12 +16788,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pfHistLoad() {
       try {
         const a = JSON.parse(localStorage.getItem(PF_HIST_LS) || '[]');
-        return Array.isArray(a) ? a.filter(x => x && /^[0-9]{6}$/.test(String(x.code))) : [];
+        return Array.isArray(a) ? a.filter(x => x && pfCodeOk(String(x.code))) : [];
       } catch (e) { return []; }
     }
     function pfHistSave(a) { try { localStorage.setItem(PF_HIST_LS, JSON.stringify(a.slice(0, PF_HIST_MAX))); } catch (e) {} }
     function pfHistAdd(rec) {
-      if (!rec || !/^[0-9]{6}$/.test(String(rec.code || ''))) return;
+      if (!rec || !pfCodeOk(String(rec.code || ''))) return;
       const code = String(rec.code);
       const a = pfHistLoad();
       const old = a.find(x => String(x.code) === code) || {};
@@ -16775,7 +16809,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       try {
         // Mã đang chờ từ phiên bản cũ (chưa có trong lịch sử) → đưa vào
         const o = pfLoadLocal();
-        if (o && /^[0-9]{6}$/.test(String(o.code || '')) && !pfHistLoad().some(x => String(x.code) === String(o.code))) {
+        if (o && pfCodeOk(String(o.code || '')) && !pfHistLoad().some(x => String(x.code) === String(o.code))) {
           pfHistSave([{ code: String(o.code), ts: o.ts || Date.now(), fundName: '', amount: 0, payer: '', proxy: '' }, ...pfHistLoad()]);
         }
       } catch (e) {}
@@ -16886,7 +16920,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         el.innerHTML = `<div style="${base}background:#FEF2F2;border:2px solid #EF4444;color:#7F1D1D">${btn}<b>❌ Ban quản lý chưa thấy khoản này</b> — mã <b>${rec.code}</b>. ${fundEsc(rec.rejectReason || '')} Vui lòng liên hệ Ban quản lý kèm biên lai.</div>`;
         pfBannerStop();
       } else {
-        const sec = Math.max(0, Math.floor((Date.now() - (rec.createdAt || Date.now())) / 1000));
+        const loc = pfLoadLocal();
+        const ws0 = (pfTxn && pfTxn.code === rec.code && pfTxn.waitStart) || (loc && String(loc.code) === String(rec.code) && loc.ws) || rec.createdAt || Date.now();
+        const sec = Math.max(0, Math.floor((Date.now() - ws0) / 1000));
         const w = pfWaitText(rec.code, sec); pfSetReport(rec);
         const bg = w.lv === 2 ? 'background:#FEF2F2;border:2px solid #EF4444;color:#7F1D1D' : 'background:#FFFBEB;border:2px solid #F59E0B;color:#78350F';
         el.innerHTML = `<div style="${base}${bg}">${btn}<b>${w.title}</b> — ${fundEsc(rec.fundName)}, ${Number(rec.amount || 0).toLocaleString('vi-VN')} đ${w.lv === 2 ? '' : '<div class="pf-bar" style="margin-top:.4rem"><i></i></div>'}<div style="margin-top:.25rem">${w.msg} <i>Bạn có thể tắt trang, tiền vẫn được ghi nhận.</i></div></div>`;
@@ -17092,11 +17128,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     async function savePayQrFromRemind() {
       if (!pfTxn || pfSaving) return;
       if (!pfLastQrUrl) pfLastQrUrl = payFundQrUrl();
-      pfSaving = true;
+      pfSaving = true; pfQrBusy = true; renderPayStatus();
       const fileName = `VietQR-${payFundCategory()}-${pfTxn.code}.png`;
       let ok = false;
       try { ok = await pfSaveQrToDownloads(pfLastQrUrl, fileName); } catch (e) { ok = false; }
-      pfSaving = false;
+      pfSaving = false; pfQrBusy = false;
+      pfStartWait();                                    // tải xong (hoặc lỗi) → bắt đầu tính giờ chờ đối soát
       { const g = document.getElementById('prBankApps'); if (g) g.classList.remove('pf-banks-wait'); }
       if (pfTxn) { try { openPayRemind(ok); } catch (e) { console.error(e); } }
       pfNotifySaved(ok);
@@ -17105,6 +17142,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     /* Bấm "Lưu về và Chuyển khoản nhanh": đóng hộp thoại Nộp quỹ → mở hộp thoại chọn ngân hàng → lưu ảnh ở nền */
     async function savePayQr() {
       if (!pfTxn) { showNotice('Vui lòng chọn người nộp trước.', { type: 'warning' }); return; }
+      pfQrBusy = true;                                  // đặt trước pfCommit để chưa tính giờ
       try { pfCommit(); } catch (e) { console.error(e); }
       if (!pfLastQrUrl) pfLastQrUrl = payFundQrUrl();
       try { openPayRemind(null); } catch (e) { console.error(e); }
@@ -17779,9 +17817,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     let fundTxPayerTimer = null;
     function fundTxCodeOf(f) {
       const c = String((f && f.payCode) || '').trim();
-      if (/^\d{6}$/.test(c)) return c;
-      const m = String((f && f.desc) || '').match(/(?:^|[^0-9])(\d{6})(?![0-9])/);
-      return m ? m[1] : '';
+      if (pfCodeOk(c.toUpperCase())) return c.toUpperCase();
+      return pfExtractCode(f && f.desc);
     }
     function fundTxPayerGet(f) {
       const code = fundTxCodeOf(f);
