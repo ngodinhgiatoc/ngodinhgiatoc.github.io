@@ -1428,7 +1428,32 @@ function hbIcon(name, size) {
   if (!S) return '';
   return '<svg viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0"><circle cx="32" cy="32" r="30.500" fill="' + S[0] + '" stroke="' + S[1] + '" stroke-width="1.800"/>' + S[2] + '</svg>';
 }
+/* Icon 5 loại báo tin: sinh = em bé, hỷ = hoa, tử = nến màu, khen thưởng = giấy khen, thăm hỏi = quà */
+function ctIcon(name, size) {
+  size = size || 18;
+  var emo = { birth: '\uD83D\uDC76', wedding: '\uD83D\uDC90', visit: '\uD83C\uDF81' };
+  if (emo[name]) return '<span aria-hidden="true" style="display:inline-block;vertical-align:middle;font-size:' + Math.round(size * 0.92) + 'px;line-height:1">' + emo[name] + '</span>';
+  var head = '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true" style="display:inline-block;vertical-align:middle;flex-shrink:0">';
+  if (name === 'death') return head +
+    '<path d="M12 1.5c2 2.6 3 4.2 3 5.8a3 3 0 0 1-6 0c0-1.6 1-3.2 3-5.8z" fill="#F59E0B"/>' +
+    '<path d="M12 4.6c1 1.4 1.5 2.2 1.5 3a1.5 1.5 0 0 1-3 0c0-.8.5-1.6 1.5-3z" fill="#FEF08A"/>' +
+    '<path d="M12 9.6v1.4" stroke="#44403C" stroke-width="1.1" stroke-linecap="round"/>' +
+    '<rect x="8" y="10.6" width="8" height="9.6" rx="1.2" fill="#DC2626"/>' +
+    '<rect x="9.2" y="10.6" width="1.8" height="9.6" rx=".9" fill="#F87171" opacity=".85"/>' +
+    '<rect x="5.8" y="19.8" width="12.4" height="2.7" rx="1.3" fill="#C59B27"/></svg>';
+  if (name === 'merit') return head +
+    '<rect x="2.5" y="3" width="19" height="14.5" rx="1.6" fill="#FFFBEB" stroke="#B7791F" stroke-width="1.4"/>' +
+    '<rect x="4.6" y="5.1" width="14.8" height="10.3" rx=".8" fill="none" stroke="#E5B94E" stroke-width=".8"/>' +
+    '<path d="M7 8.6h10M7 11.4h10M7 14h5" stroke="#D6A441" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<path d="M15.4 18.5l-1.2 4 2.8-1.5 2.8 1.5-1.2-4z" fill="#B91C1C"/>' +
+    '<circle cx="17" cy="16.6" r="3.2" fill="#DC2626" stroke="#FDE68A" stroke-width="1"/>' +
+    '<path d="M17 14.9l.5 1.1 1.2.1-.9.8.3 1.2-1.1-.7-1.1.7.3-1.2-.9-.8 1.2-.1z" fill="#FDE68A"/></svg>';
+  return '';
+}
 document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-cti]').forEach(function (el) {
+    el.innerHTML = ctIcon(el.getAttribute('data-cti'), parseInt(el.getAttribute('data-size'), 10) || 20);
+  });
   document.querySelectorAll('[data-hbi]').forEach(function (el) {
     el.innerHTML = hbIcon(el.getAttribute('data-hbi'), parseInt(el.getAttribute('data-size'), 10) || 18);
   });
@@ -1535,6 +1560,18 @@ document.addEventListener('DOMContentLoaded', function () {
     .gp7-clamp { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
     .gp7-card .gp7-refs button { margin:0; }
     .gp7-card .gp7-more { color:#8B1E1E; font-size:12px; font-weight:700; padding:2px 0; cursor:pointer; }
+  </style>
+  <style id="ct-seg-colors">
+    .ct-seg { gap:.5rem; margin:.8rem 0; }
+    .ct-seg button { gap:.4rem; padding:.62rem .35rem; border-radius:.8rem; font-size:.8rem; transition:transform .15s ease, box-shadow .15s ease, background-color .15s ease; box-shadow:0 1px 2px rgba(120,53,15,.08); }
+    .ct-seg button:active { transform:scale(.97); }
+    .ct-seg button[data-t="birth"]   { background:#ECFDF3; border-color:#86EFAC; color:#166534; }
+    .ct-seg button[data-t="wedding"] { background:#FFF1F5; border-color:#F9A8D4; color:#9D174D; }
+    .ct-seg button[data-t="death"]   { background:#F1F5F9; border-color:#94A3B8; color:#334155; }
+    .ct-seg button[data-t="merit"]   { background:#FFF8E1; border-color:#FCD34D; color:#92400E; }
+    .ct-seg button[data-t="visit"]   { background:#F5F3FF; border-color:#C4B5FD; color:#5B21B6; }
+    .ct-seg button.on, .ct-seg button[data-t].on { background:#8B1E1E; border-color:#C59B27; color:#FEF3C7; box-shadow:0 3px 10px rgba(139,30,30,.35), inset 0 1px 0 rgba(255,255,255,.18); transform:translateY(-1px); }
+    .ct-seg button .ct-ic { display:inline-flex; align-items:center; }
   </style>
   <style id="stats-tri">
     .gen-sum-tbl { border-collapse:collapse; font-size:11.5px; line-height:1.25; white-space:nowrap; }
@@ -5578,11 +5615,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <div class="ct-h">📝 Báo Tin Về Dòng Họ</div>
           <div class="ct-sub">Điền biểu mẫu, tin sẽ gửi tới Trưởng cành duyệt rồi cập nhật vào phả đồ. Không cần đăng nhập.</div>
           <div class="ct-seg" id="ctSeg">
-            <button type="button" data-t="birth" class="on" onclick="ctSetType('birth')"><span data-hbi="baby" data-size="18" style="display:inline-block;vertical-align:middle"></span> Báo sinh</button>
-            <button type="button" data-t="wedding" onclick="ctSetType('wedding')"><span data-hbi="ring" data-size="18" style="display:inline-block;vertical-align:middle"></span> Báo hỷ</button>
-            <button type="button" data-t="death" onclick="ctSetType('death')">🕯️ Báo tử</button>
-            <button type="button" data-t="merit" onclick="ctSetType('merit')">🏅 Báo khen thưởng</button>
-            <button type="button" data-t="visit" class="wide" onclick="ctSetType('visit')">💐 Báo thăm hỏi</button>
+            <button type="button" data-t="birth" class="on" onclick="ctSetType('birth')"><span class="ct-ic" data-cti="birth" data-size="20"></span><span>Báo sinh</span></button>
+            <button type="button" data-t="wedding" onclick="ctSetType('wedding')"><span class="ct-ic" data-cti="wedding" data-size="20"></span><span>Báo hỷ</span></button>
+            <button type="button" data-t="death" onclick="ctSetType('death')"><span class="ct-ic" data-cti="death" data-size="20"></span><span>Báo tử</span></button>
+            <button type="button" data-t="merit" onclick="ctSetType('merit')"><span class="ct-ic" data-cti="merit" data-size="20"></span><span>Báo khen thưởng</span></button>
+            <button type="button" data-t="visit" class="wide" onclick="ctSetType('visit')"><span class="ct-ic" data-cti="visit" data-size="20"></span><span>Báo thăm hỏi</span></button>
           </div>
           <div class="ct-f">
             <div class="ct-hp"><label>Website</label><input id="ctHp" tabindex="-1" autocomplete="off"></div>
@@ -21664,7 +21701,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     const ctBase = () => (fbConfig.dbUrl || '').replace(/\/$/, '');
     const ctVal = id => (document.getElementById(id)?.value || '').trim();
     const ctFmtDate = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d || ''); };
-    const ctTypeInfo = { birth: [hbIcon('baby', 28), 'Báo sinh'], wedding: [hbIcon('ring', 28), 'Báo hỷ (kết hôn)'], death: ['🕯️', 'Báo tử'], merit: ['🏅', 'Báo khen thưởng'], visit: ['💐', 'Báo thăm hỏi'] };
+    const ctTypeInfo = { birth: [ctIcon('birth', 26), 'Báo sinh'], wedding: [ctIcon('wedding', 26), 'Báo hỷ (kết hôn)'], death: [ctIcon('death', 26), 'Báo tử'], merit: [ctIcon('merit', 26), 'Báo khen thưởng'], visit: [ctIcon('visit', 26), 'Báo thăm hỏi'] };
 
     /* ---------- Danh bạ (tương thích cấu trúc ngodinhportal_contact: head, branches, committees, updated_at) ---------- */
     const CT_KEYS = {
@@ -22793,7 +22830,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     /* ---------- Thông báo số tin cần duyệt trên avatar: xanh lục = báo sinh, đỏ = báo hỷ, đen = báo tử ---------- */
-    const CT_NOTIF = { birth: [hbIcon('baby', 16), 'Báo sinh', 'tin báo sinh'], wedding: [hbIcon('ring', 16), 'Báo hỷ', 'tin báo hỷ'], death: ['🕯️', 'Báo tử', 'tin báo tử'], merit: ['🏅', 'Báo khen thưởng', 'tin báo khen thưởng'], visit: ['💐', 'Báo thăm hỏi', 'tin báo thăm hỏi'] };
+    const CT_NOTIF = { birth: [ctIcon('birth', 16), 'Báo sinh', 'tin báo sinh'], wedding: [ctIcon('wedding', 16), 'Báo hỷ', 'tin báo hỷ'], death: [ctIcon('death', 16), 'Báo tử', 'tin báo tử'], merit: [ctIcon('merit', 16), 'Báo khen thưởng', 'tin báo khen thưởng'], visit: [ctIcon('visit', 16), 'Báo thăm hỏi', 'tin báo thăm hỏi'] };
     function ctPendingStats() {
       const s = { birth: 0, wedding: 0, death: 0, merit: 0, visit: 0, total: 0 }, my = ctMyBranch();
       if (!canEditTree() || my < 0) return s;
@@ -22949,7 +22986,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const box = document.getElementById('ctReports'); if (!box) return;
       const list = ctVisibleReports();
       if (!list.length) { box.innerHTML = '<div class="ct-empty" style="margin-top:.6rem">Không có tin báo nào.</div>'; return; }
-      const groups = [['birth', hbIcon('baby', 18) + ' Báo sinh'], ['wedding', hbIcon('ring', 18) + ' Báo hỷ (kết hôn)'], ['death', '🕯️ Báo tử'], ['merit', '🏅 Báo khen thưởng'], ['visit', '💐 Báo thăm hỏi']];
+      const groups = [['birth', ctIcon('birth', 18) + ' Báo sinh'], ['wedding', ctIcon('wedding', 18) + ' Báo hỷ (kết hôn)'], ['death', ctIcon('death', 18) + ' Báo tử'], ['merit', ctIcon('merit', 18) + ' Báo khen thưởng'], ['visit', ctIcon('visit', 18) + ' Báo thăm hỏi']];
       const known = groups.map(g => g[0]);
       const other = list.filter(r => !known.includes(r.type));
       let html = groups.map(([t, label]) => {
