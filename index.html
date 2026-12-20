@@ -5462,6 +5462,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
     <!-- 6. QUỸ & KHUYẾN HỌC -->
     <section id="tab-fund" class="tab-section hidden space-y-6">
+      <!-- LỊCH SỬ NỘP QUỸ CỦA TÔI (luôn ở trên cùng tab Quỹ, lưu mã trên máy khách, không cần đăng nhập) -->
+      <div id="pfHistBar" class="rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-[#C59B27]/70 shadow-lg" style="background: linear-gradient(135deg, #0a3a28 0%, #14532d 55%, #1b4d2e 100%); box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,220,130,.12);">
+        <div class="min-w-0">
+          <div class="font-serif-vn text-sm md:text-base font-bold text-amber-100">🧾 Lịch sử nộp quỹ của tôi</div>
+          <div class="text-[11px] text-emerald-100/85 leading-snug mt-0.5">Xem lại các lần nộp quỹ đã tạo mã trên thiết bị này và trạng thái hiện tại.</div>
+        </div>
+        <button type="button" onclick="pfHistOpen()" class="btn-fund btn-fund-gold px-3.5 py-2 text-xs shrink-0">Xem <span id="pfHistCount"></span></button>
+      </div>
+
       <!-- 1. THẺ TỔNG QUAN 5 LOẠI QUỸ & TỔNG HỢP -->
       <div class="space-y-4">
         <div id="fundMasterKpi"></div>
@@ -5542,14 +5551,6 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               <div id="fundThuSummary" class="fund-subtable-badge"></div>
             </div>
           </div>
-          <!-- LỊCH SỬ NỘP QUỸ CỦA TÔI (đặt trên đầu Bảng Thu) (lưu mã trên máy khách, không cần đăng nhập) -->
-      <div id="pfHistBar" class="fund-section-card mx-3 mt-3 px-4 py-3 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="font-serif-vn text-sm md:text-base font-bold text-[#8B1E1E]">🧾 Lịch sử nộp quỹ của tôi</div>
-          <div class="text-[11px] text-stone-500 leading-snug mt-0.5">Xem lại các lần nộp quỹ đã tạo mã trên thiết bị này và trạng thái hiện tại.</div>
-        </div>
-        <button type="button" onclick="pfHistOpen()" class="btn-fund btn-fund-gold px-3.5 py-2 text-xs shrink-0">Xem <span id="pfHistCount"></span></button>
-      </div>
           <div id="fundClaimsPanel" class="hidden"></div>
           <div id="fundThuBody"></div>
         </div>
