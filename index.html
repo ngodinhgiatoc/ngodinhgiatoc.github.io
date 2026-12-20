@@ -808,7 +808,8 @@
 
     /* Phả đồ bố cục gọn: thẻ đặt toạ độ tuyệt đối, đường nối vẽ bằng SVG */
     .tree-layout { position: relative; margin: 0 auto; }
-    .tree-layout .tree-node { position: absolute; width: 172px; }
+    .tree-layout .tree-node { position: absolute; width: 160px; }
+    .tree-layout .tree-node > .member-node-card { display: flex; margin: 0; }
     .tree-layout svg.tree-lines { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 
     /* Khung thẻ thành viên & avatar 2 bên đồng nhất kích thước tuyệt đối trong sơ đồ phả đồ */
@@ -1527,7 +1528,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   </style>
 
+  <style id="gp7-cards">
+    .gp-qgrid { display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:5px; }
+    @media (min-width:640px) { .gp-qgrid { grid-template-columns:repeat(16, minmax(0,1fr)); } }
+    .gp-qgrid .gp-quick-btn { width:100%; height:30px; padding:0; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; }
+    .gp7-clamp { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+    .gp7-card .gp7-refs button { margin:0; }
+    .gp7-card .gp7-more { color:#8B1E1E; font-size:12px; font-weight:700; padding:2px 0; cursor:pointer; }
+  </style>
   <style id="stats-tri">
+    .gen-sum-tbl { border-collapse:collapse; font-size:11.5px; line-height:1.25; white-space:nowrap; }
+    .gen-sum-tbl th, .gen-sum-tbl td { padding:4px 7px; text-align:center; }
+    .gen-sum-tbl td:first-child, .gen-sum-tbl th:first-child { text-align:left; }
+    .gen-sum-tbl thead th { font-weight:700; border-left:1px solid rgba(253,230,138,.25); }
+    .gen-sum-tbl thead tr:first-child th { font-size:10.5px; letter-spacing:.02em; }
+    .gen-sum-tbl .grp-l { border-left:2px solid #C59B27 !important; }
+    .gen-sum-tbl tbody td.grp-l, .gen-sum-tbl tfoot td.grp-l { border-left:1px solid #E7D9B0 !important; }
+    .tri-single { gap:6px 18px; }
+    .tri-single .tri-pill { display:inline-flex; align-items:baseline; gap:6px; font-size:12px; color:#57534e; }
+    .tri-single .tri-pill b.n { font-family:'Playfair Display',serif; font-size:1.35rem; font-weight:800; line-height:1; }
     .tri-card { background:#FFFDF9; border-radius:1rem; padding:14px 16px; border:1px solid #E7D9B0; border-left-width:5px; box-shadow:0 1px 2px rgba(120,53,15,.06); }
     .tri-card .tri-num { font-family:'Playfair Display',serif; font-size:2rem; font-weight:800; line-height:1.1; }
     .tri-row { font-size:12px; color:#57534e; line-height:1.5; }
@@ -4844,8 +4863,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
         <div class="royal-border bg-[#FFFDF9] rounded-2xl p-5 flex flex-col">
           <div class="flex items-center justify-between border-b border-amber-200 pb-2.5 mb-4">
-            <h3 class="font-serif-vn text-lg font-bold text-[#8B1E1E]">👥 Phân Bổ Giới Tính (Tổng &amp; Còn Sống)</h3>
-            <span class="text-xs text-stone-500 font-medium">Nam / Nữ • Sống / Khuất</span>
+            <h3 class="font-serif-vn text-lg font-bold text-[#8B1E1E]">👥 Phân Bổ Nam • Nữ • Dâu</h3>
+            <span class="text-xs text-stone-500 font-medium">Nam / Nữ / Dâu • Sống / Khuất</span>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="chartGenderStatusBar"></canvas>
@@ -4902,26 +4921,30 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
           <div>
             <h3 class="font-serif-vn text-lg md:text-xl font-bold text-[#8B1E1E]">📑 Bảng Tổng Hợp Số Liệu Chi Tiết Theo Từng Đời</h3>
-            <p class="text-xs text-stone-500">Thống kê đầy đủ nhân đinh Nam, Nữ, Còn sống, Đã khuất qua từng thế hệ</p>
+            <p class="text-xs text-stone-500">Thống kê Nam, Nữ, Dâu, còn sống, đã khuất, chưa vợ / chưa chồng qua từng thế hệ</p>
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs md:text-sm">
+          <table class="gen-sum-tbl text-left">
             <thead>
               <tr class="bg-[#8B1E1E] text-amber-100">
-                <th class="p-3 rounded-tl-xl">Thế hệ / Đời</th>
-                <th class="p-3 text-center">Tổng số</th>
-                <th class="p-3 text-center">Nam</th>
-                <th class="p-3 text-center">Nữ</th>
-                <th class="p-3 text-center">Còn sống</th>
-                <th class="p-3 text-center">Nam còn sống</th>
-                <th class="p-3 text-center">Nữ còn sống</th>
-                <th class="p-3 text-center rounded-tr-xl">Đã khuất</th>
+                <th rowspan="2" class="rounded-tl-lg">Đời</th>
+                <th colspan="4" class="grp-l">Tổng</th>
+                <th colspan="4" class="grp-l">Còn sống</th>
+                <th rowspan="2" class="grp-l">Đã khuất</th>
+                <th colspan="2" class="grp-l rounded-tr-lg">Chưa gia đình*</th>
+              </tr>
+              <tr class="bg-[#8B1E1E] text-amber-100">
+                <th class="grp-l">Nam</th><th>Nữ</th><th>Dâu</th><th>Cộng</th>
+                <th class="grp-l">Nam</th><th>Nữ</th><th>Dâu</th><th>Cộng</th>
+                <th class="grp-l">Nam chưa vợ</th><th>Nữ chưa chồng</th>
               </tr>
             </thead>
             <tbody id="statsGenTableBody" class="divide-y divide-amber-200"></tbody>
             <tfoot id="statsGenTableFoot" class="bg-amber-100/90 font-bold text-[#8B1E1E] border-t-2 border-[#C59B27]"></tfoot>
           </table>
+        </div>
+        <p class="text-[11px] text-stone-500 -mt-1">Dâu = vợ đang chung sống của nam đinh (không tính chia tay, chưa hôn thú), xếp theo đời của chồng. *Chỉ tính người còn sống từ 25 tuổi; dưới 25 tuổi và chưa rõ tuổi xem ở thẻ phía trên.</p>
         </div>
       </div>
 
@@ -5243,18 +5266,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                   <!-- PHẦN I: TỔNG HỢP PHẢ HỆ CÁC ĐỜI HỌ NGÔ (NGÔ ĐÌNH) -->
                   <div id="gpPart1Container" class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-1.5">
-                      <h5 class="font-serif-vn font-bold text-[#8B1E1E] text-base">
-                        PHẦN I. TỔNG HỢP PHẢ HỆ CÁC ĐỜI HỌ NGÔ (NGÔ ĐÌNH)
-                      </h5>
+                       <h5 class="font-serif-vn font-bold text-[#8B1E1E] text-sm sm:text-base leading-snug">
+                         PHẦN I. TỔNG HỢP PHẢ HỆ CÁC ĐỜI HỌ NGÔ (NGÔ ĐÌNH)
+                       </h5>
                       <span class="text-[11px] text-amber-900 font-semibold bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-300">
                         Bấm số trang gốc để mở ngay ảnh &amp; bản dịch
                       </span>
                     </div>
-                    <p class="text-xs text-stone-600 leading-relaxed">
-                      Chưa có dữ liệu
-                    </p>
-                    <div class="overflow-x-auto rounded-xl border border-amber-300">
-                      <table class="w-full text-left border-collapse text-xs">
+                     <!-- Điện thoại: thẻ xếp dọc, đọc không cần kéo ngang -->
+                     <div id="gp7GenCards" class="md:hidden space-y-2.5">
+                       <div class="p-4 text-center text-xs text-stone-500 rounded-xl border border-amber-300 bg-white">Chưa có dữ liệu phả hệ</div>
+                     </div>
+                     <!-- Máy tính / máy tính bảng: bảng -->
+                     <div class="hidden md:block overflow-x-auto rounded-xl border border-amber-300">
+                       <table class="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr class="bg-[#8B1E1E] text-amber-100">
                             <th class="p-2.5 whitespace-nowrap">Thế thứ</th>
@@ -5264,9 +5289,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                           </tr>
                         </thead>
                         <tbody id="gp7GenTableBody" class="divide-y divide-amber-200 bg-white">
-                          <tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>
-                        </tbody>
-                      </table>
+                          <tr><td colspan="4" class="p-4 text-center text-stone-500">Chưa có dữ liệu phả hệ</td></tr>
+                         </tbody>
+                       </table>
                     </div>
                   </div>
 
@@ -5287,7 +5312,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                     <div class="bg-[#FDF8EC] p-3 rounded-xl border border-amber-300 space-y-2.5">
                       <div class="flex flex-wrap items-center gap-2">
                         <div class="relative flex-1 min-w-[210px]">
-                          <input type="text" id="gpPageSearchInput" oninput="filterGiaPhaPages()" placeholder="🔍 Tìm chữ Hán, phiên âm, tên cụ, địa danh (VD: Phúc Thuần, Nội Du, 1894)..." class="w-full px-3 py-1.5 pr-7 text-xs border border-amber-300 rounded-lg bg-white focus:outline-none focus:border-[#8B1E1E]">
+                          <input type="text" id="gpPageSearchInput" oninput="filterGiaPhaPages()" placeholder="🔍 Tìm chữ Hán, tên cụ, địa danh…" title="Tìm chữ Hán, phiên âm, tên cụ, địa danh (VD: Phúc Thuần, Nội Du, 1894)" class="w-full px-3 py-1.5 pr-7 text-xs border border-amber-300 rounded-lg bg-white focus:outline-none focus:border-[#8B1E1E]">
                           <button type="button" id="btnClearGpSearch" onclick="clearGiaPhaSearch()" title="Xóa từ khóa tìm kiếm" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#8B1E1E] font-bold text-xs cursor-pointer">✕</button>
                         </div>
                         <select id="gpPageJumpSelect" onchange="jumpToGiaPhaPage(this.value)" class="px-2.5 py-1.5 text-xs border border-amber-300 rounded-lg bg-white font-semibold text-stone-800 max-w-full sm:max-w-[290px]">
@@ -5296,7 +5321,16 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                         </div>
 
                       <!-- Lưới chọn nhanh số trang 1..32 -->
-                      <div id="gpQuickPageGrid" class="flex flex-wrap items-center gap-1 pt-1 border-t border-amber-200/70"></div>
+                      <div class="pt-2 border-t border-amber-200/70">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                          <span class="text-[11px] font-bold text-stone-600">Chọn nhanh trang</span>
+                          <span class="flex items-center gap-2.5 text-[10.5px] text-stone-500">
+                            <span class="inline-flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-[#8B1E1E]"></i>Đã tải</span>
+                            <span class="inline-flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 rounded-sm bg-white border border-amber-300"></i>Chưa tải</span>
+                          </span>
+                        </div>
+                        <div id="gpQuickPageGrid" class="gp-qgrid"></div>
+                      </div>
                     </div>
 
                     <!-- Danh sách các trang (render động từ phado_1894.json) -->
@@ -12456,6 +12490,56 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return Boolean(w && ((w.death && String(w.death).trim()) || (w.deathYear && String(w.deathYear).trim())));
     }
 
+    /* Chồng của nữ: có ít nhất 1 ông trong hồ sơ (kể cả đã ly hôn) hoặc ghi tên rể */
+    function statsHasHusband(m) {
+      return (Array.isArray(m.husbands) && m.husbands.some(h => h && String(h.name || '').trim()))
+        || Boolean(String(m.sonInLaw || '').trim()) || Boolean(String(m.spouse || '').trim());
+    }
+    /* Tách 3 thành phần Nam • Nữ • Dâu (còn sống / đã khuất) theo từng đời + tổng; kèm Nam chưa vợ, Nữ chưa chồng (chỉ người còn sống) */
+    function statsSplitData(fm) {
+      const cy = new Date().getFullYear();
+      const bk = () => ({ nam: { a: 0, d: 0 }, nu: { a: 0, d: 0 }, dau: { a: 0, d: 0 },
+        namSingle: { adult: 0, kid: 0, unk: 0 }, nuSingle: { adult: 0, kid: 0, unk: 0 } });
+      const gens = new Map(); const total = bk();
+      const slot = g => { if (!gens.has(g)) gens.set(g, bk()); return gens.get(g); };
+      const bump = (o, k, alive) => { o[k][alive ? 'a' : 'd']++; };
+      const single = (o, k, age) => { if (age === null) o[k].unk++; else if (age < 25) o[k].kid++; else o[k].adult++; };
+      (fm || []).forEach(m => {
+        const S = slot(Number(m.gen) || 1);
+        const alive = !isMemberDeceased(m);
+        const age = alive ? statsAgeOf(m.birth, cy) : null;
+        if (m.gender === 'Nữ') {
+          const noHusband = !statsHasHusband(m);
+          [S, total].forEach(o => { bump(o, 'nu', alive); if (alive && noHusband) single(o, 'nuSingle', age); });
+        } else if (m.gender === 'Nam') {
+          const wives = getMemberWives(m) || [];
+          const noWife = !wives.length && !String(m.spouse || '').trim();
+          [S, total].forEach(o => { bump(o, 'nam', alive); if (alive && noWife) single(o, 'namSingle', age); });
+          wives.forEach(w => {
+            if (!wifeCountsAsDau(w)) return;
+            const wAlive = !statsWifeDead(w);
+            [S, total].forEach(o => bump(o, 'dau', wAlive));
+          });
+        }
+      });
+      return { gens, total };
+    }
+
+    function statsElderDau(fm, minAge) {
+      const cy = new Date().getFullYear(), out = [];
+      (fm || []).forEach(hm => {
+        if (hm.gender === 'Nữ') return;
+        (getMemberWives(hm) || []).forEach(w => {
+          if (!w || !w.name || statsWifeDead(w) || !wifeCountsAsDau(w)) return;
+          const by = parseYearNum(w.birthDate || w.birthYear || w.birth);
+          const age = by && by <= cy ? cy - by : null;
+          if (age === null || age < minAge || age > 130) return;
+          out.push({ w, hm, by, age });
+        });
+      });
+      return out;
+    }
+
     function buildStatsTriadHtml(fm, maxGen) {
       const cy = new Date().getFullYear();
       const review = { nam: [], nu: [], dau: [], multi: [] };
@@ -12515,16 +12599,23 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         </div>`;
       const dauExtra = (excluded ? `<div class="tri-row" style="color:#78716c">Không tính: ${excluded} (chia tay, chưa hôn thú)</div>` : '')
         + (review.multi.length ? `<div class="tri-warn"><span>⚠ ${review.multi.length} nam đinh có từ 2 vợ trở lên, cần rà soát</span>${canSee ? `<button type="button" onclick="openStatsReview('dau')">Xem</button>` : ''}</div>` : '');
-      const people = g.nam.total + g.nu.total, alivePeople = g.nam.alive + g.nu.alive;
+      const people = g.nam.total + g.nu.total + g.dau.total, alivePeople = g.nam.alive + g.nu.alive + g.dau.alive;
+      const sp = statsSplitData(fm).total;
+      const pill = (label, color, x) => `<span class="tri-pill"><span class="font-bold" style="color:${color}">${label}</span><b class="n" style="color:${color}">${x.adult}</b><span>từ 25 tuổi • ${x.kid} dưới 25${x.unk ? ' • ' + x.unk + ' chưa rõ tuổi' : ''}</span></span>`;
       return `
         <div class="tri-sum royal-border bg-[#FFFDF9] rounded-2xl">
           <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Tổng thành viên</div>
           <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E]">${people}</div>
-          <div class="tri-row">${maxGen} đời • Còn sống: <strong>${alivePeople}</strong> • Dâu: <strong>${g.dau.total}</strong></div>
+          <div class="tri-row">${maxGen} đời • Còn sống: <strong>${alivePeople}</strong> • Nam: <strong>${g.nam.total}</strong> • Nữ: <strong>${g.nu.total}</strong> • Dâu: <strong>${g.dau.total}</strong></div>
         </div>
         ${card('nam', 'Nam', hbIcon('male', 30), '#1D4ED8', g.nam, 'Ông')}
         ${card('dau', 'Dâu', '🌸', '#B45309', g.dau, 'Bà', dauExtra)}
-        ${card('nu', 'Nữ (con gái trong họ)', hbIcon('female', 30), '#BE123C', g.nu, 'Bà')}`;
+        ${card('nu', 'Nữ (con gái trong họ)', hbIcon('female', 30), '#BE123C', g.nu, 'Bà')}
+        <div class="tri-sum tri-single royal-border bg-[#FFFDF9] rounded-2xl">
+          <div class="text-xs font-bold uppercase tracking-wide text-stone-500">Chưa lập gia đình (còn sống)</div>
+          ${pill('Nam chưa có vợ', '#1D4ED8', sp.namSingle)}
+          ${pill('Nữ chưa lấy chồng', '#BE123C', sp.nuSingle)}
+        </div>`;
     }
 
     /* Danh sách địa chỉ: gộp các cách viết khác nhau (hoa/thường, dấu, khoảng trắng), chữ căn trái, không bị cắt */
@@ -12663,6 +12754,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const oldestAlive = sortedByAgeDesc[0] || null;
       const youngestAlive = sortedByAgeDesc[sortedByAgeDesc.length - 1] || null;
 
+      const split = statsSplitData(filteredMembers);
+      const spT = split.total;
+
       // 1. RENDER 3 KHỐI: NAM • DÂU • NỮ
       document.getElementById('statsCards').innerHTML = buildStatsTriadHtml(filteredMembers, maxGen);
 
@@ -12737,18 +12831,24 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           statsCharts.genderStatusBar = new Chart(ctx2, {
             type: 'bar',
             data: {
-              labels: ['Còn sống', 'Đã khuất', 'Tổng toàn phả'],
+              labels: ['Còn sống', 'Đã khuất', 'Tổng cộng'],
               datasets: [
                 {
                   label: 'Nam',
-                  data: [aliveMales, deceasedMales, totalMales],
+                  data: [spT.nam.a, spT.nam.d, spT.nam.a + spT.nam.d],
                   backgroundColor: '#1D4ED8',
                   borderRadius: 8
                 },
                 {
                   label: 'Nữ',
-                  data: [aliveFemales, deceasedFemales, totalFemales],
+                  data: [spT.nu.a, spT.nu.d, spT.nu.a + spT.nu.d],
                   backgroundColor: '#E11D48',
+                  borderRadius: 8
+                },
+                {
+                  label: 'Dâu',
+                  data: [spT.dau.a, spT.dau.d, spT.dau.a + spT.dau.d],
+                  backgroundColor: '#D97706',
                   borderRadius: 8
                 }
               ]
@@ -12889,44 +12989,24 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const tfoot = document.getElementById('statsGenTableFoot');
       if (tbody && tfoot) {
         if (!allGens.length || !state.members.length) {
-          tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="12" class="p-4 text-center text-stone-500">Chưa có dữ liệu</td></tr>`;
           tfoot.innerHTML = '';
-        } else
-        tbody.innerHTML = allGens.map(g => {
-          const list = filteredMembers.filter(m => Number(m.gen) === g);
-          const tot = list.length;
-          const mAll = list.filter(m => m.gender === 'Nam').length;
-          const fAll = list.filter(m => m.gender === 'Nữ').length;
-          const alv = list.filter(m => !isMemberDeceased(m));
-          const dec = list.filter(m => isMemberDeceased(m));
-          const mAlv = alv.filter(m => m.gender === 'Nam').length;
-          const fAlv = alv.filter(m => m.gender === 'Nữ').length;
-          return `
-            <tr class="hover:bg-amber-50/70">
-              <td class="p-3 font-bold text-[#8B1E1E]">Đời thứ ${g}</td>
-              <td class="p-3 text-center font-bold">${tot}</td>
-              <td class="p-3 text-center text-blue-800">${mAll}</td>
-              <td class="p-3 text-center text-rose-700">${fAll}</td>
-              <td class="p-3 text-center font-semibold text-emerald-700">${alv.length}</td>
-              <td class="p-3 text-center text-emerald-800">${mAlv}</td>
-              <td class="p-3 text-center text-emerald-800">${fAlv}</td>
-              <td class="p-3 text-center text-stone-600">${dec.length}</td>
-            </tr>
-          `;
-        }).join('');
-
-        tfoot.innerHTML = `
-          <tr>
-            <td class="p-3">TỔNG CỘNG</td>
-            <td class="p-3 text-center">${totalMembers}</td>
-            <td class="p-3 text-center">${totalMales}</td>
-            <td class="p-3 text-center">${totalFemales}</td>
-            <td class="p-3 text-center text-emerald-800">${aliveCount}</td>
-            <td class="p-3 text-center text-emerald-800">${aliveMales}</td>
-            <td class="p-3 text-center text-emerald-800">${aliveFemales}</td>
-            <td class="p-3 text-center text-stone-800">${deceasedCount}</td>
-          </tr>
-        `;
+        } else {
+          const rowHtml = (label, S, isFoot) => {
+            const tN = S.nam.a + S.nam.d, tF = S.nu.a + S.nu.d, tD = S.dau.a + S.dau.d;
+            const aAll = S.nam.a + S.nu.a + S.dau.a, dAll = S.nam.d + S.nu.d + S.dau.d;
+            return `<tr${isFoot ? '' : ' class="hover:bg-amber-50/70"'}>
+              <td class="${isFoot ? '' : 'font-bold text-[#8B1E1E]'}">${label}</td>
+              <td class="grp-l text-blue-800">${tN}</td><td class="text-rose-700">${tF}</td><td class="text-amber-700">${tD}</td><td class="font-bold">${tN + tF + tD}</td>
+              <td class="grp-l text-blue-800">${S.nam.a}</td><td class="text-rose-700">${S.nu.a}</td><td class="text-amber-700">${S.dau.a}</td><td class="font-semibold text-emerald-700">${aAll}</td>
+              <td class="grp-l text-stone-600">${dAll}</td>
+              <td class="grp-l text-blue-800">${S.namSingle.adult}</td><td class="text-rose-700">${S.nuSingle.adult}</td>
+            </tr>`;
+          };
+          const empty = () => ({ nam: { a: 0, d: 0 }, nu: { a: 0, d: 0 }, dau: { a: 0, d: 0 }, namSingle: { adult: 0 }, nuSingle: { adult: 0 } });
+          tbody.innerHTML = allGens.map(g => rowHtml('Đời ' + g, split.gens.get(g) || empty(), false)).join('');
+          tfoot.innerHTML = rowHtml('TỔNG', spT, true);
+        }
       }
 
       // 5. BẢNG VINH DANH CÁC CỤ CAO NIÊN (≥ 60 TUỔI)
@@ -12995,6 +13075,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const list = aliveEldersPool.filter(m => m.numericAge >= g.min);
           const ongCount = list.filter(m => m.gender === 'Nam').length;
           const baCount = list.filter(m => m.gender === 'Nữ').length;
+          const dauCount = statsElderDau(ctxElders.filteredMembers, g.min).length;
           return `
             <div class="rounded-xl border-2 ${g.border} bg-white p-3.5 flex flex-col justify-between space-y-2.5 shadow-sm">
               <div>
@@ -13003,8 +13084,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${g.badge}">${g.badgeText}</span>
                 </div>
                 <div class="font-serif-vn font-bold text-stone-900 text-base mt-1.5">${g.title}</div>
-                <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length} <span class="text-xs font-normal text-stone-500">cụ</span></div>
-                <div class="elder-split text-xs text-stone-600 mt-0.5"><span>Cụ ông: <strong>${ongCount}</strong></span><span>Cụ bà: <strong>${baCount}</strong></span></div>
+                <div class="font-serif-vn text-2xl font-extrabold text-[#8B1E1E] mt-0.5">${list.length + dauCount} <span class="text-xs font-normal text-stone-500">cụ</span></div>
+                <div class="elder-split text-xs text-stone-600 mt-0.5"><span>Cụ ông: <strong>${ongCount}</strong></span><span>Cụ bà: <strong>${baCount}</strong></span><span>Dâu: <strong>${dauCount}</strong></span></div>
               </div>
               ${canExportStatsExcel() ? `<button type="button" onclick="exportSpecificExcel('${g.key}')" class="w-full py-1.5 px-2.5 rounded-lg bg-[#8B1E1E] hover:bg-[#681212] text-amber-100 text-xs font-semibold transition cursor-pointer">
                 📊 Xuất Excel riêng
@@ -13752,6 +13833,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             else if (val === 'Chưa nộp' || val === 'Chưa xác định') { bg = 'FEE2E2'; fg = '991B1B'; bold = true; }
             else if (val === 'Nam') { bg = 'DBEAFE'; fg = '1E40AF'; bold = true; }
             else if (val === 'Nữ') { bg = 'FCE7F3'; fg = '9D174D'; bold = true; }
+            else if (val === 'Dâu') { bg = 'FEF3C7'; fg = '92400E'; bold = true; }
 
             ws[addr].s = {
               font: { name: 'Times New Roman', sz: 11, bold, color: { rgb: fg } },
@@ -13796,61 +13878,54 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const deceasedList = filteredMembers.filter(m => m.deceased);
       const allGens = [...new Set(filteredMembers.map(m => Number(m.gen) || 1))].sort((a, b) => a - b);
 
-      // SHEET 1: TỔNG HỢP THEO ĐỜI
+      // SHEET 1: TỔNG HỢP THEO ĐỜI (khớp 100% bảng trên màn hình: Nam • Nữ • Dâu)
+      const splitX = statsSplitData(filteredMembers);
+      const spX = splitX.total;
+      const totAll = o => o.nam.a + o.nam.d + o.nu.a + o.nu.d + o.dau.a + o.dau.d;
+      const aliveAll = o => o.nam.a + o.nu.a + o.dau.a;
+      const deadAll = o => o.nam.d + o.nu.d + o.dau.d;
       const genRows = [
         ['BÁO CÁO THỐNG KÊ NHÂN KHẨU HỌC THEO TỪNG ĐỜI — DÒNG HỌ NGÔ ĐÌNH'],
         ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
         [`Ngày xuất: ${todayVN} | ${filterDesc}`],
-        [`Tổng cộng: ${filteredMembers.length} thành viên | Còn sống: ${aliveList.length} người | Đã khuất: ${deceasedList.length} vị`],
+        [`Tổng cộng: ${totAll(spX)} người (Nam: ${spX.nam.a + spX.nam.d} | Nữ: ${spX.nu.a + spX.nu.d} | Dâu: ${spX.dau.a + spX.dau.d}) | Còn sống: ${aliveAll(spX)} | Đã khuất: ${deadAll(spX)}`],
         [],
-        ['Thế hệ / Đời', 'Tổng số', 'Nam', 'Nữ', 'Còn sống', 'Nam còn sống', 'Nữ còn sống', 'Đã khuất', 'Tỷ lệ còn sống (%)']
+        ['Thế hệ / Đời', 'Tổng - Nam', 'Tổng - Nữ', 'Tổng - Dâu', 'Tổng - Cộng', 'Còn sống - Nam', 'Còn sống - Nữ', 'Còn sống - Dâu', 'Còn sống - Cộng', 'Đã khuất', 'Nam chưa vợ (từ 25 tuổi)', 'Nữ chưa chồng (từ 25 tuổi)', 'Tỷ lệ còn sống (%)']
       ];
-
-      allGens.forEach(g => {
-        const list = filteredMembers.filter(m => Number(m.gen) === g);
-        const alv = list.filter(m => !m.deceased);
-        const dec = list.filter(m => m.deceased);
-        genRows.push([
-          `Đời thứ ${g}`,
-          list.length,
-          list.filter(m => m.gender === 'Nam').length,
-          list.filter(m => m.gender === 'Nữ').length,
-          alv.length,
-          alv.filter(m => m.gender === 'Nam').length,
-          alv.filter(m => m.gender === 'Nữ').length,
-          dec.length,
-          list.length ? `${((alv.length / list.length) * 100).toFixed(1)}%` : '0.0%'
-        ]);
-      });
-
-      genRows.push([
-        'TỔNG CỘNG',
-        filteredMembers.length,
-        filteredMembers.filter(m => m.gender === 'Nam').length,
-        filteredMembers.filter(m => m.gender === 'Nữ').length,
-        aliveList.length,
-        aliveList.filter(m => m.gender === 'Nam').length,
-        aliveList.filter(m => m.gender === 'Nữ').length,
-        deceasedList.length,
-        filteredMembers.length ? `${((aliveList.length / filteredMembers.length) * 100).toFixed(1)}%` : '0.0%'
-      ]);
+      const emptyX = () => ({ nam: { a: 0, d: 0 }, nu: { a: 0, d: 0 }, dau: { a: 0, d: 0 }, namSingle: { adult: 0, kid: 0, unk: 0 }, nuSingle: { adult: 0, kid: 0, unk: 0 } });
+      const genRowX = (label, S) => [
+        label,
+        S.nam.a + S.nam.d, S.nu.a + S.nu.d, S.dau.a + S.dau.d, totAll(S),
+        S.nam.a, S.nu.a, S.dau.a, aliveAll(S),
+        deadAll(S),
+        S.namSingle.adult, S.nuSingle.adult,
+        totAll(S) ? `${((aliveAll(S) / totAll(S)) * 100).toFixed(1)}%` : '0.0%'
+      ];
+      allGens.forEach(g => genRows.push(genRowX(`Đời thứ ${g}`, splitX.gens.get(g) || emptyX())));
+      genRows.push(genRowX('TỔNG CỘNG', spX));
+      const totalRowIdxX = genRows.length - 1;
+      genRows.push([]);
+      genRows.push(['Chưa lập gia đình (còn sống)', 'Từ 25 tuổi', 'Dưới 25 tuổi', 'Chưa rõ tuổi']);
+      genRows.push(['Nam chưa có vợ', spX.namSingle.adult, spX.namSingle.kid, spX.namSingle.unk]);
+      genRows.push(['Nữ chưa lấy chồng', spX.nuSingle.adult, spX.nuSingle.kid, spX.nuSingle.unk]);
+      genRows.push(['Ghi chú: Dâu = vợ đang chung sống của nam đinh (không tính chia tay / chưa hôn thú), xếp theo đời của chồng. Cột chưa vợ / chưa chồng trong bảng chỉ tính người còn sống từ 25 tuổi.']);
 
       const wsGen = XLSX.utils.aoa_to_sheet(genRows);
       applyRoyalSheetStyle(wsGen, {
         titleRows: 4,
         headerRowIdx: 5,
-        totalRowIdx: genRows.length - 1,
-        centerCols: [0, 1, 2, 3, 4, 5, 6, 7, 8],
-        colWidths: [18, 12, 12, 12, 14, 16, 16, 14, 20]
+        totalRowIdx: totalRowIdxX,
+        centerCols: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        colWidths: [28, 11, 11, 11, 12, 14, 14, 14, 15, 12, 20, 20, 16]
       });
       XLSX.utils.book_append_sheet(wb, wsGen, '1_Tong_Hop_Theo_Doi');
 
-      const appendMemberSheet = (sheetTitle, bannerTitle, list) => {
+      const appendMemberSheet = (sheetTitle, bannerTitle, list, dauNote) => {
         const rows = [
           [bannerTitle],
           ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
           [`Ngày xuất: ${todayVN} | ${filterDesc}`],
-          [`Tổng số: ${list.length} người (Nam: ${list.filter(m => m.gender === 'Nam').length} | Nữ: ${list.filter(m => m.gender === 'Nữ').length})`],
+          [`Tổng số: ${list.length} người (Nam: ${list.filter(m => m.gender === 'Nam').length} | Nữ: ${list.filter(m => m.gender === 'Nữ').length})${dauNote || ''}`],
           [],
           ['STT', 'Họ và tên', 'Giới tính', 'Đời', 'Cành', 'Năm sinh', 'Tuổi / Hưởng thọ', 'Bậc học / Nhóm tuổi', 'Tình trạng', 'Ngày giỗ (ÂL)', 'Vợ / Chàng rể', 'Số điện thoại', 'Nghề nghiệp / Học vấn', 'Địa chỉ / Nơi cư trú']
         ];
@@ -13883,9 +13958,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         XLSX.utils.book_append_sheet(wb, ws, sheetTitle);
       };
 
-      appendMemberSheet('2_Tat_Ca_Thanh_Vien', 'DANH SÁCH TOÀN BỘ THÀNH VIÊN PHẢ HỆ — DÒNG HỌ NGÔ ĐÌNH', filteredMembers);
-      appendMemberSheet('3_Nguoi_Con_Song', 'DANH SÁCH THÀNH VIÊN CÒN SỐNG — DÒNG HỌ NGÔ ĐÌNH', aliveList);
-      appendMemberSheet('4_Nguoi_Da_Khuat', 'DANH SÁCH TIÊN TỔ ĐÃ KHUẤT & LỊCH GIỖ — DÒNG HỌ NGÔ ĐÌNH', deceasedList);
+      appendMemberSheet('2_Tat_Ca_Thanh_Vien', 'DANH SÁCH TOÀN BỘ THÀNH VIÊN PHẢ HỆ — DÒNG HỌ NGÔ ĐÌNH', filteredMembers, ` + ${spX.dau.a + spX.dau.d} Dâu (xem sheet 7)`);
+      appendMemberSheet('3_Nguoi_Con_Song', 'DANH SÁCH THÀNH VIÊN CÒN SỐNG — DÒNG HỌ NGÔ ĐÌNH', aliveList, ` + ${spX.dau.a} Dâu còn sống (xem sheet 7)`);
+      appendMemberSheet('4_Nguoi_Da_Khuat', 'DANH SÁCH TIÊN TỔ ĐÃ KHUẤT & LỊCH GIỖ — DÒNG HỌ NGÔ ĐÌNH', deceasedList, ` + ${spX.dau.d} Dâu đã khuất (xem sheet 7)`);
       appendMemberSheet(
         '5_Cu_Cao_Nien_60+',
         'DANH SÁCH CÁC CỤ CAO NIÊN TỪ 60 TUỔI TRỞ LÊN — DÒNG HỌ NGÔ ĐÌNH',
@@ -13896,6 +13971,70 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         'DANH SÁCH KHUYẾN HỌC (MẦM NON ĐẾN SAU THPT 0–24 TUỔI) — DÒNG HỌ NGÔ ĐÌNH',
         aliveList.filter(m => m.eduStage !== null).sort((a, b) => (a.numericAge || 0) - (b.numericAge || 0))
       );
+
+      // SHEET 7: DANH SÁCH DÂU (khớp số "Dâu" ở sheet 1)
+      {
+        const cy = new Date().getFullYear();
+        const rowsD = [];
+        filteredMembers.forEach(hm => {
+          if (hm.gender !== 'Nam') return;
+          (getMemberWives(hm) || []).forEach(w => {
+            if (!wifeCountsAsDau(w)) return;
+            const wAlive = !statsWifeDead(w);
+            const by = parseYearNum(w.birthDate || w.birthYear || w.birth);
+            const age = (wAlive && by && by <= cy) ? (cy - by) : null;
+            rowsD.push({ hm, w, wAlive, by, age });
+          });
+        });
+        rowsD.sort((x, y) => (Number(x.hm.gen) - Number(y.hm.gen)) || String(x.w.name).localeCompare(String(y.w.name), 'vi'));
+        const dRows = [
+          ['DANH SÁCH CÁC BÀ DÂU (VỢ CỦA NAM ĐINH) — DÒNG HỌ NGÔ ĐÌNH'],
+          ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
+          [`Ngày xuất: ${todayVN} | ${filterDesc}`],
+          [`Tổng số Dâu: ${rowsD.length} (Còn sống: ${rowsD.filter(r => r.wAlive).length} | Đã khuất: ${rowsD.filter(r => !r.wAlive).length}) — không tính vợ đã chia tay / chưa hôn thú`],
+          [],
+          ['STT', 'Họ và tên Dâu', 'Là vợ của ông', 'Đời (của chồng)', 'Cành', 'Năm sinh', 'Tuổi', 'Tình trạng', 'Quê quán', 'Số điện thoại']
+        ];
+        rowsD.forEach((r, i) => dRows.push([
+          i + 1, r.w.name || '', r.hm.name || '', `Đời ${r.hm.gen}`, r.hm.branchLabel,
+          r.by || '', r.age !== null ? r.age : (r.wAlive ? 'Chưa rõ' : ''),
+          r.wAlive ? 'Còn sống' : 'Đã khuất', r.w.origin || '', r.w.phone || ''
+        ]));
+        const wsD = XLSX.utils.aoa_to_sheet(dRows);
+        applyRoyalSheetStyle(wsD, { titleRows: 4, headerRowIdx: 5, centerCols: [0, 3, 4, 5, 6, 7, 9], colWidths: [6, 28, 28, 14, 16, 11, 10, 13, 28, 15] });
+        XLSX.utils.book_append_sheet(wb, wsD, '7_Con_Dau');
+      }
+
+      // SHEET 8: NAM CHƯA CÓ VỢ & NỮ CHƯA LẤY CHỒNG (người còn sống; khớp thẻ "Chưa lập gia đình")
+      {
+        const rowsS = [];
+        aliveList.forEach(m => {
+          let kind = '';
+          if (m.gender === 'Nữ') { if (!statsHasHusband(m)) kind = 'Nữ chưa lấy chồng'; }
+          else if (m.gender === 'Nam') { if (!(getMemberWives(m) || []).length && !String(m.spouse || '').trim()) kind = 'Nam chưa có vợ'; }
+          if (!kind) return;
+          const age = m.numericAge;
+          rowsS.push({ m, kind, grp: age === null ? 'Chưa rõ tuổi' : (age < 25 ? 'Dưới 25 tuổi' : 'Từ 25 tuổi') });
+        });
+        const ord = { 'Từ 25 tuổi': 0, 'Dưới 25 tuổi': 1, 'Chưa rõ tuổi': 2 };
+        rowsS.sort((x, y) => (x.kind === y.kind ? 0 : (x.kind < y.kind ? 1 : -1)) || (ord[x.grp] - ord[y.grp]) || ((y.m.numericAge || 0) - (x.m.numericAge || 0)));
+        const cnt = (k, g) => rowsS.filter(r => r.kind === k && r.grp === g).length;
+        const sRows = [
+          ['DANH SÁCH NAM CHƯA CÓ VỢ & NỮ CHƯA LẤY CHỒNG (CÒN SỐNG) — DÒNG HỌ NGÔ ĐÌNH'],
+          ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
+          [`Ngày xuất: ${todayVN} | ${filterDesc}`],
+          [`Nam chưa có vợ: ${cnt('Nam chưa có vợ', 'Từ 25 tuổi')} (từ 25 tuổi) + ${cnt('Nam chưa có vợ', 'Dưới 25 tuổi')} (dưới 25) + ${cnt('Nam chưa có vợ', 'Chưa rõ tuổi')} (chưa rõ tuổi) | Nữ chưa lấy chồng: ${cnt('Nữ chưa lấy chồng', 'Từ 25 tuổi')} (từ 25 tuổi) + ${cnt('Nữ chưa lấy chồng', 'Dưới 25 tuổi')} (dưới 25) + ${cnt('Nữ chưa lấy chồng', 'Chưa rõ tuổi')} (chưa rõ tuổi)`],
+          [],
+          ['STT', 'Họ và tên', 'Phân loại', 'Nhóm tuổi', 'Đời', 'Cành', 'Năm sinh', 'Tuổi', 'Số điện thoại', 'Địa chỉ / Nơi cư trú']
+        ];
+        rowsS.forEach((r, i) => sRows.push([
+          i + 1, r.m.name || '', r.kind, r.grp, `Đời ${r.m.gen}`, r.m.branchLabel, r.m.birth || '',
+          r.m.numericAge !== null ? r.m.numericAge : 'Chưa rõ', r.m.phone || '', r.m.location || 'Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh'
+        ]));
+        const wsS = XLSX.utils.aoa_to_sheet(sRows);
+        applyRoyalSheetStyle(wsS, { titleRows: 4, headerRowIdx: 5, centerCols: [0, 2, 3, 4, 5, 6, 7, 8], colWidths: [6, 28, 20, 15, 10, 16, 11, 9, 15, 32] });
+        XLSX.utils.book_append_sheet(wb, wsS, '8_Chua_Vo_Chua_Chong');
+      }
 
       XLSX.writeFile(wb, `Bao_Cao_Thong_Ke_Toan_Dien_Ho_Ngo_Dinh_${dateStr}.xlsx`);
     }
@@ -13919,6 +14058,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       const aliveList = filteredMembers.filter(m => !m.deceased);
       const deceasedList = filteredMembers.filter(m => m.deceased);
+      const spY = statsSplitData(filteredMembers).total;
       const getEldersMinAge = (minAge) => aliveList
         .filter(m => m.numericAge !== null && m.numericAge >= minAge)
         .sort((a, b) => b.numericAge - a.numericAge);
@@ -13938,13 +14078,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (type === 'alive') {
         targetList = aliveList;
         reportTitle = 'DANH SÁCH TẤT CẢ NGƯỜI CÒN SỐNG — DÒNG HỌ NGÔ ĐÌNH';
-        summaryLine = `Tổng số người còn sống: ${aliveList.length} người (Nam: ${aliveList.filter(m => m.gender === 'Nam').length} | Nữ: ${aliveList.filter(m => m.gender === 'Nữ').length})`;
+        summaryLine = `Tổng số người còn sống: ${aliveList.length} người (Nam: ${aliveList.filter(m => m.gender === 'Nam').length} | Nữ: ${aliveList.filter(m => m.gender === 'Nữ').length}) + ${spY.dau.a} Dâu còn sống`;
         sheetName = 'Nguoi Con Song';
         fileName = `Danh-Sach-Nguoi-Con-Song-Ho-Ngo-Dinh-${dateStr}.xlsx`;
       } else if (type === 'deceased') {
         targetList = deceasedList;
         reportTitle = 'DANH SÁCH NGƯỜI ĐÃ KHUẤT & LỊCH NGÀY GIỖ — DÒNG HỌ NGÔ ĐÌNH';
-        summaryLine = `Tổng số người đã khuất: ${deceasedList.length} vị (Nam: ${deceasedList.filter(m => m.gender === 'Nam').length} | Nữ: ${deceasedList.filter(m => m.gender === 'Nữ').length})`;
+        summaryLine = `Tổng số người đã khuất: ${deceasedList.length} vị (Nam: ${deceasedList.filter(m => m.gender === 'Nam').length} | Nữ: ${deceasedList.filter(m => m.gender === 'Nữ').length}) + ${spY.dau.d} Dâu đã khuất`;
         sheetName = 'Nguoi Da Khuat';
         fileName = `Danh-Sach-Nguoi-Da-Khuat-Ho-Ngo-Dinh-${dateStr}.xlsx`;
       } else if (type === 'elders' || type === 'elders_60') {
@@ -14010,11 +14150,14 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       } else {
         targetList = filteredMembers;
         reportTitle = 'DANH SÁCH TẤT TẦN TẬT THÀNH VIÊN PHẢ HỆ — DÒNG HỌ NGÔ ĐÌNH';
-        summaryLine = `Tổng cộng: ${filteredMembers.length} thành viên | Còn sống: ${aliveList.length} người | Đã khuất: ${deceasedList.length} vị`;
+        summaryLine = `Tổng cộng: ${filteredMembers.length} thành viên | Còn sống: ${aliveList.length} người | Đã khuất: ${deceasedList.length} vị | Chưa kể ${spY.dau.a + spY.dau.d} Dâu (Nam: ${filteredMembers.filter(m => m.gender === 'Nam').length} | Nữ: ${filteredMembers.filter(m => m.gender === 'Nữ').length})`;
         sheetName = 'Tat Ca Thanh Vien';
         fileName = `Danh-Sach-Tat-Tan-Tat-Ho-Ngo-Dinh-${dateStr}.xlsx`;
       }
 
+      const eldMin = ({ elders: 60, elders_60: 60, elders_70: 70, elders_80: 80, elders_90: 90, elders_100: 100 })[type];
+      const dauElders = eldMin ? statsElderDau(filteredMembers, eldMin) : [];
+      if (eldMin) summaryLine += ` + ${dauElders.length} Dâu (tổng ${targetList.length + dauElders.length} cụ)`;
       const rows = [
         [reportTitle],
         ['Địa chỉ: Làng Phúc Hoà, TDP. Thống Nhất, phường Hiệp Hoà, TP. Bắc Ninh'],
@@ -14045,9 +14188,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         ]
       ];
 
-      targetList.forEach((m, idx) => {
+      const memberEntries = targetList.map(m => ({ age: m.numericAge || 0, build: (idx) => {
         const isFem = m.gender === 'Nữ';
-        rows.push([
+        return [
           idx + 1,
           m.name || '',
           m.gender || '',
@@ -14068,8 +14211,33 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           m.job || '',
           m.location || 'Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh',
           m.bio || ''
-        ]);
-      });
+        ];
+      } }));
+      const dauEntries = dauElders.map(d => ({ age: d.age, build: (idx) => [
+        idx + 1,
+        d.w.name || '',
+        'Dâu',
+        `Đời ${d.hm.gen}`,
+        d.hm.branchLabel || '',
+        d.w.phone || '',
+        d.w.cccd || '',
+        `Vợ ông ${husbandPlainName(d.hm)}${d.hm.deceased ? ' (đã mất)' : ''}`,
+        d.w.origin || '',
+        d.w.phone || '',
+        d.w.cccd || '',
+        d.by || '',
+        d.age,
+        'Dâu',
+        'Còn sống',
+        '',
+        '',
+        '',
+        '',
+        ''
+      ] }));
+      const allEntries = memberEntries.concat(dauEntries);
+      if (eldMin) allEntries.sort((x, y) => y.age - x.age);
+      allEntries.forEach((e, i) => rows.push(e.build(i)));
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -20690,6 +20858,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       });
     }
 
+    function gp7ToggleBio(btn) {
+      const box = btn.previousElementSibling;
+      if (!box) return;
+      const open = box.classList.toggle('gp7-clamp') === false;
+      btn.textContent = open ? 'Thu gọn ▴' : 'Xem thêm ▾';
+    }
+
     function renderPhado1894Section() {
       if (!phado1894Data) return;
       const meta = phado1894Data.metadata || {};
@@ -20707,6 +20882,31 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const notesEl = document.getElementById('gp1894NotesList');
       if (notesEl && Array.isArray(meta.luu_y_khao_cuu) && meta.luu_y_khao_cuu.length) {
         notesEl.innerHTML = meta.luu_y_khao_cuu.map(n => `<li>${escapeGpHtml(n)}</li>`).join('');
+      }
+
+      const cardsBox = document.getElementById('gp7GenCards');
+      if (cardsBox && gens.length) {
+        cardsBox.innerHTML = gens.map(g => {
+          const bioRaw = String(g.tieu_su_chi_tiet || '');
+          const bioHtml = escapeGpHtml(bioRaw).replace(/\n/g, '<br>');
+          const refs = g.trang_goc ? linkifyPageRefs(g.trang_goc) : '';
+          const long = bioRaw.length > 220;
+          return `
+            <div class="gp7-card rounded-xl border border-amber-300 bg-white overflow-hidden shadow-xs">
+              <div class="flex items-start justify-between gap-2 bg-[#8B1E1E] text-amber-100 px-3 py-2">
+                <div class="font-serif-vn font-bold text-sm leading-snug">${escapeGpHtml(g.the_thu || '').replace(/\n/g, '<br>')}</div>
+                ${refs ? `<div class="gp7-refs shrink-0 flex flex-wrap justify-end gap-1 text-[11px] max-w-[45%]">${refs}</div>` : ''}
+              </div>
+              <div class="px-3 py-2.5 space-y-1">
+                <div class="text-[10.5px] font-bold uppercase tracking-wide text-stone-500">Nhân vật tiêu biểu</div>
+                <div class="text-sm font-semibold text-stone-900 leading-snug">${escapeGpHtml(g.nhan_vat_tieu_bieu || '—').replace(/\n/g, '<br>')}</div>
+                ${bioRaw ? `
+                <div class="pt-1 text-[10.5px] font-bold uppercase tracking-wide text-stone-500">Tiểu sử, phối ngẫu, con cái &amp; phần mộ</div>
+                <div class="gp7-bio ${long ? 'gp7-clamp' : ''} text-[13px] text-stone-700 leading-relaxed">${bioHtml}</div>
+                ${long ? '<button type="button" class="gp7-more" onclick="gp7ToggleBio(this)">Xem thêm ▾</button>' : ''}` : ''}
+              </div>
+            </div>`;
+        }).join('');
       }
 
       const tbody = document.getElementById('gp7GenTableBody');
@@ -20737,10 +20937,10 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       const quickGrid = document.getElementById('gpQuickPageGrid');
       if (quickGrid) {
-        quickGrid.innerHTML = `<span class="text-[11px] font-bold text-stone-600 mr-1">Chọn nhanh trang:</span>` +
+        quickGrid.innerHTML =
           pages.map(p => `
             <button type="button" onclick="openSpecificGiaPhaPage(${p.trang})" data-quick-page="${p.trang}"
-              class="gp-quick-btn w-7 h-7 rounded-md text-[11px] font-bold border border-amber-300 bg-white hover:bg-[#8B1E1E] hover:text-amber-100 text-stone-800 transition cursor-pointer"
+              class="gp-quick-btn rounded-md font-bold border border-amber-300 bg-white hover:bg-[#8B1E1E] hover:text-amber-100 text-stone-800 transition cursor-pointer"
               title="${escapeGpHtml(p.tieu_de)}">${p.trang}</button>
           `).join('');
       }
@@ -20767,9 +20967,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function buildGiaPhaPageCardHtml(p, totalAll) {
       return `
         <div class="gia-pha-page-card bg-white border border-amber-300 rounded-xl overflow-hidden shadow-xs" data-page-num="${p.trang}">
-          <div class="bg-gradient-to-r from-[#8B1E1E] to-[#681212] text-amber-100 px-3.5 py-2 flex items-center justify-between gap-2">
-            <span class="font-serif-vn font-bold text-xs md:text-sm">${escapeGpHtml(p.tieu_de)}</span>
-            <span class="text-[11px] bg-amber-500/25 border border-amber-300/40 px-2 py-0.5 rounded-full shrink-0">Ảnh gốc trang ${p.trang}/${totalAll}</span>
+          <div class="bg-gradient-to-r from-[#8B1E1E] to-[#681212] text-amber-100 px-3.5 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
+            <span class="font-serif-vn font-bold text-xs md:text-sm leading-snug">${escapeGpHtml(p.tieu_de)}</span>
+            <span class="text-[10.5px] sm:text-[11px] bg-amber-500/25 border border-amber-300/40 px-2 py-0.5 rounded-full shrink-0 self-start sm:self-auto">Ảnh gốc trang ${p.trang}/${totalAll}</span>
           </div>
           <div class="p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
             <div class="sm:col-span-4 flex flex-col items-center">
