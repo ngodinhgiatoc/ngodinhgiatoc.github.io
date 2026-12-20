@@ -5468,6 +5468,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2" id="fundSummaryCards"></div>
       </div>
 
+      <!-- 1b. LỊCH SỬ NỘP QUỸ CỦA TÔI (lưu mã trên máy khách, không cần đăng nhập) -->
+      <div id="pfHistBar" class="fund-section-card px-4 py-3 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-serif-vn text-sm md:text-base font-bold text-[#8B1E1E]">🧾 Lịch sử nộp quỹ của tôi</div>
+          <div class="text-[11px] text-stone-500 leading-snug mt-0.5">Xem lại các lần nộp quỹ đã tạo mã trên thiết bị này và trạng thái hiện tại.</div>
+        </div>
+        <button type="button" onclick="pfHistOpen()" class="btn-fund btn-fund-gold px-3.5 py-2 text-xs shrink-0">Xem <span id="pfHistCount"></span></button>
+      </div>
+
       <!-- 2. SỔ THEO DÕI THU CHI CHI TIẾT -->
       <div class="fund-section-card p-5 md:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -15902,6 +15911,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       if (!pfTxn || pfTxn.committed) return;
       pfTxn.committed = true;
       pfSaveLocal(pfTxn.code, pfTxn.token);
+      try { pfHistAdd(pfTxn.rec); } catch (e) {}
     }
     function pfDropIfUncommitted() {
       if (pfTxn && !pfTxn.committed && pfTxn.rec && pfTxn.rec.status === 'pending') cancelPayTxn();
@@ -15919,6 +15929,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           body: JSON.stringify({ status: 'claimed', statusText: 'Người nộp báo đã chuyển — chờ xác nhận', claimedAt: Date.now(), claimedAtText: new Date().toLocaleString('vi-VN'), claimRef: String(ref).trim().slice(0, 60), claimToken: t.token })
         });
         if (!res.ok) return alert('Chưa gửi được báo cáo (HTTP ' + res.status + '). Vui lòng liên hệ Ban quản lý kèm mã ' + t.code + ' và biên lai.');
+        try { pfHistAdd(pfTxn && pfTxn.rec ? pfTxn.rec : { code: t.code }); } catch (e) {}
         if (pfTxn && pfTxn.rec) { pfTxn.rec.status = 'claimed'; renderPayStatus(); }
         if (pfTxn && pfPollNow) pfPollNow(); else pfBannerCheck();
       } catch (e) { alert('Không kết nối được máy chủ. Vui lòng thử lại.'); }
@@ -16517,6 +16528,110 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     function pfClearLocal(code) {
       try { const o = JSON.parse(localStorage.getItem(PF_LS) || 'null'); if (!o || !code || o.code === code) localStorage.removeItem(PF_LS); } catch (e) {}
     }
+    /* ===== LỊCH SỬ NỘP QUỸ CỦA TÔI =====
+       Mã giao dịch (6 số) + vài thông tin tóm tắt được nhớ trong localStorage của CHÍNH thiết bị này (không cần đăng nhập, không lộ dữ liệu người khác).
+       Mỗi lần mở danh sách, hỏi máy chủ trạng thái hiện tại của từng mã (fund_payments/<mã>, đọc công khai theo từng mã). */
+    const PF_HIST_LS = 'ngodinh_pf_history_v1';
+    const PF_HIST_MAX = 50, PF_HIST_SHOW = 30, PF_HIST_HIDE_PAID_MS = 365 * 24 * 3600 * 1000;
+    let pfHistSeq = 0;
+    function pfHistLoad() {
+      try {
+        const a = JSON.parse(localStorage.getItem(PF_HIST_LS) || '[]');
+        return Array.isArray(a) ? a.filter(x => x && /^[0-9]{6}$/.test(String(x.code))) : [];
+      } catch (e) { return []; }
+    }
+    function pfHistSave(a) { try { localStorage.setItem(PF_HIST_LS, JSON.stringify(a.slice(0, PF_HIST_MAX))); } catch (e) {} }
+    function pfHistAdd(rec) {
+      if (!rec || !/^[0-9]{6}$/.test(String(rec.code || ''))) return;
+      const code = String(rec.code);
+      const a = pfHistLoad();
+      const old = a.find(x => String(x.code) === code) || {};
+      const next = {
+        code, ts: old.ts || Date.now(),
+        fundName: rec.fundName || old.fundName || '', amount: Number(rec.amount || old.amount || 0),
+        payer: rec.payer || old.payer || '', proxy: rec.proxy || old.proxy || ''
+      };
+      pfHistSave([next, ...a.filter(x => String(x.code) !== code)]);
+      pfHistRefreshBar();
+    }
+    function pfHistRefreshBar() {
+      try {
+        // Mã đang chờ từ phiên bản cũ (chưa có trong lịch sử) → đưa vào
+        const o = pfLoadLocal();
+        if (o && /^[0-9]{6}$/.test(String(o.code || '')) && !pfHistLoad().some(x => String(x.code) === String(o.code))) {
+          pfHistSave([{ code: String(o.code), ts: o.ts || Date.now(), fundName: '', amount: 0, payer: '', proxy: '' }, ...pfHistLoad()]);
+        }
+      } catch (e) {}
+      const n = pfHistLoad().length;
+      const el = document.getElementById('pfHistCount');
+      if (el) el.textContent = n ? '(' + n + ')' : '';
+    }
+    function pfHistOpen() {
+      const m = document.getElementById('pfHistModal'); if (!m) return;
+      m.classList.remove('hidden'); m.classList.add('flex');
+      pfHistRender();
+    }
+    function pfHistClose() {
+      const m = document.getElementById('pfHistModal'); if (!m) return;
+      m.classList.add('hidden'); m.classList.remove('flex');
+      pfHistSeq++;
+    }
+    function pfHistStatusInfo(rec) {
+      switch (rec && rec.status) {
+        case 'paid': return { icon: '✅', text: 'Đã nhận tiền — xin cảm tạ!', border: 'border-emerald-400', bg: 'bg-emerald-50', color: 'text-emerald-800' };
+        case 'claimed': return { icon: '📨', text: 'Đã báo chuyển khoản — chờ Ban quản lý đối chiếu', border: 'border-sky-400', bg: 'bg-sky-50', color: 'text-sky-800' };
+        case 'pending': return { icon: '⏳', text: 'Chờ nhận được tiền (chờ đối soát)', border: 'border-amber-300', bg: 'bg-amber-50', color: 'text-amber-800' };
+        case 'cancelled': return { icon: '✖', text: 'Đã hủy mã (không chuyển khoản)', border: 'border-stone-300', bg: 'bg-stone-50', color: 'text-stone-600' };
+        case 'rejected': return { icon: '⚠️', text: 'Ban quản lý chưa thấy tiền — vui lòng liên hệ kèm mã giao dịch', border: 'border-red-300', bg: 'bg-red-50', color: 'text-red-800' };
+        default: return { icon: '❔', text: 'Không tìm thấy giao dịch trên hệ thống', border: 'border-stone-300', bg: 'bg-stone-50', color: 'text-stone-600' };
+      }
+    }
+    async function pfHistRender() {
+      const box = document.getElementById('pfHistList'); if (!box) return;
+      const seq = ++pfHistSeq;
+      const list = pfHistLoad().slice(0, PF_HIST_SHOW);
+      if (!list.length) {
+        box.innerHTML = '<div class="text-center text-stone-500 py-4 leading-snug">Chưa có giao dịch nào trên thiết bị này.<br>Sau khi bạn tạo mã và lưu mã / chuyển khoản, giao dịch sẽ hiện ở đây.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="text-center text-stone-500 py-4">⏳ Đang kiểm tra trạng thái...</div>';
+      const results = await Promise.all(list.map(async x => {
+        try {
+          const r = await fetch(fbPublicUrl(`${FUND_TX_ROOT}/${x.code}`));
+          if (!r.ok) return { err: true };
+          return { rec: await r.json() };
+        } catch (e) { return { err: true }; }
+      }));
+      if (seq !== pfHistSeq) return;   // đã đóng / mở lại → bỏ kết quả cũ
+      const now = Date.now();
+      const rows = list.map((x, i) => {
+        const res = results[i], rec = res.rec || null;
+        if (rec && rec.status === 'paid' && now - Number(rec.paidAt || x.ts || now) > PF_HIST_HIDE_PAID_MS) return '';
+        const st = res.err ? { icon: '📡', text: 'Chưa kiểm tra được trạng thái (mất kết nối) — bấm "Làm mới" để thử lại', border: 'border-stone-300', bg: 'bg-stone-50', color: 'text-stone-600' } : pfHistStatusInfo(rec);
+        const fundName = (rec && rec.fundName) || x.fundName || 'Nộp quỹ';
+        const amount = Number((rec && (rec.paidAmount || rec.amount)) || x.amount || 0);
+        const payer = (rec && rec.payer) || x.payer || '', proxy = (rec && rec.proxy) || x.proxy || '';
+        const when = (rec && rec.status === 'paid' && rec.paidAtText) ? rec.paidAtText : ((rec && rec.createdAtText) || new Date(x.ts || now).toLocaleString('vi-VN'));
+        return `<div class="rounded-lg border ${st.border} ${st.bg} px-2.5 py-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-[11.5px] min-w-0 break-words text-stone-900">${fundEsc(fundName)}</div>
+            <div class="font-bold text-emerald-800 whitespace-nowrap">${amount ? amount.toLocaleString('vi-VN') + ' đ' : ''}</div>
+          </div>
+          <div class="mt-0.5 font-semibold ${st.color} leading-snug">${st.icon} ${st.text}</div>
+          <div class="mt-0.5 text-stone-600 leading-snug">Mã <span class="font-mono font-bold">${fundEsc(x.code)}</span> · ${fundEsc(when)}${payer ? '<br>Người nộp: ' + fundEsc(payer) + (proxy ? ' (nộp hộ: ' + fundEsc(proxy) + ')' : '') : ''}</div>
+          <div class="mt-0.5 text-right"><button type="button" onclick="pfHistRemove('${fundEsc(x.code)}')" class="text-[10px] text-stone-500 underline cursor-pointer" style="min-height:auto">Xóa khỏi máy này</button></div>
+        </div>`;
+      }).filter(Boolean);
+      box.innerHTML = rows.length ? rows.join('') : '<div class="text-center text-stone-500 py-4">Không có giao dịch nào cần hiển thị.</div>';
+    }
+    async function pfHistRemove(code) {
+      if (!(await appConfirm('Xóa dòng này khỏi lịch sử trên máy này?\nGiao dịch trên hệ thống không bị ảnh hưởng.', { okText: 'Xóa' }))) return;
+      pfHistSave(pfHistLoad().filter(x => String(x.code) !== String(code)));
+      pfHistRefreshBar();
+      pfHistRender();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pfHistRefreshBar); else pfHistRefreshBar();
+
     function pfBannerEl() {
       let el = document.getElementById('pfBanner');
       if (!el) {
@@ -21838,6 +21953,23 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <button id="pfSaveBtn" type="button" onclick="savePayQr()" disabled class="btn-fund btn-fund-red w-full mt-auto">💾 Lưu mã &amp; Chuyển khoản nhanh</button>
           </div>
         </div>
+        <button type="button" onclick="pfHistOpen()" class="w-full text-center text-[10.5px] font-semibold text-[#8B1E1E] underline cursor-pointer pt-0.5" style="min-height:auto">🧾 Xem lịch sử nộp quỹ của tôi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI: LỊCH SỬ NỘP QUỸ CỦA TÔI -->
+  <div id="pfHistModal" onclick="if(event.target===this) pfHistClose()" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-2" style="z-index:9500">
+    <div class="bg-[#FFFDF9] border-2 border-[#C59B27] rounded-xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden" style="max-height:88vh">
+      <div class="royal-header-bg text-amber-100 px-3 py-2 flex items-center justify-between gap-2 border-b border-[#C59B27]">
+        <h4 class="font-serif-vn font-bold text-sm">🧾 Lịch sử nộp quỹ của tôi</h4>
+        <button type="button" onclick="pfHistClose()" class="text-amber-200 hover:text-white font-bold text-base leading-none cursor-pointer" style="min-height:auto">✕</button>
+      </div>
+      <div class="px-3 py-1.5 text-[10.5px] leading-snug text-stone-600 border-b border-amber-200 bg-amber-50/60">Chỉ gồm các lần nộp quỹ đã tạo mã trên <b>thiết bị / trình duyệt này</b> (đổi máy hoặc xóa dữ liệu trình duyệt sẽ mất danh sách). Trạng thái do hệ thống cập nhật.</div>
+      <div id="pfHistList" class="p-2 space-y-1.5 overflow-y-auto text-[11px]"></div>
+      <div class="px-3 py-2 border-t border-amber-200 flex items-center justify-between gap-2">
+        <button type="button" onclick="pfHistRender()" class="btn-fund btn-fund-gold px-3 py-1.5 text-xs">🔄 Làm mới</button>
+        <button type="button" onclick="pfHistClose()" class="px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold cursor-pointer">Đóng</button>
       </div>
     </div>
   </div>
