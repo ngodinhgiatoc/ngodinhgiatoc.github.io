@@ -2054,6 +2054,15 @@ document.addEventListener('DOMContentLoaded', function () {
 </style>
 
   <style id="mobile-fixes-4">
+  /* ===== Nhấn vào tên người → về thẻ người đó trên Gia phả ===== */
+  [data-goto-member] { cursor: pointer; -webkit-tap-highlight-color: rgba(197, 155, 39, 0.28); }
+  tr[data-goto-member]:hover { background: #FFF1CF !important; }
+  tr[data-goto-member]:active { background: #FDE3A0 !important; }
+  tr[data-goto-member] > td:first-child { box-shadow: inset 3px 0 0 transparent; }
+  tr[data-goto-member]:hover > td:first-child { box-shadow: inset 3px 0 0 #C59B27; }
+  div[data-goto-member]:hover, .ct-name[data-goto-member]:hover { text-decoration: underline; text-decoration-color: rgba(139, 30, 30, .45); text-underline-offset: 3px; }
+  div[data-goto-member]:active { opacity: .85; }
+  .goto-link { color: #8B1E1E; font-weight: 700; text-decoration: underline dotted; text-underline-offset: 3px; }
   /* ===== Thanh nút lọc ở mục Khen thưởng / Thăm hỏi: cao bằng nhau, dãn đều, thẳng hàng ===== */
   .stats-toolbar { align-items: stretch !important; }
   .stats-toolbar > select, .stats-toolbar > button { box-sizing: border-box; min-height: 42px; line-height: 1.2; margin: 0; }
@@ -10998,6 +11007,56 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       });
     }
 
+
+    /* ===== NHẤN VÀO TÊN NGƯỜI Ở BẤT KỲ DANH SÁCH NÀO → CHUYỂN VỀ GIA PHẢ, CHỌN ĐÚNG THẺ NGƯỜI ĐÓ ===== */
+    function gotoAttr(memberId, tip) {
+      if (memberId === null || memberId === undefined || memberId === '') return '';
+      const id = String(memberId).replace(/[^\w\-.:]/g, '');
+      if (!id) return '';
+      return ` data-goto-member="${id}" title="${String(tip || 'Nhấn để xem thẻ người này trên Gia phả').replace(/"/g, '&quot;')}"`;
+    }
+    /* Tìm mã thành viên của một bản tin báo (khen thưởng / thăm hỏi / ...): ưu tiên memberId, không có thì khớp đúng 1 tên trong phả đồ */
+    function reportMemberId(rec, name) {
+      const ms = state.members || [];
+      const id = rec && (rec.memberId != null ? rec.memberId : (rec.data && rec.data.memberId));
+      if (id !== null && id !== undefined && id !== '' && ms.some(m => String(m.id) === String(id))) return String(id);
+      const key = noAccentUpper(name || '');
+      if (!key) return '';
+      const hits = ms.filter(m => noAccentUpper(m.name) === key);
+      return hits.length === 1 ? String(hits[0].id) : '';
+    }
+    function goToMemberInTree(memberId) {
+      if (memberId === null || memberId === undefined || memberId === '') return;
+      const id = String(memberId);
+      if (!(state.members || []).some(m => String(m.id) === id)) return;          // người này chưa có trong phả đồ
+      // Đóng các hộp thoại nộp quỹ đang nổi (nếu bấm từ trong đó)
+      ['payBankModal', 'payFundModal', 'payRemindModal'].forEach(mid => {
+        const el = document.getElementById(mid);
+        if (el && !el.classList.contains('hidden')) { try { closeModal(mid); } catch (e) {} el.classList.remove('flex', 'pf-out'); el.classList.add('hidden'); }
+      });
+      const wasTree = (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'tree');
+      if (!wasTree) { try { switchTab('tree'); } catch (e) {} }
+      window.__treeUserMoved = true;                                              // không tự căn lại trục sơ đồ làm lệch thẻ vừa chọn
+      let tries = 0;
+      const attempt = () => {
+        const ready = document.querySelector('#familyTreeContainer .tree-node[data-mid="' + id + '"]');
+        if (ready || tries >= 30) { try { selectChildInTree(id); } catch (e) { try { focusTreeMemberWithRedHighlight(id, true); } catch (e2) {} } return; }
+        tries++; setTimeout(attempt, 120);
+      };
+      setTimeout(attempt, wasTree ? 0 : 220);
+    }
+    document.addEventListener('click', function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const el = t.closest('[data-goto-member]');
+      if (!el) return;
+      // Không chen vào các nút / liên kết / ô nhập nằm trong dòng (xuất Excel, xóa, xem ảnh...)
+      const inner = t.closest('a, button, input, select, textarea, label, summary, [data-no-goto]');
+      if (inner && el.contains(inner)) return;
+      ev.preventDefault();
+      goToMemberInTree(el.getAttribute('data-goto-member'));
+    });
+
     // Nhấn vào một con trong danh sách: chọn và làm sáng thẻ của người đó trên sơ đồ
     function selectChildInTree(memberId) {
       focusTreeMemberWithRedHighlight(memberId, false);
@@ -11794,7 +11853,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
               ${m.motherName ? `<div class="text-xs font-semibold text-emerald-800 mt-0.5">${hbIcon('baby', 18)} Do bà: ${m.motherName} sinh ra</div>` : ''}
             </div>
           </div>
-          <p><strong>Cha là:</strong> ${parent ? parent.name : 'Thủy tổ khai canh'}</p>
+          <p><strong>Cha là:</strong> ${parent ? `<span class="goto-link"${gotoAttr(parent.id)}>${parent.name}</span>` : 'Thủy tổ khai canh'}</p>
           ${(formatMemberOrderLabel(m) || m.childRole) ? `<p><strong>Thứ tự &amp; Vai trò:</strong> <span class="font-semibold text-[#8B1E1E]">${[formatMemberOrderLabel(m), m.childRole].filter(Boolean).join(' — ')}</span></p>` : ''}
           ${wivesDetailHtml}
           ${childrenSummaryHtml}
@@ -13060,7 +13119,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const ws = getMemberWives(e).map(w => String(w.name || '').trim()).filter(Boolean);
           note = ws.length ? (ws.length > 1 ? 'Các bà vợ: ' : 'Vợ: bà ') + ws.join(' • ') : '';
         }
-        return { kind, name: e.name, gen: e.gen, birth: e.birth, age: e.age, note };
+        return { kind, name: e.name, gen: e.gen, birth: e.birth, age: e.age, note, mid: e.id };
       });
       /* Các bà dâu còn sống (vợ của các ông trong phả đồ) từ 60 tuổi trở lên */
       filteredMembers.forEach(hm => {
@@ -13070,7 +13129,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const by = parseYearNum(w.birthDate || w.birthYear || w.birth);
           const wa = by && by <= currentYear ? currentYear - by : null;
           if (wa === null || wa < 60 || wa > 130) return;
-          eldersAll.push({ kind: 'dau', name: w.name, gen: hm.gen, birth: String(by), age: wa, note: 'Vợ ông ' + husbandPlainName(hm) + (isMemberDeceased(hm) ? ' (đã mất)' : '') });
+          eldersAll.push({ kind: 'dau', name: w.name, gen: hm.gen, birth: String(by), age: wa, note: 'Vợ ông ' + husbandPlainName(hm) + (isMemberDeceased(hm) ? ' (đã mất)' : ''), mid: hm.id });
         });
       });
       eldersAll.sort((a, b) => b.age - a.age);
@@ -13085,7 +13144,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         };
         elderBody.innerHTML = eldersAll.length
           ? eldersAll.map(e => `
-              <tr class="hover:bg-amber-50/70">
+              <tr class="hover:bg-amber-50/70"${gotoAttr(e.mid, e.kind === 'dau' ? 'Nhấn để xem thẻ người chồng trên Gia phả' : '')}>
                 <td class="p-2.5 font-semibold text-stone-900">${escapeHtmlAttr(e.name)}<div class="mt-0.5 text-[11px] font-normal text-stone-600 leading-snug">${kindTag[e.kind]}${e.note ? escapeHtmlAttr(e.note) : '<span class="italic text-stone-400">chưa có thông tin vợ/chồng</span>'}</div></td>
                 <td class="p-2.5 text-center text-stone-600">Đời ${e.gen}</td>
                 <td class="p-2.5 text-center text-stone-600">${escapeHtmlAttr(e.birth)}</td>
@@ -13370,7 +13429,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           ? `<button type="button" onclick="confirmDeleteMeritReport('${ctEsc(item.key)}','${ctEsc(item.childName)}')" class="px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-800 text-white text-[11px] font-bold shadow-sm border border-red-900/30 cursor-pointer" style="background-color:#B91C1C;color:#FFFFFF;">✖ Từ chối</button>`
           : `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Đã nhận</span>`;
 
-        return `<tr class="hover:bg-amber-50/70">
+        return `<tr class="hover:bg-amber-50/70"${gotoAttr(reportMemberId(item, item.childName))}>
           <td class="p-2.5 text-center font-bold text-stone-700">${idx + 1}</td>
           <td class="p-2.5 text-center">${portraitHtml}</td>
           <td class="p-2.5">
@@ -13581,7 +13640,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const paper = !it.dischargeId && !it.dischargeUrl ? '<span class="text-stone-400 text-xs">—</span>'
           : canSeePaper && link ? `<a href="${ctEsc(link)}" target="_blank" rel="noopener" class="inline-flex flex-col items-center gap-1 text-[11px] text-blue-700 hover:underline font-semibold">${thumb ? `<img src="${ctEsc(thumb)}" alt="Giấy ra viện" class="w-16 h-12 object-contain rounded border border-amber-300 bg-white">` : ''}<span>Xem giấy ra viện</span></a>`
           : '<span class="inline-block px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-semibold">✔ Đã có</span>';
-        return `<tr class="hover:bg-amber-50/70">
+        return `<tr class="hover:bg-amber-50/70"${gotoAttr(reportMemberId(it, it.name))}>
           <td class="p-2.5 text-center font-bold text-stone-700">${idx + 1}</td>
           <td class="p-2.5"><div class="font-bold text-[#8B1E1E]">${ctEsc(it.name)}</div>${it.birth ? `<div class="text-[11px] text-stone-500">SN ${ctEsc(it.birth)}</div>` : ''}<div class="text-[11px] text-amber-800 font-semibold">Năm ${ctEsc(it.year || '—')}</div></td>
           <td class="p-2.5 text-xs text-stone-700">${it.parentText ? `<div>${/^Vợ của/i.test(it.parentText) ? '👩' : '👨‍👩‍👧 Con của:'} <strong>${ctEsc(it.parentText)}</strong></div>` : ''}${it.spouseText ? `<div>💑 ${ctEsc(it.spouseText)}</div>` : ''}${!it.parentText && !it.spouseText ? '—' : ''}</td>
@@ -14552,8 +14611,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             + (sp.length ? `; ${isF ? 'chồng là' : 'vợ là'} ${sp.map(nm).join(', ')}` : '');
         };
         const line = it => it.days === 0
-          ? `<div class="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-sm text-red-900"><span class="font-bold">🔔 Hôm nay, ngày ${it.day}/${it.month} ÂL,</span> là ngày giỗ của cụ ${nm(it.name)} — ${info(it)}.</div>`
-          : `<div class="rounded-lg bg-white/80 border border-amber-200 px-3 py-2 text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ ${nm(it.name)} — ${info(it)} <span class="text-xs text-stone-500">(ngày ${it.day}/${it.month} ÂL)</span></div>`;
+          ? `<div${gotoAttr(it.owner && it.owner.id)} class="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-sm text-red-900"><span class="font-bold">🔔 Hôm nay, ngày ${it.day}/${it.month} ÂL,</span> là ngày giỗ của cụ ${nm(it.name)} — ${info(it)}.</div>`
+          : `<div${gotoAttr(it.owner && it.owner.id)} class="rounded-lg bg-white/80 border border-amber-200 px-3 py-2 text-sm text-stone-800">Còn <b class="text-[#8B1E1E]">${it.days}</b> ngày nữa đến ngày giỗ của cụ ${nm(it.name)} — ${info(it)} <span class="text-xs text-stone-500">(ngày ${it.day}/${it.month} ÂL)</span></div>`;
         const body = items.length
           ? items.map(line).join('')
           : `<div class="text-sm text-stone-500">Không có ngày giỗ nào trong ${GIO_REMIND_DAYS} ngày tới.</div>`;
@@ -14596,7 +14655,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
             <span class="text-[11px] text-stone-500">Tính từ ${fmt(start)} đến mốc 23/12 ÂL (${fmt(end)})</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-            ${hits.map(r => `<div class="rounded-xl bg-white border border-rose-200 p-2.5 text-xs space-y-0.5">
+            ${hits.map(r => `<div${gotoAttr(r.of && r.of.id)} class="rounded-xl bg-white border border-rose-200 p-2.5 text-xs space-y-0.5">
               <div><span class="px-1.5 py-0.5 rounded font-bold text-[10px] ${r.kind === 'Dâu mới' ? 'bg-rose-100 text-rose-800' : 'bg-sky-100 text-sky-800'}">${r.kind}</span>
               <b class="text-sm text-stone-900 ml-1">${ctEsc(r.name)}</b></div>
               <div>${r.kind === 'Dâu mới' ? 'Vợ của' : 'Chồng của'} <b>${ctEsc(r.of.name)}</b> (Đời ${ctEsc(r.of.gen)})</div>
@@ -14625,7 +14684,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           title: `Ngày giỗ ${m.name}${(() => { const sp = gioSpouseNames(m); return sp.length ? ` (${m.gender === 'Nữ' ? 'chồng là' : 'vợ là'} ${sp.join(', ')})` : ''; })()}`,
           branch: `Đời thứ ${m.gen}`,
           location: m.restingPlace || m.location || 'Nhà thờ họ Ngô Đình - Làng Phúc Hoà, P. Hiệp Hoà',
-          isMajor: Number(m.gen) <= 4
+          isMajor: Number(m.gen) <= 4,
+          mid: m.id
         }));
 
       const wivesMemorials = [];
@@ -14638,7 +14698,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 title: `Ngày giỗ ${w.name} (vợ của ${m.name})`,
                 branch: `Đời thứ ${m.gen}`,
                 location: w.restingPlace || m.location || 'Nhà thờ họ Ngô Đình - Làng Phúc Hoà, P. Hiệp Hoà',
-                isMajor: Number(m.gen) <= 4
+                isMajor: Number(m.gen) <= 4,
+                mid: m.id
               });
             }
           });
@@ -14667,7 +14728,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         mobileWrap.innerHTML = allEvents.map(ev => {
           const dateParts = ev.lunarDate.replace('ÂL', '').trim();
           return `
-            <div class="rounded-xl border ${ev.isMajor ? 'border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9]' : 'border-amber-200 bg-white'} p-3 shadow-xs flex items-start gap-3">
+            <div${gotoAttr(ev.mid, ev.mid != null && ev.title && /vợ của/.test(ev.title) ? 'Nhấn để xem thẻ người chồng trên Gia phả' : '')} class="rounded-xl border ${ev.isMajor ? 'border-[#C59B27] bg-gradient-to-r from-[#FFF8E6] to-[#FFFDF9]' : 'border-amber-200 bg-white'} p-3 shadow-xs flex items-start gap-3">
               <div class="w-16 shrink-0 rounded-lg overflow-hidden border border-[#C59B27] text-center shadow-2xs bg-white">
                 <div class="bg-[#8B1E1E] text-amber-100 text-[9px] font-bold uppercase py-0.5 tracking-wider">
                   Âm Lịch
@@ -14699,7 +14760,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
       if (tbody) {
         tbody.innerHTML = allEvents.map(ev => `
-          <tr class="${ev.isMajor ? 'bg-amber-50/70' : 'hover:bg-amber-50/40'} transition">
+          <tr${gotoAttr(ev.mid)} class="${ev.isMajor ? 'bg-amber-50/70' : 'hover:bg-amber-50/40'} transition">
             <td class="px-4 py-3 whitespace-nowrap font-bold text-[#8B1E1E] border-r border-amber-200/70">
               🗓️ ${ev.lunarDate}
             </td>
@@ -17204,7 +17265,20 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
 
     /* ---- Ô "Người nộp" trong Bảng Thu ---- */
+    /* Bọc ô "Người nộp": nhấn vào để về thẻ người đó (con dâu → về thẻ người chồng) */
+    function fundPayerMemberId(f, idx) {
+      if (isOpeningBalanceRecord(f)) return '';
+      const mt = matchPayer(f.desc, idx);
+      if (mt.status === 'exact' || mt.status === 'abbr') return mt.members[0].id;
+      const wm = matchWifePayer(f.desc, idx);
+      return wm.status === 'one' ? wm.list[0].husband.id : '';
+    }
     function fundPayerCellHtml(f, idx, compact = false) {
+      const html = fundPayerCellInner(f, idx, compact);
+      const mid = fundPayerMemberId(f, idx);
+      return mid !== '' && mid != null ? `<div${gotoAttr(mid)}>${html}</div>` : html;
+    }
+    function fundPayerCellInner(f, idx, compact = false) {
       if (isOpeningBalanceRecord(f)) return `<span class="text-stone-500 italic text-xs">Số dư chuyển sang</span>`;
       const mt = matchPayer(f.desc, idx);
       if (mt.status === 'exact' || mt.status === 'abbr') {
@@ -22970,7 +23044,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       return `<div class="ct-person ct-rv ${cls}">
         <div class="ct-top">${(r.type === 'merit' && ctDriveThumb(d.portraitId)) ? `<img class="ct-av" src="${ctDriveThumb(d.portraitId)}" alt="">` : ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar) ? `<img class="ct-av" src="${ctSafeImg(d.avatar || d.spouseAvatar || d.deathAvatar)}" alt="">` : `<div class="ct-av ct-av-i">${info[0]}</div>`}<div class="ct-info">
           <div class="ct-role">${ctEsc(info[1])}${r.branch ? ' · Cành ' + ctEsc(r.branch) : ''}</div>
-          <div class="ct-name">${ctEsc(title)}</div>
+          <div class="ct-name"${gotoAttr(d.memberId || (r.type === 'birth' ? d.parentId : ''), r.type === 'birth' ? 'Nhấn để xem thẻ cha/mẹ trên Gia phả' : '')}>${ctEsc(title)}</div>
           <div class="ct-rv-time"><span class="ct-badge ${ctEsc(r.status)}">${st[r.status] || ctEsc(r.status)}</span><span class="ct-meta">🕒 ${new Date(r.createdAt).toLocaleString('vi-VN')}</span></div>
         </div></div>
         <dl class="ct-rv-dl">${ctDetail(r)}</dl>
