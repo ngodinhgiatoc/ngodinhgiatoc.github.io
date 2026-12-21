@@ -25775,18 +25775,54 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
 </script>
 
 <style id="logo-song-dong">
-/* Logo tròn, không viền; chỉ một quầng sáng dịu tỏa chậm quanh ảnh */
-.header-logo-box { position: relative; isolation: isolate; overflow: visible !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; }
-.header-logo-box img, .header-logo-box .logo-fallback { border-radius: 50% !important; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
-.header-logo-box::before { content: ""; position: absolute; inset: -22%; z-index: -1; pointer-events: none; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(253,230,138,.8) 55%, rgba(245,184,0,.35) 75%, transparent); animation: logo-toa 5s ease-in-out infinite; }
+/* Logo tròn, gọn: KHÔNG quầng sáng, KHÔNG bóng đổ.
+   Chiều cao logo khớp với khối chữ bên cạnh (giá trị --hdr-logo do script "logo-khop-chu" đặt; có giá trị dự phòng nếu script chưa chạy) */
+.header-logo-box { position: relative; overflow: hidden !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; width: var(--hdr-logo, 4rem) !important; height: var(--hdr-logo, 4rem) !important; margin-top: var(--hdr-logo-lech, 0px) !important; margin-bottom: var(--hdr-logo-lech, 0px) !important; }
+.header-logo-box img, .header-logo-box .logo-fallback { border-radius: 50% !important; box-shadow: none !important; }
+@media (min-width: 640px) { .header-logo-box { width: var(--hdr-logo, 5.75rem) !important; height: var(--hdr-logo, 5.75rem) !important; } }
+@media (min-width: 768px) { .header-logo-box { width: var(--hdr-logo, 6.75rem) !important; height: var(--hdr-logo, 6.75rem) !important; } }
 .lw-logo-ring { padding: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: 0 0 18px 4px rgba(245,184,0,.45) !important; }
 .lw-logo-inner, .lw-logo-inner img, #logoWelcomeModal .logo-fallback { border-radius: 50% !important; }
 .lw-logo-inner { background: transparent !important; }
-@keyframes logo-toa { 0%,100% { opacity: .4; } 50% { opacity: .85; } }
-html.low-end-device .header-logo-box::before { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .header-logo-box::before { animation: none !important; } }
 </style>
+<script id="logo-khop-chu">
+/* Logo hình tròn lớn hơn khối chữ một chút (HE_SO) để nhìn khớp từ dòng khẩu hiệu đến dòng địa chỉ.
+   Phần dư được bù bằng lề âm nên header KHÔNG bị cao thêm. Muốn to/nhỏ hơn: đổi HE_SO (1.15 = to hơn chữ 15%). */
+(function () {
+  var HE_SO = 1.15;
+  var last = 0, burst = 0, raf = 0, resetTimer = 0;
+  function fit() {
+    raf = 0;
+    var s = document.getElementById('headerTextStack');
+    if (!s) return;
+    var h = Math.round(s.getBoundingClientRect().height);
+    if (!h) return;                                   // header đang ẩn
+    var w = window.innerWidth;
+    var max = w < 640 ? 76 : (w < 768 ? 112 : 136);
+    var size = Math.max(40, Math.min(max, Math.round(h * HE_SO)));
+    if (Math.abs(size - last) < 2) return;
+    if (++burst > 12) return;                         // chống dao động qua lại khi chữ xuống dòng
+    last = size;
+    var root = document.documentElement.style;
+    root.setProperty('--hdr-logo', size + 'px');
+    root.setProperty('--hdr-logo-lech', (-(size - h) / 2) + 'px');   // lề âm: bù phần logo cao hơn chữ
+  }
+  function schedule() {
+    if (!raf) raf = requestAnimationFrame(fit);
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(function () { burst = 0; }, 400);
+  }
+  function init() {
+    schedule();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+    var s = document.getElementById('headerTextStack');
+    if (s && window.ResizeObserver) new ResizeObserver(schedule).observe(s);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 <!-- ===== Gợi ý cài ứng dụng (PWA) khi đã ở trong Chrome / Safari ===== -->
 <style id="ndi-css">
   #ndi {
