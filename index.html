@@ -4131,10 +4131,13 @@ document.addEventListener('DOMContentLoaded', function () {
       font: 600 13px/1 'Be Vietnam Pro', sans-serif; letter-spacing: .02em; color: #6E1313; text-shadow: 0 1px 0 rgba(255,255,255,.9);
       border: 1px solid rgba(197,155,39,.65); background: rgba(255,253,249,.42); -webkit-tap-highlight-color: transparent;
       box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 10px 24px -12px rgba(60,20,10,.5); transition: background .2s, border-color .2s; }
-    #treeBackBtn { border: 0; padding: 7px 7px 7px 20px; background: rgba(255,253,249,.55);
-      box-shadow: 0 0 0 1px rgba(110,70,10,.35), 0 0 14px 1px rgba(232,190,70,.65), 0 10px 24px -10px rgba(60,20,10,.55); }
-    #treeBackBtn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2.5px; pointer-events: none;
-      background: linear-gradient(135deg, #8C6414 0%, #E9C35A 18%, #FFF4BF 32%, #C59B27 50%, #8C6414 66%, #F6DA7A 84%, #A87B18 100%);
+    #treeBackBtn { border: 0; padding: 7px 7px 7px 20px; isolation: isolate;
+      background: linear-gradient(160deg, rgba(255,255,255,.8), rgba(255,255,255,.62) 45%, rgba(255,255,255,.72));
+      -webkit-backdrop-filter: blur(3px) saturate(180%) brightness(1.06); backdrop-filter: blur(3px) saturate(180%) brightness(1.06);
+      box-shadow: inset 0 1px 1px #fff, inset 0 -2px 3px rgba(255,255,255,.75), inset 0 0 14px rgba(255,255,255,.55),
+        0 0 0 .5px rgba(60,40,30,.22), 0 12px 28px -8px rgba(50,20,10,.45), 0 3px 8px rgba(50,20,10,.16); }
+    #treeBackBtn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+      background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,.25) 30%, rgba(255,255,255,.1) 55%, rgba(255,255,255,.95) 100%);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
     #treeBackBtn span { font-weight: 700; text-shadow: 0 1px 0 #fff, 0 2px 3px rgba(70,20,5,.45); }
@@ -4142,7 +4145,8 @@ document.addEventListener('DOMContentLoaded', function () {
     #treeBackBtn i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #8B1E1E;
       border: 1px solid rgba(139,30,30,.3); background: rgba(255,255,255,.45); }
     #treeBackBtn svg { transition: transform .2s; }
-    #treeBackBtn:hover { background: rgba(255,247,224,.75); border-color: #C59B27; }
+    #treeBackBtn:hover { background: rgba(255,255,255,.85); }
+    #treeBackBtn:active { transform: translateX(-50%) scale(.96); }
     #treeBackBtn:hover svg { transform: translateX(2px); }
     #treeBackBtn:focus-visible { outline: 2px solid #8B1E1E; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) { #treeBackBtn, #treeBackBtn svg { transition: none; } }
