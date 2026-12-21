@@ -4125,6 +4125,16 @@ document.addEventListener('DOMContentLoaded', function () {
     #viewDetailBtn.below { transform-origin: 50% 0; transform: translate(-50%, 0) scale(var(--k, 1)); }
     @media print { #viewDetailBtn { display: none !important; } }
   </style>
+  <style id="tree-back-css">
+    #treeBackBtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); z-index: 45;
+      padding: 10px 18px; border-radius: 9999px; cursor: pointer; white-space: nowrap; font: 700 13px/1 'Be Vietnam Pro', sans-serif; color: #5A1212;
+      border: 1px solid rgba(139,30,30,.35); background: linear-gradient(135deg, rgba(255,255,255,.6), rgba(255,255,255,.28));
+      text-shadow: 0 1px 0 rgba(255,255,255,.9); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 20px -8px rgba(60,20,10,.45); }
+    @media (max-width: 767px) { #treeBackBtn { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); } }
+    @media print { #treeBackBtn { display: none !important; } }
+    #statsListModal .sl-row[data-sl-mid] { cursor: pointer; }
+    #statsListModal .sl-row[data-sl-mid]:hover, #statsListModal .sl-row[data-sl-mid]:focus-visible { background: #FFF1CF; }
+  </style>
   <style id="tree-progressive-css">
     /* Điện thoại: thẻ chưa đến lượt vẽ thì ẩn; đến lượt thì hiện luôn (không chuyển tiếp mờ/rõ) */
     html.tp-m #familyTreeContainer .tree-node.tp-hide { opacity: 0 !important; transition: none !important; }
@@ -9253,7 +9263,33 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     }
     function ndMarkRendered(tab) { ndRenderedSig[tab] = ndMembersSig(); }
 
+    /* ===== NÚT TRONG SUỐT "TRỞ VỀ DANH SÁCH" TRÊN TAB GIA PHẢ ===== */
+    function hideTreeBack() { const b = document.getElementById('treeBackBtn'); if (b) b.remove(); }
+    function showTreeBack(back) {
+      hideTreeBack();
+      const b = document.createElement('button');
+      b.type = 'button'; b.id = 'treeBackBtn'; b.className = 'no-print';
+      b.textContent = '← Trở về danh sách';
+      b.onclick = () => {
+        switchTab(back.tab);
+        const restore = () => {
+          window.scrollTo({ top: back.y, behavior: 'instant' });
+          back.boxes.forEach(([id, t, l]) => { const x = document.getElementById(id); if (x) { x.scrollTop = t; x.scrollLeft = l; } });
+        };
+        setTimeout(() => {
+          restore();
+          if (back.list) {
+            openStatsList(back.list.key, back.list.tab);
+            const body = document.getElementById('statsListBody'); if (body) body.scrollTop = back.list.top;
+          }
+        }, 80);
+        setTimeout(restore, 400);
+      };
+      document.body.appendChild(b);
+    }
+
     function switchTab(tabId, options = {}) {
+      if (tabId !== 'tree') hideTreeBack();
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       const targetTab = document.getElementById('tab-' + tabId);
       if (targetTab) targetTab.classList.remove('hidden');
@@ -11230,7 +11266,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const hits = ms.filter(m => noAccentUpper(m.name) === key);
       return hits.length === 1 ? String(hits[0].id) : '';
     }
-    function goToMemberInTree(memberId) {
+    function goToMemberInTree(memberId, fromList) {
       if (memberId === null || memberId === undefined || memberId === '') return;
       const id = String(memberId);
       if (!(state.members || []).some(m => String(m.id) === id)) return;          // người này chưa có trong phả đồ
@@ -11240,7 +11276,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (el && !el.classList.contains('hidden')) { try { closeModal(mid); } catch (e) {} el.classList.remove('flex', 'pf-out'); el.classList.add('hidden'); }
       });
       const wasTree = (typeof currentActiveTab !== 'undefined' && currentActiveTab === 'tree');
-      if (!wasTree) { try { switchTab('tree'); } catch (e) {} }
+      if (!wasTree) {
+        const back = { tab: currentActiveTab, y: window.scrollY, list: fromList || null, boxes: [] };
+        document.querySelectorAll('.tab-section:not(.hidden) [id]').forEach(b => { if (b.scrollTop || b.scrollLeft) back.boxes.push([b.id, b.scrollTop, b.scrollLeft]); });
+        try { switchTab('tree'); showTreeBack(back); } catch (e) {}
+      }
       window.__treeUserMoved = true;                                              // không tự căn lại trục sơ đồ làm lệch thẻ vừa chọn
       let tries = 0;
       const attempt = () => {
@@ -13002,17 +13042,17 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const gen = Number(m.gen) || 1;
         const by = parseYearNum(m.birth), dy = parseYearNum(m.deathYear);
         if (m.gender === 'Nữ') {
-          out.push({ gender: 'Nữ', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && !statsHasHusband(m)) ? cls(age) : null });
+          out.push({ mid: m.id, gender: 'Nữ', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && !statsHasHusband(m)) ? cls(age) : null });
         } else if (m.gender === 'Nam') {
           const wives = getMemberWives(m) || [];
           const noWife = !wives.length && !String(m.spouse || '').trim();
-          out.push({ gender: 'Nam', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && noWife) ? cls(age) : null });
+          out.push({ mid: m.id, gender: 'Nam', alive, gen, name: m.name, birth: m.birth || '', death: dy || '', age, lifeAge: (!alive && by && dy && dy >= by) ? dy - by : null, note: spouseNote(m), single: (alive && noWife) ? cls(age) : null });
           wives.forEach(w => {
             if (!wifeCountsAsDau(w)) return;
             const wAlive = !statsWifeDead(w);
             const wbRaw = w.birthDate || w.birthYear || w.birth;
             const wby = parseYearNum(wbRaw), wdy = parseYearNum(w.deathYear || w.death);
-            out.push({ gender: 'Dâu', alive: wAlive, gen, name: String(w.name || '').trim() || '(chưa ghi tên)', birth: wby ? String(wby) : '', death: wdy || '', age: wAlive ? statsAgeOf(wbRaw, cy) : null, lifeAge: (!wAlive && wby && wdy && wdy >= wby) ? wdy - wby : null, note: 'Vợ ông ' + husbandPlainName(m) + (isMemberDeceased(m) ? ' (đã mất)' : ''), single: null });
+            out.push({ mid: m.id, gender: 'Dâu', alive: wAlive, gen, name: String(w.name || '').trim() || '(chưa ghi tên)', birth: wby ? String(wby) : '', death: wdy || '', age: wAlive ? statsAgeOf(wbRaw, cy) : null, lifeAge: (!wAlive && wby && wdy && wdy >= wby) ? wdy - wby : null, note: 'Vợ ông ' + husbandPlainName(m) + (isMemberDeceased(m) ? ' (đã mất)' : ''), single: null });
           });
         }
       });
@@ -13038,7 +13078,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const f = (e.parentId != null) ? byId.get(String(e.parentId)) : null;
         return f && f.name ? 'Con ông ' + f.name : '';
       };
-      const mk = (m, note) => ({ name: m.name, gender: m.gender === 'Nữ' ? 'Nữ' : 'Nam', gen: m.gen, birth: m.birth || '', age: m.numericAge, alive: true, note });
+      const mk = (m, note) => ({ mid: m.id, name: m.name, gender: m.gender === 'Nữ' ? 'Nữ' : 'Nam', gen: m.gen, birth: m.birth || '', age: m.numericAge, alive: true, note });
       const elderMap = { elders_60: [60, '🍑 Cao niên ≥ 60 tuổi'], elders_70: [70, '🏵️ Cổ lai hy ≥ 70 tuổi'], elders_80: [80, '👑 Thượng thọ ≥ 80 tuổi'], elders_90: [90, '🏮 Đại thọ ≥ 90 tuổi'], elders_100: [100, '🌟 Bách niên ≥ 100 tuổi'] };
       const eduMap = { preschool: 'Mầm non (0 – 5 tuổi)', primary: 'Cấp 1 – Tiểu học (6 – 10 tuổi)', secondary: 'Cấp 2 – THCS (11 – 14 tuổi)', highschool: 'Cấp 3 – THPT (15 – 17 tuổi)', post_highschool: 'Tuổi sau THPT (18 – 24 tuổi)' };
       const colLabel = { t_nam: 'Tất cả Nam', t_nu: 'Tất cả Nữ', t_dau: 'Tất cả Dâu', t_all: 'Tất cả thành viên', a_nam: 'Nam còn sống', a_nu: 'Nữ còn sống', a_dau: 'Dâu còn sống', a_all: 'Tất cả người còn sống', dead: 'Người đã khuất', s_nam: 'Nam chưa có vợ (từ 25 tuổi)', s_nu: 'Nữ chưa lấy chồng (từ 25 tuổi)' };
@@ -13047,7 +13087,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         const min = elderMap[key][0];
         title = elderMap[key][1];
         alive.filter(m => m.numericAge !== null && m.numericAge >= min).forEach(m => rows.push(mk(m, spouseNote(m))));
-        statsElderDau(ctx.filteredMembers, min).forEach(d => rows.push({ name: d.w.name, gender: 'Dâu', gen: d.hm.gen, birth: String(d.by), age: d.age, alive: true, note: 'Vợ ông ' + husbandPlainName(d.hm) + (isMemberDeceased(d.hm) ? ' (đã mất)' : '') }));
+        statsElderDau(ctx.filteredMembers, min).forEach(d => rows.push({ mid: d.hm.id, name: d.w.name, gender: 'Dâu', gen: d.hm.gen, birth: String(d.by), age: d.age, alive: true, note: 'Vợ ông ' + husbandPlainName(d.hm) + (isMemberDeceased(d.hm) ? ' (đã mất)' : '') }));
         rows.sort((a, b) => b.age - a.age);
         sub = 'Các cụ cao niên của dòng họ';
       } else if (eduMap[key]) {
@@ -13105,7 +13145,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         </div>
         <div id="statsListTabs" class="sl-tabs" style="${res.tabs ? '' : 'display:none'}"></div>
         <div id="statsListBody" class="nocopy overflow-y-auto" style="overscroll-behavior:contain"></div>
-        <div class="px-4 py-2 border-t border-amber-200 text-[11px] text-stone-500">🔒 Danh sách chỉ để xem, không hỗ trợ sao chép.</div>
+        <div class="px-4 py-2 border-t border-amber-200 text-[11px] text-stone-500">👆 Nhấn vào một người để xem trên Gia phả • 🔒 Không hỗ trợ sao chép.</div>
       </div>`;
       const draw = () => {
         const tdef = res.tabs ? res.tabs.find(t => t.id === cur) : null;
@@ -13116,7 +13156,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           const right = r.alive === false
             ? (r.lifeAge !== null && r.lifeAge !== undefined ? r.lifeAge + '<small>hưởng thọ</small>' : '')
             : (r.age !== null && r.age !== undefined ? r.age + '<small>tuổi</small>' : '—');
-          return `<div class="sl-row${r.alive === false ? ' sl-dead' : ''}">
+          return `<div class="sl-row${r.alive === false ? ' sl-dead' : ''}" data-sl-mid="${escapeHtmlAttr(String(r.mid ?? ''))}" role="button" tabindex="0">
             <div class="sl-idx">${i + 1}</div>
             <div>
               <div class="font-semibold text-stone-900"><span class="inline-block px-1.5 py-0.5 rounded-md ${tag[r.gender] || tag['Nam']} text-[10px] font-bold mr-1 align-middle">${r.gender}</span>${r.alive === false ? '<span class="mr-1 align-middle">🕯️</span>' : ''}${escapeXml(String(r.name || ''))}</div>
@@ -13129,7 +13169,15 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       };
       const stop = ev => { if (el.contains(ev.target)) ev.preventDefault(); };
       ['copy', 'cut', 'contextmenu', 'selectstart', 'dragstart'].forEach(t => el.addEventListener(t, stop));
+      const pick = row => {
+        const mid = row.dataset.slMid;
+        if (!(state.members || []).some(m => String(m.id) === mid)) return;
+        const list = { key, tab: cur, top: el.querySelector('#statsListBody').scrollTop };
+        close();
+        goToMemberInTree(mid, list);
+      };
       const onKey = ev => {
+        if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-sl-mid]')) { ev.preventDefault(); pick(ev.target); return; }
         if (ev.key === 'Escape') { close(); return; }
         if ((ev.ctrlKey || ev.metaKey) && ['c', 'a', 'x', 'p', 's'].includes(String(ev.key).toLowerCase())) ev.preventDefault();
       };
@@ -13137,7 +13185,9 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       el.addEventListener('click', ev => {
         if (ev.target === el || ev.target.id === 'statsListClose') { close(); return; }
         const tb = ev.target.closest('[data-tab]');
-        if (tb) { cur = tb.dataset.tab; draw(); }
+        if (tb) { cur = tb.dataset.tab; draw(); return; }
+        const row = ev.target.closest('[data-sl-mid]');
+        if (row) pick(row);
       });
       document.addEventListener('keydown', onKey, true);
       document.body.appendChild(el);
