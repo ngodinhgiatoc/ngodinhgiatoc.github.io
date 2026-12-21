@@ -4532,7 +4532,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 <div id="wxFx" aria-hidden="true"></div>
 <div class="wx-now"><span id="wxIcon" aria-hidden="true">⛅</span><b id="wxTemp">—</b></div>
 <div class="wx-info">
-<div class="wx-row"><b id="wxClock"></b><span><span id="wxWeekday"></span>, <span id="wxSolar">—</span></span><span>Âm <b id="wxLunar">—</b></span><span id="wxCanChi"></span></div>
+<div class="wx-row"><b id="wxClock"></b><span><span id="wxWeekday"></span>: <span id="wxSolar">—</span></span><span class="wx-sep" aria-hidden="true">|</span><span><b id="wxLunar">—</b></span><span id="wxCanChi"></span></div>
 <div class="wx-row"><span id="wxSky">Đang tải…</span><span>💧<span id="wxHum">—</span></span><span>🍃 <span id="wxWind">—</span> <span id="wxDir"></span></span><span id="wxPlace">Hiệp Hoà</span></div>
 </div>
 </div>
@@ -25358,7 +25358,7 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
 <style id="weather-bar-css">
   #wxWrap { background: rgba(92,14,14,.9); padding: 6px 0; }
   #wxBar { position: relative; overflow: hidden; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); margin: 0 auto;
-    padding: 6px 12px; border-radius: 18px; border: 1px solid rgba(233,195,90,.6); background: linear-gradient(135deg, #7a2323, #5C0E0E); transition: background .6s;
+    padding: 6px 12px; border-radius: .5rem; border: 1px solid rgba(233,195,90,.6); background: linear-gradient(135deg, #7a2323, #5C0E0E); transition: background .6s;
     box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 18px -10px rgba(0,0,0,.8); color: #fff; font-size: 10px; line-height: 1.6; text-shadow: 0 1px 3px rgba(0,0,0,.85); }
   #wxBar[data-mode="sunny"] { background: linear-gradient(120deg, #8B1E1E, #b4531f 60%, #e0962c); }
   #wxBar[data-mode="night"] { background: linear-gradient(135deg, #070b24, #1c1745 60%, #3b1232); }
@@ -25405,6 +25405,18 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   #wxBar[data-mode="rain"], #wxBar[data-mode="storm"] { background: linear-gradient(180deg, rgba(0,3,10,.68), rgba(15,25,45,.5)); }
   #wxBar[data-mode="fog"] { background: linear-gradient(135deg, rgba(75,85,95,.78), rgba(115,125,135,.66)); }
   #wxBar[data-mode="snow"] { background: linear-gradient(160deg, rgba(14,52,100,.84), rgba(70,125,180,.7)); }
+  /* phẳng: bỏ viền + hiệu ứng nền thời tiết, nền cùng màu thanh tab */
+  #wxWrap { background: rgba(92,14,14,.9); }
+  #wxBar, #wxBar[data-mode] { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #wxFx { display: none; }
+  #wxBar, #wxBar * { text-shadow: 0 1px 1px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4) !important; }
+  .wx-sep { opacity: .6; margin: 0 -2px; }
+  /* font */
+  #wxBar { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-weight: 500; letter-spacing: .015em; -webkit-font-smoothing: antialiased; }
+  #wxBar .wx-info b { font-weight: 700; letter-spacing: .02em; }
+  #wxClock { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'Segoe UI', Roboto, Inter, Arial, sans-serif; font-size: 1em; font-weight: 600; line-height: inherit; letter-spacing: 0; font-variant-numeric: tabular-nums; align-self: center; }
+  #wxTemp { font-weight: 800; letter-spacing: .01em; }
+  #wxCanChi { color: #FDE68A; font-weight: 600; }
 </style>
 <script>
 (function () {
@@ -25414,11 +25426,11 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   function dates() {
     var p = new Date(Date.now() + 7 * 3600000), d = p.getUTCDate(), m = p.getUTCMonth() + 1, y = p.getUTCFullYear();
     set('wxSolar', d + '/' + m + '/' + y);
-    set('wxWeekday', ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][p.getUTCDay()]);
+    set('wxWeekday', ['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][p.getUTCDay()]);
     try {
       var l = solarToLunar(d, m, y), jd = lunarJdFromDate(d, m, y);
-      set('wxLunar', l.day + '/' + l.month + (l.leap ? ' nhuận' : ''));
-      set('wxCanChi', CAN[(jd + 9) % 10] + ' ' + CHI[(jd + 1) % 12] + ', năm ' + CAN[(l.year + 6) % 10] + ' ' + CHI[(l.year + 8) % 12]);
+      set('wxLunar', l.day + '/' + l.month + '/' + l.year + (l.leap ? ' (nhuận)' : ''));
+      set('wxCanChi', '(' + CAN[(jd + 9) % 10] + ' ' + CHI[(jd + 1) % 12] + ', năm ' + CAN[(l.year + 6) % 10] + ' ' + CHI[(l.year + 8) % 12] + ')');
     } catch (e) {}
   }
   function sky(c, day) {
@@ -25476,7 +25488,7 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
       })
       .catch(function () { if (document.getElementById('wxTemp').textContent === '—') set('wxSky', 'Chưa tải được'); });
   }
-  function clock() { var p = new Date(Date.now() + 7 * 3600000); set('wxClock', p.toISOString().slice(11, 16)); }
+  function clock() { var p = new Date(Date.now() + 7 * 3600000); set('wxClock', '(' + p.toISOString().slice(11, 16) + ')'); }
   function start() { clock(); setInterval(clock, 1000); dates();
     var h = new Date(Date.now() + 7 * 3600000).getUTCHours(); fx(2, h >= 6 && h < 18, 8, 25);
     fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
