@@ -1,0 +1,18 @@
+{
+  "name": "Cổng Thông Tin Dòng Họ Ngô Đình",
+  "short_name": "Ngô Đình",
+  "description": "Gia phả, tin tức, lịch giỗ và quỹ công đức Dòng họ Ngô Đình — Phúc Hoà, Bắc Ninh.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#5C0E0E",
+  "theme_color": "#5C0E0E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
