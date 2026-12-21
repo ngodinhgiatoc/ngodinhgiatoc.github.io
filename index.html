@@ -25934,5 +25934,43 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
 })();
 </script>
 
+<script id="header-chip-fit-js">
+/* Chỉ thu nhỏ thẻ tài khoản để không che chữ, không đụng tới các dòng chữ */
+(function () {
+  function init() {
+    var chip = document.getElementById('btnProfileAvatar'),
+        h1 = document.querySelector('header.royal-header-bg h1'),
+        addr = document.getElementById('headerAddressText');
+    if (!chip || !h1 || !addr) return;
+    var queued = false;
+    function fit() {
+      queued = false;
+      chip.style.removeProperty('transform');
+      chip.style.removeProperty('transition');
+      var w = chip.offsetWidth;
+      if (!w) return;
+      var r = chip.getBoundingClientRect();
+      var textRight = Math.max(h1.getBoundingClientRect().right, addr.getBoundingClientRect().right);
+      var k = Math.min(1, (r.right - textRight - 4) / w);
+      if (k >= 1) return;
+      chip.style.setProperty('transition', 'none', 'important');
+      chip.style.setProperty('transform-origin', 'right bottom', 'important');
+      chip.style.setProperty('transform', 'scale(' + Math.max(0.55, k).toFixed(3) + ')', 'important');
+    }
+    function later() { if (!queued) { queued = true; setTimeout(fit, 120); } }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(later);
+      [chip, h1, addr].forEach(function (el) { ro.observe(el); });
+    }
+    new MutationObserver(later).observe(h1, { attributes: true });
+    new MutationObserver(later).observe(addr, { attributes: true });
+    window.addEventListener('resize', later);
+    window.addEventListener('load', later);
+    if (document.fonts) document.fonts.ready.then(later);
+    later();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>
