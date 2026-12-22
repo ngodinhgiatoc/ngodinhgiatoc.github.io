@@ -4559,7 +4559,26 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 </div>
 
 
-  </header>
+  <!-- THANH NHẠC (đặt bài hát vào thư mục music) -->
+<div id="muBar" class="no-print">
+  <button type="button" id="muPrev" aria-label="Bài trước">⏮︎</button>
+  <button type="button" id="muPlay" aria-label="Phát">▶︎</button>
+  <button type="button" id="muNext" aria-label="Bài sau">⏭︎</button>
+  <span id="muName">Đang tải nhạc…</span>
+  <button type="button" id="muAlbum">Album</button>
+</div>
+<style>
+  #muBar{display:flex;align-items:center;gap:6px;max-width:28rem;margin:0 auto;padding:3px 12px 5px;font-size:12px;color:#FDE68A}
+  #muBar button{flex:none;height:24px !important;min-height:0 !important;min-width:28px !important;border:1px solid rgba(253,230,138,.4);border-radius:12px;background:rgba(255,255,255,.08);color:inherit;cursor:pointer;line-height:1}
+  #muBar #muAlbum{padding:0 10px;font-weight:700}
+  #muName{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #muModal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+  #muModal[hidden]{display:none}
+  #muBox{width:100%;max-width:22rem;max-height:70vh;overflow-y:auto;background:#5C0E0E;border:1px solid #C59B27;border-radius:14px;padding:8px;color:#FDE68A}
+  #muBox button{display:block;width:100%;text-align:left;padding:10px;font-size:14px;color:inherit;background:none;border:0;border-bottom:1px solid rgba(253,230,138,.18);cursor:pointer}
+  #muBox button.on{background:rgba(253,230,138,.16);font-weight:700}
+</style>
+</header>
 
   <!-- NỘI DUNG CHÍNH -->
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
@@ -25972,5 +25991,89 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<div id="muModal" class="no-print" hidden><div id="muBox" role="dialog" aria-label="Danh sách bài hát"></div></div>
+<script>
+(function () {
+  var REPO = 'ngodinhgiatoc/ngodinhgiatoc.github.io';
+  var $ = function (id) { return document.getElementById(id); };
+  var audio = new Audio(), songs = [], cur = 0, fails = 0, wanted = true;
+
+  function title(n) { return n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' '); }
+  function isSong(n) { return /\.(mp3|m4a|aac|ogg|wav)$/i.test(n); }
+  function json(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+
+  /* Tự đọc thư mục music trên GitHub; nếu không được thì đọc music/list.json */
+  function load() {
+    return json('https://api.github.com/repos/' + REPO + '/contents/music')
+      .then(function (a) {
+        var n = a.map(function (x) { return x.name; }).filter(isSong);
+        if (!n.length) throw 0;
+        return n;
+      })
+      .catch(function () { return json('music/list.json').then(function (a) { return a.filter(isSong); }); });
+  }
+  function set(i) {
+    cur = (i + songs.length) % songs.length;
+    audio.src = 'music/' + encodeURIComponent(songs[cur]);
+    $('muName').textContent = title(songs[cur]);
+  }
+  function play() { wanted = true; var p = audio.play(); if (p) p.catch(function () {}); }
+  function go(i) { if (songs.length) { set(i); play(); } }
+  function icon() {
+    $('muPlay').textContent = audio.paused ? '▶\uFE0E' : '⏸\uFE0E';
+    $('muPlay').setAttribute('aria-label', audio.paused ? 'Phát' : 'Tạm dừng');
+  }
+
+  audio.onplay = audio.onpause = icon;
+  audio.onplaying = function () { fails = 0; };
+  audio.onended = function () { go(cur + 1); };
+  audio.onerror = function () { if (++fails < songs.length) go(cur + 1); };
+  $('muPrev').onclick = function () { go(cur - 1); };
+  $('muNext').onclick = function () { go(cur + 1); };
+  $('muPlay').onclick = function () {
+    if (!songs.length) return;
+    if (audio.paused) play(); else { wanted = false; audio.pause(); }
+  };
+  $('muAlbum').onclick = function () {
+    var box = $('muBox');
+    box.textContent = songs.length ? '' : 'Chưa có bài hát trong thư mục music.';
+    songs.forEach(function (n, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + title(n);
+      if (i === cur) b.className = 'on';
+      b.onclick = function () { $('muModal').hidden = true; go(i); };
+      box.appendChild(b);
+    });
+    $('muModal').hidden = false;
+  };
+  $('muModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
+
+  /* Trình duyệt chặn tự phát: phát ngay ở lần chạm đầu tiên */
+  function first(e) {
+    if (e.target.closest && e.target.closest('#muBar,#muModal')) return;
+    if (!songs.length) return;
+    if (wanted && audio.paused) play();
+    document.removeEventListener('click', first, true);
+  }
+  document.addEventListener('click', first, true);
+
+  load().then(function (l) {
+    if (!l.length) throw 0;
+    songs = l; set(0); play();
+  }).catch(function () { $('muName').textContent = 'Chưa có nhạc'; });
+})();
+</script>
+<style id="wx-compact">
+  /* Ô thời tiết gọn, cao bằng thanh nhạc (32px) */
+  #wxWrap { padding:0 !important; }
+  #wxWrap #wxBar { height:32px !important; min-height:0 !important; box-sizing:border-box !important; padding-top:0 !important; padding-bottom:0 !important; margin-top:0 !important; margin-bottom:0 !important; overflow:hidden !important; align-items:center !important; }
+  #wxWrap .wx-now { display:flex !important; flex-direction:row !important; align-items:center !important; gap:3px !important; padding-top:0 !important; padding-bottom:0 !important; }
+  #wxWrap #wxIcon { font-size:16px !important; line-height:1 !important; margin:0 !important; }
+  #wxWrap #wxTemp { font-size:13px !important; line-height:1 !important; margin:0 !important; }
+  #wxWrap .wx-info { padding-top:0 !important; padding-bottom:0 !important; gap:0 !important; }
+  #wxWrap .wx-row { margin:0 !important; line-height:14px !important; }
+  @media (max-width:639px) { #wxWrap #wxBar .wx-info .wx-row, #wxWrap #wxBar .wx-info .wx-row *, #wxWrap #wxBar .wx-info .wx-row #wxClock, #wxWrap #wxBar .wx-info .wx-row #wxLunar, #wxWrap #wxBar .wx-info .wx-row #wxCanChi { font-size:8.5px !important; line-height:14px !important; letter-spacing:-.01em !important; gap:3px !important; } }
+</style>
 </body>
 </html>
