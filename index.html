@@ -26075,5 +26075,30 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   #wxWrap .wx-row { margin:0 !important; line-height:14px !important; }
   @media (max-width:639px) { #wxWrap #wxBar .wx-info .wx-row, #wxWrap #wxBar .wx-info .wx-row *, #wxWrap #wxBar .wx-info .wx-row #wxClock, #wxWrap #wxBar .wx-info .wx-row #wxLunar, #wxWrap #wxBar .wx-info .wx-row #wxCanChi { font-size:8.5px !important; line-height:14px !important; letter-spacing:-.01em !important; gap:3px !important; } }
 </style>
+<style id="wx-music-row">
+  /* Tên bài hát: xanh lá, đổ bóng, chạy vào - dừng - chạy tiếp */
+  #muBar #muName { color:#4ADE80; font-weight:800; font-size:13px; text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.6); animation:muRun 8s linear infinite; }
+  #muBar.paused #muName { animation:none; }
+  @keyframes muRun { 0% { text-indent:100%; } 30%, 100% { text-indent:0; } }
+  @media (min-width:768px) {
+    #wxMuRow { display:flex; align-items:center; justify-content:center; gap:16px; max-width:80rem; margin:0 auto; padding:4px 16px; }
+    #wxMuRow #wxWrap { flex:0 1 auto; min-width:0; background:transparent !important; border:0 !important; box-shadow:none !important; }
+    #wxMuRow #wxBar { background:transparent !important; border:0 !important; box-shadow:none !important; margin:0 !important; }
+    #wxMuRow #muBar { flex:0 1 24rem; min-width:16rem; margin:0; padding:0; background:transparent; }
+  }
+</style>
+<script>
+(function () {
+  var bar = document.getElementById('muBar'), btn = document.getElementById('muPlay'), wx = document.getElementById('wxWrap');
+  if (!bar || !btn || !wx) return;
+  var row = document.createElement('div');
+  row.id = 'wxMuRow'; row.className = 'no-print';
+  wx.parentNode.insertBefore(row, wx);
+  row.appendChild(wx); row.appendChild(bar);
+  function sync() { bar.classList.toggle('paused', btn.getAttribute('aria-label') !== 'Tạm dừng'); }
+  new MutationObserver(sync).observe(btn, { attributes: true });
+  sync();
+})();
+</script>
 </body>
 </html>
