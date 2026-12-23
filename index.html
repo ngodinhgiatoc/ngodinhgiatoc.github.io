@@ -4561,12 +4561,11 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
   <!-- THANH NHẠC (đặt bài hát vào thư mục music) -->
 <div id="muBar" class="no-print">
-  <span id="muAvatar" aria-hidden="true"><svg class="mu-note" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
+  <button type="button" id="muPrev" aria-label="Bài trước">⏮︎</button>
+  <button type="button" id="muPlay" aria-label="Phát">▶︎</button>
+  <button type="button" id="muNext" aria-label="Bài sau">⏭︎</button>
   <span id="muName">Đang tải nhạc…</span>
-  <button type="button" id="muPrev" aria-label="Bài trước"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
-  <button type="button" id="muPlay" aria-label="Phát"><svg class="i mu-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i mu-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-  <button type="button" id="muNext" aria-label="Bài sau"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg></button>
-  <button type="button" id="muAlbum" aria-label="Danh sách bài hát"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h12v2H3zM3 11h12v2H3zM3 16h8v2H3zM17 6h5v3h-3v8a3 3 0 1 1-2-2.8z"/></svg></button>
+  <button type="button" id="muAlbum">Album</button>
 </div>
 <style>
   #muBar{display:flex;align-items:center;gap:6px;max-width:28rem;margin:0 auto;padding:3px 12px 5px;font-size:12px;color:#FDE68A}
@@ -5776,7 +5775,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
                 <div><label id="ctW_lbName">Họ tên vợ *</label><input id="ctW_name"></div>
                 <div><label id="ctW_lbAddr">Quê quán vợ</label><input id="ctW_addr"></div>
                 <div class="ct-row"><div><label>Ngày tháng năm sinh</label><input id="ctW_bdate" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy hoặc chỉ năm"></div><div><label id="ctW_lbPhone">Điện thoại vợ</label><input id="ctW_phone" type="tel"></div></div>
-                <div><label>Ngày tháng năm cưới <span style="font-weight:400">— nhập đủ ngày, nếu thiếu sẽ tự lấy ngày báo tin</span></label><input id="ctW_date" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy (để trống = ngày báo tin)"></div>
+                <div><label>Ngày tháng năm cưới <span style="font-weight:400">— nhập đủ hoặc chỉ năm, có thể để trống</span></label><input id="ctW_date" type="text" inputmode="numeric" maxlength="10" class="flex-date" placeholder="dd/mm/yyyy hoặc chỉ năm"></div>
                 <div><label id="ctAvLb_wedding">Ảnh vợ (dâu) *</label><div class="ct-avp"><div class="ct-avp-pv" id="ctAvP_wedding">👤</div><div class="ct-avp-b"><div class="ct-act" style="margin:0;flex-direction:row;flex-wrap:wrap"><label class="ct-btn pri" style="cursor:pointer">📸 Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><label class="ct-btn" style="cursor:pointer">🖼️ Thư viện<input type="file" accept="image/*" hidden onchange="ctPickAvatar(this,'wedding',100)"></label><button type="button" class="ct-btn no" id="ctAvX_wedding" onclick="ctClearAvatar('wedding')" style="display:none">✕ Bỏ ảnh</button></div><div class="ct-hint">Bắt buộc phải có ảnh của dâu (vợ) hoặc rể (chồng). Ảnh được tự nén ≤100KB trước khi gửi.</div></div><input type="hidden" id="ctAv_wedding"></div></div>
               </div>
             </div>
@@ -6828,8 +6827,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           <input id="mCccd" type="text" maxlength="12" placeholder="12 chữ số CCCD" class="w-full border border-amber-300 rounded-xl p-2 bg-white font-mono">
         </div>
         <div>
-          <label for="mBirth" class="font-semibold block mb-1">Năm sinh</label>
-          <input id="mBirth" type="text" placeholder="1990" class="w-full border border-amber-300 rounded-xl p-2 bg-white">
+          <label for="mBirth" class="font-semibold block mb-1">Ngày tháng năm sinh</label>
+          <input id="mBirth" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy hoặc chỉ năm" class="flex-date w-full border border-amber-300 rounded-xl p-2 bg-white">
         </div>
         <div>
           <label for="mDeathFull" class="font-semibold block mb-1">Ngày tháng năm mất (nếu mất)</label>
@@ -10616,7 +10615,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         <div class="node-name-clamp font-bold text-[11px] ${primaryTextCls} leading-tight" title="${escapeXml(m.name)}">${escapeXml(m.name)}</div>
         ${wivesLines}
         ${motherLine}
-        <div class="node-sub-clamp text-[9px] ${subTextCls} mt-auto pt-0.5 leading-none shrink-0">${escapeXml(m.birth || '')}${m.death ? ' • Giỗ ' + escapeXml(m.death) : ''}</div>
+        <div class="node-sub-clamp text-[9px] ${subTextCls} mt-auto pt-0.5 leading-none shrink-0">${escapeXml(String(parseYearNum(m.birth) || m.birth || ''))}${m.death ? ' • Giỗ ' + escapeXml(m.death) : ''}</div>
       `;
     }
 
@@ -11943,7 +11942,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           body += `<text x="${cx}" y="${ty + 1}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-style="italic" fill="${subFill}">${escapeXml(sp)}</text>`;
           ty += 20;
         }
-        const life = `${m.birth || ''}${m.death ? ' • Giỗ ' + m.death : ''}`.trim();
+        const life = `${parseYearNum(m.birth) || m.birth || ''}${m.death ? ' • Giỗ ' + m.death : ''}`.trim();
         if (life) body += `<text x="${cx}" y="${Math.min(ty + 3, y + BOX_H - 12)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="${subFill}">${escapeXml(life)}</text>`;
         nodesSvg += `<g id="member-${m.id}"><rect x="${x}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="${rxVal}" ry="${rxVal}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />${body}</g>`;
       });
@@ -12191,7 +12190,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           ${childrenSummaryHtml}
           <p><strong>Số điện thoại:</strong> ${m.phone ? `<span class="text-blue-700 font-semibold">${m.phone}</span>${phoneActionsHtml(m.phone)}` : 'Chưa cập nhật'}</p>
           <p><strong>Số CCCD:</strong> ${m.cccd ? `<span class="font-mono font-semibold text-stone-900">${m.cccd}</span>` : 'Chưa cập nhật'}</p>
-          <p><strong>Năm sinh:</strong> ${m.birth || 'Chưa rõ'}</p>
+          <p><strong>Năm sinh:</strong> ${flexDateToInput(m.birth) || 'Chưa rõ'}</p>
           ${(m.death || m.deathYear) ? `<p><strong>Ngày giỗ / Năm mất:</strong> <span class="text-red-700 font-semibold">${m.death && !/^không\s*rõ$/i.test(m.death) ? `${m.death}${m.deathYear && !m.death.includes(m.deathYear) ? ` (Năm ${m.deathYear})` : ''}` : `Ngày giỗ: Không rõ${m.deathYear ? ` • Mất năm ${m.deathYear}` : ''}`}</span></p>` : ''}
           ${(!isFemale && (m.death || m.deathYear || m.restingPlace)) ? `<p><strong>Nơi an nghỉ (Mộ phần):</strong> ${m.restingPlace || 'Chưa cập nhật'}</p>` : ''}
           ${!isFemale ? `<p><strong>Địa chỉ / Nơi cư trú:</strong> ${m.location || 'Làng Phúc Hoà, Hiệp Hoà, Bắc Ninh'}</p>` : ''}
@@ -12553,7 +12552,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         document.getElementById('mSonInLawPhone').value = editingMember.sonInLawPhone || '';
         document.getElementById('mPhone').value = editingMember.phone || '';
         document.getElementById('mCccd').value = editingMember.cccd || '';
-        document.getElementById('mBirth').value = editingMember.birth || '';
+        document.getElementById('mBirth').value = flexDateToInput(editingMember.birth || '');
         document.getElementById('mDeathYear').value = editingMember.deathYear || '';
         document.getElementById('mDeath').value = editingMember.death || '';
         document.getElementById('mDeathFull').value = formatDeathFullForInput(editingMember.death || '', editingMember.deathYear || '');
@@ -12676,6 +12675,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       const sonInLaw = isFemale ? toTitleCaseName(document.getElementById('mSonInLaw').value) : '';
       const sonInLawAddress = isFemale ? document.getElementById('mSonInLawAddress').value.trim() : '';
       const sonInLawPhone = isFemale ? document.getElementById('mSonInLawPhone').value.trim() : '';
+      if (!flexDateValid(flexDateFromInput(document.getElementById('mBirth').value))) return alert('Ngày sinh chưa hợp lệ — nhập dd/mm/yyyy hoặc chỉ nhập năm.');
       const collectedWives = !isFemale ? collectSpouseRowsFromModal() : [];
       /* Ngày sinh / ngày cưới của vợ phải hợp lệ; vợ MỚI thêm mà ngày cưới khai thiếu (trống hoặc chỉ năm) → lấy chính ngày khai hôm nay */
       const prevWifeNames = new Set((editId ? getMemberWives(state.members.find(x => String(x.id) === String(editId)) || {}) : []).map(w => String(w.name || '').trim().toLowerCase()));
@@ -12710,7 +12710,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         sonInLawPhone,
         phone: document.getElementById('mPhone').value.trim(),
         cccd: document.getElementById('mCccd').value.trim(),
-        birth: document.getElementById('mBirth').value.trim(),
+        birth: flexDateFromInput(document.getElementById('mBirth').value),
         deathYear: parsedDeath.deathYear,
         death: parsedDeath.death,
         restingPlace: isFemale ? '' : (document.getElementById('mRestingPlace')?.value || '').trim(),
@@ -22787,7 +22787,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         if (parts.length) parentInfo = ` (${parts.join(' & ')})`;
       }
       const spouseInfo = showSpouse && ctSpouseText(m) ? ` — ${ctSpouseText(m)}` : '';
-      return `Đời ${m.gen} · ${m.name}${parentInfo}${spouseInfo}${m.birth ? ' — SN ' + m.birth : ''}${b ? ' — Cành ' + b : ''}`;
+      return `Đời ${m.gen} · ${m.name}${parentInfo}${spouseInfo}${m.birth ? ' — SN ' + flexDateToInput(m.birth) : ''}${b ? ' — Cành ' + b : ''}`;
     }
     function ctCbItems(kind, q) {
       let list = state.members.slice();
@@ -23011,11 +23011,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
     const ctCanChiYear = y => `${CT_CAN[y % 10]} ${CT_CHI[y % 12]}`;
     /* Ngày cưới khai thiếu (để trống hoặc chỉ có năm) → lấy chính ngày khai báo hôm nay */
     function ctWeddingDateOrToday(raw) {
-      const v = flexDateFromInput(raw);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
-      if (v && !flexDateValid(v)) return v;   // nhập sai → để bước kiểm tra báo lỗi
-      const d = new Date(), p2 = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+      return flexDateFromInput(raw); // để trống thì không có dữ liệu, không tự lấy ngày hôm nay
     }
     function ctSolarToLunarInfo(isoStr) {
       isoStr = flexDateFromInput(isoStr);
@@ -23249,7 +23245,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
           h ? 'Vợ của ông ' + ctEsc(h.name) : '', hp ? 'Chồng là con của ' + ctEsc(hp) : ''].filter(Boolean);
       } else {
         const pp = ctParentsText(m, map), sp = ctSpouseText(m);
-        lines = [`<b>${ctEsc(m.name)}</b> · <i>${ctKinOf(m)}</i> · Đời ${ctEsc(m.gen)}${b ? ' · Cành ' + ctEsc(b) : ''}${m.birth ? ' · SN ' + ctEsc(m.birth) : ''}`,
+        lines = [`<b>${ctEsc(m.name)}</b> · <i>${ctKinOf(m)}</i> · Đời ${ctEsc(m.gen)}${b ? ' · Cành ' + ctEsc(b) : ''}${m.birth ? ' · SN ' + ctEsc(flexDateToInput(m.birth)) : ''}`,
           pp ? 'Con của ' + ctEsc(pp) : '', sp ? ctEsc(sp) : ''].filter(Boolean);
       }
       box.innerHTML = `<div class="ct-prev" style="margin-top:.4rem">${lines.join('<br>')}</div>`;
@@ -26021,7 +26017,8 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   function play() { wanted = true; var p = audio.play(); if (p) p.catch(function () {}); }
   function go(i) { if (songs.length) { set(i); play(); } }
   function icon() {
-        $('muPlay').setAttribute('aria-label', audio.paused ? 'Phát' : 'Tạm dừng');
+    $('muPlay').textContent = audio.paused ? '▶\uFE0E' : '⏸\uFE0E';
+    $('muPlay').setAttribute('aria-label', audio.paused ? 'Phát' : 'Tạm dừng');
   }
 
   audio.onplay = audio.onpause = icon;
@@ -26100,27 +26097,5 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   sync();
 })();
 </script>
-<style id="mu-modern">
-  #muBar#muBar{box-sizing:border-box;height:36px;gap:4px;padding:2px 4px 2px 2px;margin:3px auto;width:calc(100% - 24px);color:#fff;border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.28)}
-  @media (min-width:768px){ #wxMuRow #muBar#muBar{width:auto;margin:0} }
-  #muBar #muAvatar{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-right:2px;color:#fff;background:radial-gradient(circle,#8B1E1E 0 42%,transparent 44%),conic-gradient(#ffd36b,#ff5f6d,#a855f7,#38bdf8,#ffd36b);animation:muSpin 6s linear infinite}
-  #muBar.paused #muAvatar{animation-play-state:paused}
-  #muAvatar .mu-note{width:13px;height:13px}
-  #muBar#muBar button{flex:none;display:grid;place-items:center;width:28px;min-width:28px !important;height:28px !important;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;transition:background .15s,transform .15s}
-  #muBar#muBar button:hover{background:rgba(255,255,255,.16)}
-  #muBar#muBar button:active{transform:scale(.92)}
-  #muBar#muBar button:focus-visible{outline:2px solid #fff;outline-offset:1px}
-  #muBar#muBar #muPlay{background:#fff;color:#7a1414}
-  #muBar .i{width:16px;height:16px}
-  #muPlay .mu-off,#muPlay[aria-label="Tạm dừng"] .mu-on{display:none}
-  #muPlay[aria-label="Tạm dừng"] .mu-off{display:block}
-  #muBar#muBar #muName{order:0;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 4px}
-  #muBox#muBox{color:#fff;background:linear-gradient(160deg,#7a1717,#2e0707);border:1px solid rgba(255,255,255,.2);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-  #muBox#muBox button{color:#fff;border:0;border-radius:12px;margin:2px 0}
-  #muBox#muBox button:hover{background:rgba(255,255,255,.1)}
-  #muBox#muBox button.on{background:rgba(255,255,255,.2)}
-  @keyframes muSpin{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){ #muBar #muAvatar,#muBar#muBar #muName{animation:none} }
-</style>
 </body>
 </html>
