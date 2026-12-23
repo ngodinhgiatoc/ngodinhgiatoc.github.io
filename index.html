@@ -6833,7 +6833,7 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
         </div>
         <div>
           <label for="mDeathFull" class="font-semibold block mb-1">Ngày tháng năm mất (nếu mất)</label>
-          <input id="mDeathFull" type="text" placeholder="VD: 15/08/2015 ÂL hoặc chỉ nhập 2015" class="w-full border border-amber-300 rounded-xl p-2 bg-white">
+          <input id="mDeathFull" type="text" placeholder="15/08, 15/08/2015 (âm lịch) hoặc 2015" class="w-full border border-amber-300 rounded-xl p-2 bg-white">
           <input id="mDeathYear" type="hidden" value="">
           <input id="mDeath" type="hidden" value="">
         </div>
@@ -9405,6 +9405,8 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       currentActiveTab = tabId;
       // Rời tab Quỹ thì đóng 3 luồng realtime (đang chiếm 3/6 kết nối tới Firebase làm các tab khác bị xếp hàng); mở lại khi quay về tab Quỹ
       if (tabId !== 'fund' && typeof stopFundRealtimeSync === 'function' && !(typeof pfTxn !== 'undefined' && pfTxn)) stopFundRealtimeSync();
+      const loadTab = () => {
+      if (currentActiveTab !== tabId) return; // đã bấm sang tab khác
       syncTabUrlAndSeo(tabId, Boolean(options && options.skipHistory));
 
       if (tabId === 'news') {
@@ -9446,7 +9448,13 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
       requestAnimationFrame(() => {
         if (targetTab) observeRevealElements(targetTab);
       });
+      };
+      // Người dùng bấm nút: vẽ tab đang chọn trước, dựng nội dung ngay sau đó
+      const ev = window.event;
+      if (ev && ev.type === 'click' && ev.target.closest && ev.target.closest('.nav-btn, .mobile-bottom-btn, footer')) requestAnimationFrame(() => setTimeout(loadTab));
+      else loadTab();
     }
+
 
     // Cuộn ngang thanh tab trên cùng tới nút đang chọn — KHÔNG cuộn dọc trang (tránh giành quyền cuộn với nút Báo tin)
     function centerNavBtnHorizontally(btn) {
@@ -26119,5 +26127,6 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   @keyframes muSpin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){ #muBar #muAvatar,#muBar#muBar #muName{animation:none} }
 </style>
+<style>.nav-btn,.mobile-bottom-btn,footer button,footer a{touch-action:manipulation}</style>
 </body>
 </html>
