@@ -4561,11 +4561,12 @@ header.royal-header-bg #headerMainRow .vflag i { flex:1; margin-right:-.3px; bac
 
   <!-- THANH NHẠC (đặt bài hát vào thư mục music) -->
 <div id="muBar" class="no-print">
-  <button type="button" id="muPrev" aria-label="Bài trước">⏮︎</button>
-  <button type="button" id="muPlay" aria-label="Phát">▶︎</button>
-  <button type="button" id="muNext" aria-label="Bài sau">⏭︎</button>
+  <span id="muAvatar" aria-hidden="true"><svg class="mu-note" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
   <span id="muName">Đang tải nhạc…</span>
-  <button type="button" id="muAlbum">Album</button>
+  <button type="button" id="muPrev" aria-label="Bài trước"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 6v12z"/></svg></button>
+  <button type="button" id="muPlay" aria-label="Phát"><svg class="i mu-on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i mu-off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <button type="button" id="muNext" aria-label="Bài sau"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg></button>
+  <button type="button" id="muAlbum" aria-label="Danh sách bài hát"><svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h12v2H3zM3 11h12v2H3zM3 16h8v2H3zM17 6h5v3h-3v8a3 3 0 1 1-2-2.8z"/></svg></button>
 </div>
 <style>
   #muBar{display:flex;align-items:center;gap:6px;max-width:28rem;margin:0 auto;padding:3px 12px 5px;font-size:12px;color:#FDE68A}
@@ -25992,7 +25993,7 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
 <script>
 (function () {
   var REPO = 'ngodinhgiatoc/ngodinhgiatoc.github.io';
-  var $ = function (id) { return document.getElementById(id); };
+    var $ = function (id) { return document.getElementById(id); };
   var audio = new Audio(), songs = [], cur = 0, fails = 0, wanted = true;
 
   function title(n) { return n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' '); }
@@ -26017,8 +26018,7 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   function play() { wanted = true; var p = audio.play(); if (p) p.catch(function () {}); }
   function go(i) { if (songs.length) { set(i); play(); } }
   function icon() {
-    $('muPlay').textContent = audio.paused ? '▶\uFE0E' : '⏸\uFE0E';
-    $('muPlay').setAttribute('aria-label', audio.paused ? 'Phát' : 'Tạm dừng');
+        $('muPlay').setAttribute('aria-label', audio.paused ? 'Phát' : 'Tạm dừng');
   }
 
   audio.onplay = audio.onpause = icon;
@@ -26097,5 +26097,27 @@ select optgroup { font-weight: 800; color: #8B1E1E; }
   sync();
 })();
 </script>
+<style id="mu-modern">
+  #muBar#muBar{box-sizing:border-box;height:36px;gap:4px;padding:2px 4px 2px 2px;margin:3px auto;width:calc(100% - 24px);color:#fff;border-radius:999px;background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.28)}
+  @media (min-width:768px){ #wxMuRow #muBar#muBar{width:auto;margin:0} }
+  #muBar #muAvatar{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-right:2px;color:#fff;background:radial-gradient(circle,#8B1E1E 0 42%,transparent 44%),conic-gradient(#ffd36b,#ff5f6d,#a855f7,#38bdf8,#ffd36b);animation:muSpin 6s linear infinite}
+  #muBar.paused #muAvatar{animation-play-state:paused}
+  #muAvatar .mu-note{width:13px;height:13px}
+  #muBar#muBar button{flex:none;display:grid;place-items:center;width:28px;min-width:28px !important;height:28px !important;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;transition:background .15s,transform .15s}
+  #muBar#muBar button:hover{background:rgba(255,255,255,.16)}
+  #muBar#muBar button:active{transform:scale(.92)}
+  #muBar#muBar button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+  #muBar#muBar #muPlay{background:#fff;color:#7a1414}
+  #muBar .i{width:16px;height:16px}
+  #muPlay .mu-off,#muPlay[aria-label="Tạm dừng"] .mu-on{display:none}
+  #muPlay[aria-label="Tạm dừng"] .mu-off{display:block}
+  #muBar#muBar #muName{order:0;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6);padding:0 4px}
+  #muBox#muBox{color:#fff;background:linear-gradient(160deg,#7a1717,#2e0707);border:1px solid rgba(255,255,255,.2);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  #muBox#muBox button{color:#fff;border:0;border-radius:12px;margin:2px 0}
+  #muBox#muBox button:hover{background:rgba(255,255,255,.1)}
+  #muBox#muBox button.on{background:rgba(255,255,255,.2)}
+  @keyframes muSpin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ #muBar #muAvatar,#muBar#muBar #muName{animation:none} }
+</style>
 </body>
 </html>
